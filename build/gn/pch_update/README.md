@@ -59,8 +59,10 @@ and distinguishes first attempts, completed samples and partial resumes.
 `--verbose` shows selection widths and full child output. It is presentation-only:
 it is not stored among model options and does not invalidate checkpoints.
 Ordinary child output goes to persistent logs; warnings and failures remain visible.
-Progress is throttled on both terminals and redirected output. Ninja progress
-counts executed commands, whereas requested cached results count all inputs.
+Each active phase refreshes one terminal line every second, including elapsed
+time when no new work completes. Non-verbose redirected progress is throttled
+to one update per second. Ninja progress counts executed commands, whereas
+requested cached results count all inputs.
 
 `BASELINE/pch-report/latest.txt` points to the report directory for the latest run.
 Retries append logs to the same directory. Successful cleanup removes scratch

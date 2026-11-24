@@ -33,12 +33,18 @@ extern char** environ;
 namespace NPchUpdate {
 
     namespace {
+        using TClock = std::chrono::steady_clock;
+
         std::mutex LogMutex;
+        std::condition_variable PhaseChanged;
         FILE* RunLog = nullptr;
         bool ProgressShown = false;
-        std::string ReportDirectory, ActivePhase;
+        std::string ReportDirectory;
         bool VerboseOutput = true;
-        std::chrono::steady_clock::time_point LastProgress;
+        TClock::time_point LastProgress;
+        const TPhase* ActivePhase = nullptr;
+        std::string PhaseProgress;
+        TClock::time_point PhaseProgressStart;
         std::atomic<size_t> ChildLogNumber{0};
 
         bool ProgressTerminal() {
@@ -54,8 +60,9 @@ namespace NPchUpdate {
             return 0;
         }
 
-        // Erases an unfinished progress line so a message starts on its own line.
+        // A new log or report message supersedes the last progress update.
         void FinishProgress() {
+            PhaseProgress.clear();
             if (ProgressShown) {
                 fputs("\r\033[K", stderr);
                 fflush(stderr);
@@ -69,6 +76,33 @@ namespace NPchUpdate {
                 fflush(stderr);
                 ProgressShown = false;
             }
+        }
+
+        std::string ProgressText(const std::string& message, TClock::time_point start, TClock::time_point now) {
+            if (start == TClock::time_point{}) { return message; }
+            return message + " (elapsed " + Seconds(std::chrono::duration<double>(now - start).count()) + ")";
+        }
+
+        // Called under LogMutex so the ticker cannot interleave with log or
+        // diagnostic output.
+        void ShowProgress(std::string line) {
+            if (!ProgressTerminal()) {
+                fprintf(stderr, "%s\n", line.c_str());
+                fflush(stderr);
+                return;
+            }
+            static const bool registered = [] {
+                std::atexit(FinishProgressAtExit);
+                return true;
+            }();
+            (void)registered;
+            const int columns = TerminalColumns();
+            if (columns > 1 && int(line.size()) >= columns) {
+                line.resize(size_t(columns - 1));
+            }
+            fprintf(stderr, "\r\033[K%s", line.c_str());
+            fflush(stderr);
+            ProgressShown = true;
         }
 
         std::string ErrnoText(const std::string& what) {
@@ -137,62 +171,73 @@ namespace NPchUpdate {
         FinishProgress();
         if (RunLog) { fclose(RunLog); RunLog = nullptr; }
         ReportDirectory.clear();
-        ActivePhase.clear();
+        LastProgress = {};
         VerboseOutput = true;
     }
 
     TPhase::TPhase(std::string name)
-        : Name_(std::move(name)), Previous_(ActivePhase), Start_(std::chrono::steady_clock::now()),
+        : Name_(std::move(name)), Start_(TClock::now()),
           Exceptions_(std::uncaught_exceptions())
     {
-        ActivePhase = Name_;
         Report("\n" + Name_);
+        if (ProgressTerminal()) {
+            std::lock_guard<std::mutex> lock(LogMutex);
+            Ticker_ = std::thread([this] {
+                std::unique_lock<std::mutex> lock(LogMutex);
+                while (!PhaseChanged.wait_for(lock, ProgressInterval, [this] { return StopTicker_; })) {
+                    if (ActivePhase != this) { continue; }
+                    const auto start = PhaseProgress.empty() || PhaseProgressStart == TClock::time_point{}
+                        ? Start_ : PhaseProgressStart;
+                    ShowProgress("pch_update: " + ProgressText(
+                        PhaseProgress.empty() ? Name_ : PhaseProgress, start, TClock::now()));
+                }
+            });
+            Previous_ = ActivePhase;
+            ActivePhase = this;
+        }
     }
 
     TPhase::~TPhase() {
+        if (Ticker_.joinable()) {
+            {
+                std::lock_guard<std::mutex> lock(LogMutex);
+                StopTicker_ = true;
+                ActivePhase = Previous_;
+                PhaseProgress.clear();
+            }
+            PhaseChanged.notify_all();
+            Ticker_.join();
+        }
         // Diagnostics must not replace the original failure during unwinding.
         try {
             const bool failed = Status_ != 0 || std::uncaught_exceptions() > Exceptions_;
-            const double elapsed = std::chrono::duration<double>(std::chrono::steady_clock::now() - Start_).count();
+            const double elapsed = std::chrono::duration<double>(TClock::now() - Start_).count();
             Report("  " + Name_ + (failed ? " — FAILED, " : " — done, ") + Seconds(elapsed));
             if (!ReportDirectory.empty()) {
                 std::ofstream out(JoinPath(ReportDirectory, "phases.tsv"), std::ios::app);
                 out << Name_ << '\t' << (failed ? "failed" : "ok") << '\t' << elapsed << '\n';
                 if (failed) { Report("  Logs: " + JoinPath(ReportDirectory, "logs")); }
             }
-            ActivePhase = Previous_;
         } catch (...) { }
     }
 
     // One line that keeps being overwritten on a terminal, like Ninja status.
     // Redirected output keeps a line per update so logs stay complete.
-    void Progress(const std::string& message) {
+    void Progress(const std::string& message, TClock::time_point start) {
         std::lock_guard<std::mutex> lock(LogMutex);
+        const auto now = TClock::now();
         if (RunLog) {
-            fprintf(RunLog, "pch_update: %s\n", message.c_str());
+            fprintf(RunLog, "pch_update: %s\n", ProgressText(message, start, now).c_str());
             fflush(RunLog);
         }
-        std::string line = "pch_update: " + message;
-        const auto now = std::chrono::steady_clock::now();
-        if (!VerboseOutput && now - LastProgress < std::chrono::seconds(2)) { return; }
-        LastProgress = now;
-        if (!ProgressTerminal()) {
-            fprintf(stderr, "%s\n", line.c_str());
-            fflush(stderr);
+        if (ActivePhase) {
+            PhaseProgress = message;
+            PhaseProgressStart = start;
             return;
         }
-        static const bool registered = [] {
-            std::atexit(FinishProgressAtExit);
-            return true;
-        }();
-        (void)registered;
-        const int columns = TerminalColumns();
-        if (columns > 1 && int(line.size()) >= columns) {
-            line.resize(size_t(columns - 1));
-        }
-        fprintf(stderr, "\r\033[K%s", line.c_str());
-        fflush(stderr);
-        ProgressShown = true;
+        if (!VerboseOutput && now - LastProgress < ProgressInterval) { return; }
+        LastProgress = now;
+        ShowProgress("pch_update: " + ProgressText(message, start, now));
     }
 
     void Report(const std::string& line) {
@@ -732,7 +777,13 @@ namespace NPchUpdate {
             std::string pending, tail;
             size_t warnings = 0;
             bool failure = false;
-            const auto start = std::chrono::steady_clock::now();
+            const auto start = TClock::now();
+            std::string status = options.OutputLabel + ": running";
+            auto heartbeat = start;
+            auto showStatus = [&] {
+                Progress(status, start);
+                heartbeat = TClock::now();
+            };
             auto line = [&](const std::string& text) {
                 const bool warning = text.find("warning:") != std::string::npos;
                 warnings += warning;
@@ -740,8 +791,8 @@ namespace NPchUpdate {
                            text.find("ninja: build stopped") != std::string::npos;
                 if (VerboseOutput || warning || failure) { Report(text); }
                 else if (StartsWith(text, "[") || text == "ninja: no work to do.") {
-                    Progress(options.OutputLabel + ": " + text + " (" +
-                        Seconds(std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count()) + ")");
+                    status = options.OutputLabel + ": " + text;
+                    showStatus();
                 }
             };
             auto captured = options;
@@ -775,7 +826,6 @@ namespace NPchUpdate {
             std::thread reader([&] {
                 try {
                     char buffer[1 << 16];
-                    auto heartbeat = start;
                     while (true) {
                         const ssize_t n = read(readerFd, buffer, sizeof(buffer));
                         if (n > 0) { consume(std::string_view(buffer, n)); continue; }
@@ -791,11 +841,7 @@ namespace NPchUpdate {
                         }
                         readerChanged.wait_for(lock, std::chrono::milliseconds(100), [&] { return finished; });
                         lock.unlock();
-                        const auto now = std::chrono::steady_clock::now();
-                        if (now - heartbeat >= std::chrono::seconds(10)) {
-                            Progress(options.OutputLabel + ": running, elapsed " + Seconds(std::chrono::duration<double>(now - start).count()));
-                            heartbeat = now;
-                        }
+                        if (TClock::now() - heartbeat >= ProgressInterval) { showStatus(); }
                     }
                     if (!pending.empty()) { line(pending); }
                 } catch (...) { readerError = std::current_exception(); }

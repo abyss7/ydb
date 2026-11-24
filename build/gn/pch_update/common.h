@@ -6,6 +6,7 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <thread>
 #include <utility>
 #include <vector>
 
@@ -22,9 +23,11 @@ namespace NPchUpdate {
 
     // "pch_update: <message>" on stderr and in the log of the run.
     void Log(const std::string& message);
+    inline constexpr auto ProgressInterval = std::chrono::seconds(1);
     // A progress line that replaces itself on a terminal and is written as a
-    // normal line when the output is redirected.
-    void Progress(const std::string& message);
+    // normal line when the output is redirected. An optional start time is
+    // kept separately so elapsed time stays current between updates.
+    void Progress(const std::string& message, std::chrono::steady_clock::time_point start = {});
     // A line of the report: stdout and the log of the run.
     void Report(const std::string& line);
     void OpenRunLog(const std::string& path);
@@ -41,9 +44,12 @@ namespace NPchUpdate {
         ~TPhase();
         void Status(int status) { Status_ = status; }
     private:
-        std::string Name_, Previous_;
+        std::string Name_;
         std::chrono::steady_clock::time_point Start_;
         int Exceptions_, Status_ = 0;
+        const TPhase* Previous_ = nullptr;
+        bool StopTicker_ = false;
+        std::thread Ticker_;
     };
 
     // Strings.
