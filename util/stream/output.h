@@ -189,6 +189,9 @@ protected:
 template <class T>
 void Out(IOutputStream& out, typename TTypeTraits<T>::TFuncParam value);
 
+template <>
+void Out<char>(IOutputStream& out, char value);
+
 #define Y_DECLARE_OUT_SPEC(MODIF, T, stream, value) \
     template <>                                     \
     MODIF void Out<T>(IOutputStream & stream, TTypeTraits<T>::TFuncParam value)
