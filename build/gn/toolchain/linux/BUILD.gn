@@ -52,7 +52,7 @@ template("clang_toolchain") {
     tool("asm") {
       command_launcher = cc_wrapper
       depfile = "{{output}}.d"
-      command = "$cc {{include_dirs}} {{asmflags}} -c {{source}} -o {{output}}"
+      command = "$cc --start-no-unused-arguments {{defines}} --end-no-unused-arguments {{include_dirs}} {{asmflags}} -c {{source}} -o {{output}}"
       depsformat = "gcc"
       description = "ASM {{output}}"
       outputs = [

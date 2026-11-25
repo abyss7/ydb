@@ -1,7 +1,8 @@
 config("private_config") {
     cflags = [
         "-Wno-overloaded-virtual",
-        "-Wno-unused-const-variable"
+        "-Wno-unused-const-variable",
+        "-Wno-unused-variable",
     ]
     defines = [ "HAVE_CONFIG_H" ]
 }
