@@ -3,14 +3,11 @@
 # //build/gn/scripts/pch_update.py leaves them out comparing the flags of a
 # PCH with the ones of its files.
 pch_only_cflags = [
-  "-x",
-  "c++-header",
-  "-fpch-instantiate-templates",
+  "-x", "c++-header",
+  # "-fpch-instantiate-templates",
   "-relocatable-pch",
-  "-Xclang",
-  "-fno-pch-timestamp",
+  "-Xclang", "-fno-pch-timestamp",
   # Parent PCH paths in a chain are relative to the compiler's working
   # directory, even when the relocatable headers use a different sysroot.
-  "-Xclang",
-  "-fmodule-file-home-is-cwd",
+  "-Xclang", "-fmodule-file-home-is-cwd",
 ]
