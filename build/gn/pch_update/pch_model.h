@@ -18,7 +18,7 @@ namespace NPchUpdate {
     class TNinjaManifest;
     class TWorkDir;
 
-    inline constexpr const char* ANALYSIS_SCHEMA_VERSION = "pch-greedy-analysis-1";
+    inline constexpr const char* ANALYSIS_SCHEMA_VERSION = "pch-greedy-analysis-2";
     inline constexpr const char* PLAN_SCHEMA_VERSION = "pch-greedy-plan-1";
 
     // =========================================================================

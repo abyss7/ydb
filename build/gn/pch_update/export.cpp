@@ -57,7 +57,7 @@ namespace NPchUpdate {
                 ReplaceAll(flag, model.Baseline, "<out>");
             }
             if (!model.Root.empty()) {
-                ReplaceAll(flag, model.Root, "<root>");
+                ReplaceAll(flag, model.Root, isPath ? "<root>" : "<abs-root>");
             }
             if (isPath) {
                 if (flag == ".") {
@@ -70,6 +70,7 @@ namespace NPchUpdate {
             }
             std::string quoted = GnQuote(flag);
             ReplaceAll(quoted, "<root>", "${_pch_export_root}");
+            ReplaceAll(quoted, "<abs-root>", "${_pch_export_abs_root}");
             ReplaceAll(quoted, "<out>", isPath ? "${_pch_export_out}" : "${_pch_export_abs_out}");
             return quoted;
         }
@@ -236,7 +237,7 @@ namespace NPchUpdate {
             }
 
             gni += "]\n";
-            gni += "not_needed([ \"_pch_export_root\", \"_pch_export_out\", \"_pch_export_abs_out\" ])\n";
+            gni += "not_needed([ \"_pch_export_root\", \"_pch_export_abs_root\", \"_pch_export_out\", \"_pch_export_abs_out\" ])\n";
             WriteFile(JoinPath(output, "groups.gni"), gni);
             SaveExportManifest(ready, DirectoryFiles(output));
         }
@@ -261,6 +262,7 @@ namespace NPchUpdate {
 
     std::string FormatExportPaths() {
         return "_pch_export_root = get_path_info(rebase_path(\"//BUILD.gn\", root_build_dir), \"dir\")\n"
+               "_pch_export_abs_root = get_path_info(rebase_path(\"//BUILD.gn\"), \"dir\")\n"
                "_pch_export_out = \".\"\n"
                "_pch_export_abs_out = rebase_path(root_build_dir)\n";
     }

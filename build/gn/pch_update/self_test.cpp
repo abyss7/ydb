@@ -93,13 +93,14 @@ namespace NPchUpdate {
                   "shallow relative root replacement does not corrupt '..' inside unrelated flags");
 
             const std::string baselineBuild = JoinPath(tmp.Path, "baseline");
-            const std::string globalBuild = JoinPath(tmp.Path, "global");
+            const std::string globalBuild = JoinPath(baselineBuild, ".pch_update/plan/global");
             MakeDirs(baselineBuild);
             MakeDirs(globalBuild);
 
             const auto canonBase = CanonicalizeFlags({
                 "/tool/clang++", "--sysroot=/sysroot",
                 "-ffile-prefix-map=" + root + "/=",
+                "-ffile-prefix-map=" + RelPath(root, baselineBuild) + "/=",
                 "-I" + root, "-I.", "-I", ".", "-I" + baselineBuild + "/gen",
                 "-idirafter", "gen/after", "--sysroot=/target-override",
                 "-include", "gen/driver.h", "-Xclang", "-include", "-Xclang", "gen/forwarded.h"
@@ -107,6 +108,7 @@ namespace NPchUpdate {
 
             const auto canonNested = CanonicalizeFlags({
                 "/tool/clang++", "--sysroot=/sysroot",
+                "-ffile-prefix-map=" + root + "/=",
                 "-ffile-prefix-map=" + RelPath(root, globalBuild) + "/=",
                 "-I" + RelPath(root, globalBuild), "-I.", "-I", ".", "-Igen",
                 "-idirafter", "gen/after", "--sysroot=/target-override",
@@ -114,12 +116,17 @@ namespace NPchUpdate {
             }, globalBuild, root);
 
             Check(canonBase == canonNested, "canonical flags match across baseline and separate global build dirs");
+            Check(canonBase[2] != canonBase[3], "absolute and relative prefix maps must remain distinct for deployment checks");
 
             TAnalysisModel exportModel;
             exportModel.Root = root;
             exportModel.Baseline = baselineBuild;
             exportModel.ClassFlags = {canonBase};
             const std::string exportedGni = FormatExportPaths() + FormatExportFlags(exportModel, 0);
+            const auto absMap = exportedGni.find("\"-ffile-prefix-map=${_pch_export_abs_root}/=\"");
+            const auto relMap = exportedGni.find("\"-ffile-prefix-map=${_pch_export_root}/=\"");
+            Check(relMap != std::string::npos && absMap < relMap,
+                  "GN export preserves both source prefix maps in compiler order");
             Check(exportedGni.find("rebase_path(\"//BUILD.gn\", root_build_dir)") != std::string::npos &&
                   exportedGni.find("\"-Xclang\"") != std::string::npos &&
                   exportedGni.find("\"-idirafter\"") != std::string::npos,

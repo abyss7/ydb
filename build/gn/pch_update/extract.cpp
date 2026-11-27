@@ -955,8 +955,10 @@ namespace NPchUpdate {
                 if (rawRel != relRoot) {
                     replaceRelRoot(flag, rawRel);
                 }
-                ReplaceAll(flag, paths.SourceRoot, "<root>");
-                ReplaceAll(flag, root, "<root>");
+                // Embedded paths can be literal prefixes (-ffile-prefix-map), not lookup paths.
+                // An absolute spelling must not compare equal to the build-relative one.
+                ReplaceAll(flag, paths.SourceRoot, "<abs-root>");
+                ReplaceAll(flag, root, "<abs-root>");
             }
         }
         return flags;
