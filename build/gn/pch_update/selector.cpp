@@ -9,6 +9,7 @@
 #include <limits>
 #include <map>
 #include <numeric>
+#include <optional>
 #include <queue>
 #include <set>
 #include <sstream>
@@ -653,6 +654,72 @@ namespace NPchUpdate {
             std::vector<std::pair<int, std::string>> Reasons;
         };
 
+        using TSeedGains = std::vector<std::pair<int, double>>; // (target, gain), in target label order
+
+        std::vector<TSeedGains> BuildDeltaSeedGains(const TModelContext& ctx, int cls,
+                                                     const std::vector<int>& targets, const std::vector<char>& inBase) {
+            auto seedLoad = [&](int u) -> std::optional<double> {
+                if (!ctx.RootEligible[u] || ctx.IsRootBanned(cls, u)) { return {}; }
+                const auto& closure = ctx.Closures[u];
+                double parse = 0.0;
+                for (int v : closure) {
+                    if (!inBase[v]) { parse += ctx.M.Units[v].ParseSec; }
+                }
+                if (parse <= 0.0 && closure.size() <= 1) { return {}; }
+                return ctx.P.LoadShare * parse;
+            };
+
+            struct TSeed {
+                int LastTarget = -1;
+                std::optional<double> Load;
+                TSeedGains Gains;
+            };
+            const size_t nUnits = ctx.M.Units.size();
+            std::vector<TSeed> seeds(nUnits);
+            // Invert one target's traces at a time. Base units contribute neither savings nor load.
+            std::vector<std::vector<std::pair<int, double>>> filesByUnit(nUnits);
+            for (int t : targets) {
+                const auto& files = ctx.M.Targets[t].Files;
+                std::vector<int> touched, candidates;
+                for (size_t i = 0; i < files.size(); ++i) {
+                    for (const auto& [u, own] : ctx.M.Files[files[i]].Own) {
+                        if (inBase[u]) { continue; }
+                        auto& postings = filesByUnit[u];
+                        if (postings.empty()) { touched.push_back(u); }
+                        postings.emplace_back(int(i), own);
+                        auto& seed = seeds[u];
+                        if (own > 0.0 && seed.LastTarget != t) {
+                            if (seed.LastTarget < 0) { seed.Load = seedLoad(u); }
+                            seed.LastTarget = t;
+                            if (seed.Load && TargetCanUseUnits(ctx.M, t, {u})) { candidates.push_back(u); }
+                        }
+                    }
+                }
+
+                std::vector<double> saved(files.size());
+                for (int u : candidates) {
+                    std::fill(saved.begin(), saved.end(), 0.0);
+                    // Closures and TU Own lists are sorted by unit ID: preserve the per-TU sum order.
+                    for (int v : ctx.Closures[u]) {
+                        for (const auto& [i, own] : filesByUnit[v]) { saved[i] += own; }
+                    }
+                    double gain = 0.0;
+                    for (size_t i = 0; i < files.size(); ++i) {
+                        gain += ctx.FileBaseFreq[files[i]] * (saved[i] - *seeds[u].Load);
+                    }
+                    if (gain > 0.0) { seeds[u].Gains.emplace_back(t, gain); }
+                }
+                for (int u : touched) { filesByUnit[u].clear(); }
+            }
+
+            // Seed ID order is the tie-breaker; only candidates with a positive owner can win.
+            std::vector<TSeedGains> result;
+            for (auto& seed : seeds) {
+                if (!seed.Gains.empty()) { result.push_back(std::move(seed.Gains)); }
+            }
+            return result;
+        }
+
         TClassSelection SelectClass(const TModelContext& ctx, int cls, const std::vector<int>& rawTargets) {
             TClassSelection result;
             if (rawTargets.empty()) { return result; }
@@ -719,62 +786,31 @@ namespace NPchUpdate {
             std::vector<TPchGroup> deltas;
             std::vector<TPreparedSpec> deltaSpecs;
             std::vector<int> unassigned = targets;
-            std::vector<char> triedSeed(nUnits, 0);
+            // The base stays fixed throughout this loop; only the set of unassigned targets changes.
+            auto seedGains = BuildDeltaSeedGains(ctx, cls, targets, inBase);
+            std::vector<char> claimed(ctx.M.Targets.size(), 0);
             int failedSeeds = 0;
 
             while (!unassigned.empty() && failedSeeds < MAX_FAILED_DELTA_SEEDS) {
-                int bestSeed = -1;
+                TSeedGains* bestSeed = nullptr;
                 double bestSeedScore = 0.0;
-                std::vector<int> bestSeedBundle;
-
-                for (size_t u = 0; u < nUnits; ++u) {
-                    if (triedSeed[u] || inBase[u] || !ctx.RootEligible[u] || ctx.IsRootBanned(cls, int(u))) {
-                        continue;
-                    }
-                    double deltaParse = 0.0;
-                    for (int v : ctx.Closures[u]) {
-                        if (!inBase[size_t(v)]) { deltaParse += ctx.M.Units[size_t(v)].ParseSec; }
-                    }
-                    if (deltaParse <= 0.0 && ctx.Closures[u].size() <= 1) {
-                        continue;
-                    }
-                    const double approxLoad = ctx.P.LoadShare * deltaParse;
+                for (auto& gains : seedGains) {
                     double score = 0.0;
-                    std::vector<int> bundle;
-                    for (int t : unassigned) {
-                        if (!TargetCanUseUnits(ctx.M, t, {int(u)})) { continue; }
-                        double tGain = 0.0;
-                        bool parsesSeed = false;
-                        for (int fIdx : ctx.M.Targets[size_t(t)].Files) {
-                            const TTuFile& f = ctx.M.Files[size_t(fIdx)];
-                            double s = 0.0;
-                            size_t j = 0;
-                            const auto& cl = ctx.Closures[u];
-                            for (const auto& [id, own] : f.Own) {
-                                if (id == int(u) && own > 0.0) { parsesSeed = true; }
-                                if (inBase[size_t(id)]) { continue; }
-                                while (j < cl.size() && cl[j] < id) { ++j; }
-                                if (j == cl.size()) { break; }
-                                if (cl[j] == id) { s += own; }
-                            }
-                            tGain += ctx.FileBaseFreq[size_t(fIdx)] * (s - approxLoad);
-                        }
-                        if (parsesSeed && tGain > 0.0) {
-                            score += tGain;
-                            bundle.push_back(t);
-                        }
+                    for (const auto& [t, gain] : gains) {
+                        if (!claimed[t]) { score += gain; }
                     }
-                    if (!bundle.empty() && score > bestSeedScore) {
+                    if (score > bestSeedScore) {
                         bestSeedScore = score;
-                        bestSeed = int(u);
-                        bestSeedBundle = std::move(bundle);
+                        bestSeed = &gains;
                     }
                 }
 
-                if (bestSeed < 0 || bestSeedBundle.empty()) {
-                    break;
+                if (!bestSeed) { break; }
+                std::vector<int> bestSeedBundle;
+                for (const auto& [t, gain] : *bestSeed) {
+                    if (!claimed[t]) { bestSeedBundle.push_back(t); }
                 }
-                triedSeed[size_t(bestSeed)] = 1;
+                bestSeed->clear(); // Do not retry this seed, including after an unsuccessful PickRoots.
 
                 const TPchGroup* parentPtr = hasBase ? &baseGroup : nullptr;
                 TPchGroup delta = PickRoots(ctx, cls, bestSeedBundle, parentPtr, /*requireBaseSafe=*/false);
@@ -847,6 +883,7 @@ namespace NPchUpdate {
                     size_t wIdx = 0;
                     for (int t : unassigned) {
                         if (wIdx < winners.size() && winners[wIdx] == t) {
+                            claimed[t] = 1;
                             ++wIdx;
                             continue;
                         }

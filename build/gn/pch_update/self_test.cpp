@@ -329,6 +329,45 @@ namespace NPchUpdate {
             }
         }
 
+        void TestDeltaSeedWholeTargetGain() {
+            TAnalysisModel m;
+            m.ClassFlags = {{"clang++"}};
+            m.Units = {
+                {"<a.h>", {"a.h"}, {2}, {}, {3}, 1.0, 100, false, false},
+                {"<b.h>", {"b.h"}, {}, {}, {}, 2.0, 100, false, false},
+                {"", {"detail.inc"}, {}, {}, {}, 1.0, 100, false, false},
+            };
+            m.Targets = {{"//z:a", 0, true, "", {}}, {"//a:b", 0, true, "", {}},
+                         {"//c:child_only", 0, true, "", {}}, {"//d:forbidden", 0, true, "", {}}};
+            auto addFile = [&](int t, std::vector<std::pair<int, double>> own) {
+                m.Targets[t].Files.push_back(int(m.Files.size()));
+                m.Files.push_back({std::to_string(m.Files.size()) + ".o", "t.cpp", "t.cpp",
+                                   0, t, !own.empty(), 30.0, 25.0, 0.0, {}, std::move(own)});
+            };
+            addFile(0, {{0, 2.0}});
+            addFile(0, {{0, 1.0}}); // A counts this target once even though two TUs parse its root.
+            addFile(0, {{2, 9.0}}); // Savings from a TU that parses only a child of A.
+            addFile(0, {});         // Untraced TU still pays the load.
+            addFile(1, {{1, 9.0}});
+            addFile(2, {{0, 0.0}, {2, 5.0}}); // Benefits from A but cannot seed it.
+            addFile(3, {{0, 20.0}});          // Cannot use A at all.
+
+            TModelParams p;
+            p.Q = 1.0;
+            p.LoadShare = 0.5;
+            p.MinRatio = 0.0;
+            // A saves 12 - 4*1 = 8. B saves b - 1. The lower seed ID wins exact ties.
+            for (double b : {8.5, 9.0, 9.5}) {
+                m.Files[m.Targets[1].Files.front()].Own.front().second = b;
+                const TPchLayout layout = SelectGreedyLayout(m, p);
+                const int first = b > 9.0 ? 1 : 0;
+                Check(layout.Groups.size() == 2 && layout.Groups[0].Roots == std::vector<int>{first} &&
+                      layout.Groups[1].Roots == std::vector<int>{1 - first} &&
+                      layout.Assignment == std::vector<int>({first, 1 - first, first, -1}),
+                      "delta seed ordering uses whole-target savings/load, positive root parses and eligibility");
+            }
+        }
+
         void TestPersistenceAndTransactionalRecovery() {
             TTempDirGuard tmp("pch-persist-");
 
@@ -539,6 +578,7 @@ namespace NPchUpdate {
         TestRuntimeSymbolFilter();
         TestLinkGraphAndLayers();
         TestGreedyTwoLayerSelector();
+        TestDeltaSeedWholeTargetGain();
         TestPersistenceAndTransactionalRecovery();
         if (const char* cxx = std::getenv("PCH_UPDATE_TEST_CXX"); cxx && *cxx) {
             TestRealClangPreflight(ResolveProgram(cxx, {}, false));
