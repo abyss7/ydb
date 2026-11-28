@@ -85,9 +85,16 @@ branch (e.g. abyss7/gn/main). Conflicts leave the local checkpoint in place.
     build/gn/scripts/follow.py --max-commits 3               # the status, the 3 commits marked
     build/gn/scripts/follow.py --run --max-commits 3         # go on for 3 commits
     build/gn/scripts/follow.py --run --finish-current        # finish the saved step, publish and stop
+    build/gn/scripts/follow.py --run --abort-current --fetch # abandon the step, fast-forward GN and stop
     build/gn/scripts/follow.py --run --bench                 # go on, measuring every step
     build/gn/scripts/follow.py --run --skip-bench            # after a STOP bench: go on without it
     build/gn/scripts/follow.py --run --only-head             # one merge of the head, no per-commit steps
+
+--abort-current aborts a pending source merge (including conflict resolutions),
+then stashes remaining edits and untracked files on the work branch. It returns
+to the local GN branch, applying only a fast-forward from its tracking branch
+(--fetch refreshes that branch). Divergence stops the abort before discarding
+work. The old journal and step state are archived; the next run starts fresh.
 
 --branch NAME follows origin/NAME (main by default); --upstream REF overrides
 it for a ref of another shape, e.g. a third-party remote. The first run takes
@@ -140,6 +147,7 @@ import shlex
 import shutil
 import signal
 import subprocess
+import tempfile
 import threading
 import sys
 import time
@@ -461,11 +469,14 @@ class FollowWork:
     def fetch(self, args):
         if not args.fetch:
             return
+        self.fetch_tracking()
+        fetch_upstream(self.git, args.upstream, True)
+
+    def fetch_tracking(self):
         tracking = self.tracking()
         if tracking and tracking[0] != ".":
             remote, branch, local = tracking
             self.git.out("fetch", "-q", "--no-tags", "--", remote, branch + ":" + local)
-        fetch_upstream(self.git, args.upstream, True)
 
     def save(self):
         write_text(self.path + ".tmp", json.dumps(self.data, sort_keys=True) + "\n")
@@ -481,6 +492,8 @@ class FollowWork:
                        + listing(changes, 30))
 
     def start(self, args):
+        if "abort" in self.data:
+            raise Stop("conflict", "repeat --run --abort-current to finish the interrupted cancellation")
         here, target = self.git.head_ref(), self.target
         if not target.startswith("refs/heads/") or target.startswith(WORK_PREFIX):
             raise Stop("conflict", "start on the GN branch, not detached HEAD or an unregistered work branch")
@@ -526,6 +539,62 @@ class FollowWork:
         if "only_head" not in self.data or args.bench and not self.data.get("bench"):
             self.data.update(only_head=args.only_head, max_commits=args.max_commits, bench=args.bench)
             self.save()
+
+    def abort_current(self, fetch):
+        git, here, target = self.git, self.git.head_ref(), self.data["target"]
+        if not target.startswith("refs/heads/") or target.startswith(WORK_PREFIX) or here not in (self.ref, target):
+            raise Stop("conflict", "cancel in the saved GN work tree")
+        fields = git.run("worktree", "list", "--porcelain", "-z").stdout.split("\0")
+        other = target if here == self.ref else self.ref
+        if "branch " + other in fields:
+            raise Stop("conflict", "%s is checked out in another work tree" % other)
+        ops = git.operations()
+        if ops and not (here == self.ref and ops == ["MERGE_HEAD"] and
+                        git.ancestor(git.merge_head(), self.data["upstream"])):
+            raise Stop("conflict", "unexpected Git operation: " + ", ".join(ops))
+        if here == target:
+            self.require_clean()
+        local, work_tip = git.ref(target), git.ref(self.ref)
+        if not local:
+            raise Stop("conflict", "missing saved GN branch: " + target)
+        if "abort" not in self.data:
+            if fetch:
+                self.fetch_tracking()
+            tip = self.tracking_tip() or local
+            if git.ancestor(tip, local):
+                tip = local
+            elif not git.ancestor(local, tip):
+                raise Stop("conflict", "GN branch and tracking branch diverged; cannot fast-forward")
+            step = git.follow_step(tip)
+            if step and not step[1]:
+                raise Stop("conflict", "cannot restart at an unfinished GN merge")
+            archive = tempfile.mkdtemp(prefix="aborted-", dir=self.data["state"])
+            self.data["abort"] = dict(old=local, tip=tip, work=work_tip, archive=archive)
+            self.save()
+        plan = self.data["abort"]
+        tip, archive = plan["tip"], plan["archive"]
+        if local not in (plan["old"], tip) or (work_tip and work_tip != plan["work"]):
+            raise Stop("conflict", "a branch moved during cancellation")
+        if here == self.ref:
+            if ops:
+                git.out("merge", "--abort")
+            if git.dirty():
+                git.out("stash", "push", "--include-untracked", "-m", "follow: abort " + self.ref)
+                print("  saved remaining work tree changes in git stash")
+            self.require_clean()
+            git.out("switch", "-q", "--no-overwrite-ignore", "--no-guess", target[len("refs/heads/"):])
+        if git.ref("HEAD") != tip:
+            git.out("merge", "--ff-only", "--no-overwrite-ignore", tip)
+        if git.head_ref() != target or git.ref(target) != tip:
+            raise Stop("conflict", "GN branch changed during cancellation")
+        if work_tip:
+            git.out("update-ref", "-d", self.ref, work_tip)
+        for name in ("journal.jsonl", "steps", "STOPPED.md", "blocked.txt"):
+            path = os.path.join(self.data["state"], name)
+            if os.path.exists(path):
+                os.rename(path, os.path.join(archive, name))
+        os.remove(self.path)
+        print("Cancelled; %s @ %s. Previous step state: %s" % (target, git.short(tip), archive))
 
     def advance(self, result, rebased=False):
         old, target = self.checkpoint, self.target
@@ -1996,6 +2065,8 @@ def main():
     ap.add_argument("--finish-current", action="store_true",
                     help="with --run: finish the saved run's in-progress step, if any, "
                          "and publish the GN branch without starting another source commit")
+    ap.add_argument("--abort-current", action="store_true",
+                    help="with --run: abandon the saved step and fast-forward the GN branch without building")
     ap.add_argument("--only-head", action="store_true",
                     help="with --run: skip the intermediate commits, one step to the head of the branch")
     ap.add_argument("--max-commits", type=lambda v: v if v == "all" else int(v), metavar="N|all",
@@ -2054,10 +2125,25 @@ def main():
         if args.run:
             lock_run(stack, work_lock)
         work = FollowWork(git, os.path.join(work_dir, "work.json"))
+        if args.abort_current:
+            if not args.run or not work.data:
+                ap.error("--abort-current needs --run and a saved run to cancel")
+            if args.finish_current or args.only_head or args.max_commits is not None or args.bench or args.skip_bench:
+                ap.error("--abort-current cannot be combined with step selection or bench options")
         load_run_settings(ap, args, git, git_dir, work)
         state_lock = os.path.join(args.state, "lock")
         if args.run and state_lock != work_lock:
             lock_run(stack, state_lock)
+        if args.abort_current:
+            try:
+                work.abort_current(args.fetch)
+                return 0
+            except Stop as s:
+                print("\nSTOP %s\n%s" % (s.kind, s.text), file=sys.stderr)
+                return EXIT[s.kind]
+            except (OSError, RuntimeError) as e:
+                print("\nfollow.py: %s" % e, file=sys.stderr)
+                return 1
         config_path = os.path.join(args.state, "config.json")
         cfg, given = load_config(args, config_path)
         if not args.out:

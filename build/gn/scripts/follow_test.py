@@ -492,6 +492,36 @@ class FollowHistoryTest(unittest.TestCase):
         f.work.publish(result)
         self.assertEqual(self.git.ref("front"), infra)
 
+    def test_abort_restarts_at_tracking_without_publishing_failed_step(self):
+        infra = self.infrastructure_update()
+        f = self.follower()
+        self.track_gn(infra)
+        self.merge()
+        follow.write_text(os.path.join(self.root, "local.txt"), "local fix\n")
+        f.state.append({"status": "stopped", "stage": "bench", "upstream": self.u})
+        f.work.abort_current(False)
+        self.assertEqual(self.git.head_ref(), "refs/heads/front")
+        self.assertEqual(self.git.ref("HEAD"), infra)
+        self.assertFalse(self.git.ref(f.work_ref))
+        self.assertFalse(os.path.exists(f.work.path))
+        self.assertEqual(self.git.out("show", "stash^3:local.txt"), "local fix")
+        self.assertFalse(f.state.records())
+        fresh = self.follower()
+        self.assertEqual(fresh.current(), (self.u, False))
+
+    def test_abort_rejects_divergence_before_changing_work_tree(self):
+        infra = self.infrastructure_update()
+        self.commit("local GN change")
+        f = self.follower()
+        self.track_gn(infra)
+        merge = self.merge()
+        with self.assertRaisesRegex(Stop, "diverged"):
+            f.work.abort_current(False)
+        self.assertEqual(self.git.head_ref(), f.work_ref)
+        self.assertEqual(self.git.ref("HEAD"), merge)
+        self.assertTrue(os.path.exists(f.work.path))
+        self.assertNotIn("abort", f.work.data)
+
     def test_migrated_step_keeps_infrastructure_ancestry_without_raw_merge(self):
         infra = self.infrastructure_update()
         dirty_merge = self.merge()
