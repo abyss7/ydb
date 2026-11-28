@@ -78,7 +78,7 @@ struct TReadIteratorVectorTop {
     TString Target;
     std::unique_ptr<NKikimr::NKMeans::IClusters> KMeans;
     std::vector<ui32> DistinctColumns;
-    ui32 HnswEfSearch = NKMeans::DefaultHnswEfSearch;
+    ui32 HnswEfSearch = NKikimr::NKMeans::DefaultHnswEfSearch;
 
     // Set when a ready in-memory HNSW index is available for this table/column;
     // if set, TReader::IterateRange uses it instead of the brute-force scan below.
@@ -2924,7 +2924,7 @@ public:
                 // The exact-scan distance calculator does not consume HNSW
                 // construction settings. Keep them in topK for graph selection
                 // and rebuilds, including when this read falls back to a scan.
-                auto distanceSettings = NKMeans::MakeDistanceSettings(topK.GetSettings());
+                auto distanceSettings = NKikimr::NKMeans::MakeDistanceSettings(topK.GetSettings());
                 // Use auto-detect if vector_dimension is 0 (brute force search without index)
                 if (distanceSettings.vector_dimension() == 0) {
                     topState->KMeans = NKikimr::NKMeans::CreateClustersAutoDetect(distanceSettings, topK.GetTargetVector(), 0, error);
@@ -2986,9 +2986,9 @@ public:
                     if (requested.has_delta_rows()) { hnswSettings.set_delta_rows(requested.delta_rows()); }
                 }
                 // A tuning override is irrelevant to ordinary vector scans.
-                if (selected && (!topK.GetHnswEfSearch() || topK.GetHnswEfSearch() > NKMeans::MaxHnswEfSearch)) {
+                if (selected && (!topK.GetHnswEfSearch() || topK.GetHnswEfSearch() > NKikimr::NKMeans::MaxHnswEfSearch)) {
                     SetStatusError(Result->Record, Ydb::StatusIds::BAD_REQUEST,
-                        TStringBuilder() << "HNSWEfSearch must be in 1.." << NKMeans::MaxHnswEfSearch);
+                        TStringBuilder() << "HNSWEfSearch must be in 1.." << NKikimr::NKMeans::MaxHnswEfSearch);
                     return;
                 }
                 topState->HnswIndexId = selected;

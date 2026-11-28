@@ -12,6 +12,67 @@ def read(path):
         return f.read()
 
 
+class ExprNodesTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = tmp.name
+        self.module = os.path.join(tmp.name, "provider")
+        os.mkdir(self.module)
+        gen = os.path.join(tmp.name, yamake2gn.EXPR_NODES_DIR)
+        os.makedirs(gen)
+        for path in (os.path.join(gen, "yql_expr_nodes_gen.jnj"),
+                     os.path.join(self.module, "custom.json")):
+            with open(path, "w"):
+                pass
+
+    def call(self, macro, ns=""):
+        return """%s(yql/essentials/core/expr_nodes_gen/gen
+            yql_expr_nodes_gen.jnj custom.json custom.gen.h custom.decl.inl.h custom.defs.inl.h %s
+            IN yql_expr_nodes_gen.jnj IN custom.json
+            OUT custom.gen.h OUT custom.decl.inl.h OUT custom.defs.inl.h OUTPUT_INCLUDES
+            ${ARCADIA_ROOT}/yql/essentials/core/expr_nodes_gen/yql_expr_nodes_gen.h
+            ${ARCADIA_ROOT}/util/generic/hash_set.h)""" % (macro, ns)
+
+    def parse(self, body):
+        path = os.path.join(self.module, "ya.make")
+        with open(path, "w") as f:
+            f.write("YQL_LIBRARY()\nSRCDIR(yql/essentials/core/expr_nodes_gen)\n"
+                    + body + "\nEND()\n")
+        return yamake2gn.parse_yamake(path, "provider", self.root)
+
+    def test_render_header_generator_and_required_edge(self):
+        for macro, ns in (("RUN_PROGRAM", ""), ("RUN_PY3_PROGRAM", "NDq")):
+            with self.subTest(macro=macro):
+                mod = self.parse("IF(EXPORT_CMAKE)\nRUN_PYTHON3(other.py)\nELSE()\n"
+                                 + self.call(macro, ns) + "\nENDIF()")
+                self.assertTrue(yamake2gn.is_trivial(mod))
+                self.assertIn("provider/custom.defs.inl.h", mod.generated)
+                spec = yamake2gn.TargetSpec(mod)
+                spec.sources = ["provider/provider.cpp"]
+                spec.header_owners["provider/api.h"] = set()
+                spec.header_internal["provider/api.h"].add("provider/detail.h")
+                spec.header_internal["provider/detail.h"].add("provider/custom.gen.h")
+                yamake2gn.finalize_publicity([spec], set())
+                private = yamake2gn.render_file(self.root, mod.dir, [spec], {})
+                self.assertRegex(private, r'\n\s*deps = \[\s*":gen"')
+                yamake2gn.finalize_publicity([spec], {"provider/api.h"})
+                gn = yamake2gn.render_file(self.root, mod.dir, [spec], {})
+                self.assertIn('import("//yql/essentials/core/expr_nodes_gen/gen.gni")', gn)
+                self.assertIn('generate_expr_nodes("gen") {\n  sources = [ "custom.json" ]', gn)
+                self.assertEqual('node_namespace = "NDq"' in gn, bool(ns))
+                self.assertIn('library("provider")', gn)
+                self.assertRegex(gn, r'public_deps = \[\s*":gen"')
+
+    def test_near_matches_stay_unsupported(self):
+        call = self.call("RUN_PROGRAM")
+        for body in (call.replace("OUT custom.gen.h", "OUT other.h"), call + "\n" + call,
+                     call + "\nRUN_PROGRAM(other/tool)", call.replace("custom.json", "../custom.json"),
+                     call.replace("IN custom.json", "IN custom.json extra.json")):
+            with self.subTest(body=body):
+                self.assertFalse(yamake2gn.is_trivial(self.parse(body)))
+
+
 class GlobalPchPruneTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -62,6 +123,34 @@ class GlobalPchPruneTest(unittest.TestCase):
                      '/*\n#include "src/old.h"\n*/\n'):
             self.put(self.pch, text)
             self.assertEqual(self.plan(), ({}, []))
+
+
+class StalePchTest(unittest.TestCase):
+    def test_enum_object_assignments_in_a_split_module(self):
+        with tempfile.TemporaryDirectory() as root:
+            group = os.path.join(root, yamake2gn.PCH_GLOBAL_DIR, "group_0")
+            os.makedirs(group)
+            open(os.path.join(group, "pch.cc"), "w").close()
+            missing = ("plain", "proto", "removed")
+            with open(os.path.join(root, yamake2gn.PCH_GROUPS), "w") as f:
+                f.write('pch_groups = [ {\n  name = "group_0"\n  targets = [\n')
+                for owner in ("events", "tool", "ut", "direct") + missing:
+                    f.write('    "//pkg:%s_enum_objs",\n' % owner)
+                f.write("  ]\n} ]\n")
+
+            rendered = {"pkg": '''library("events") { serialize_enum_headers = [ "event.h" ] }
+linked_executable("tool") { serialize_enum_headers = [ "tool.h" ] }
+unittest_executable("ut") { serialize_enum_headers = [ "test.h" ] }
+serialize_enums("direct") { headers = [ "manual.h" ] }
+library("plain") {
+  # serialize_enum_headers = [ "old.h" ]
+}
+protobuf_library("proto") { serialize_enum_headers = [ "msg.pb.h" ] }
+# library("removed") { serialize_enum_headers = [ "old.h" ] }
+'''}
+            self.assertEqual(yamake2gn.stale_pch(root, rendered),
+                             [("global", "//pkg:%s_enum_objs" % owner, "no such target (group group_0)")
+                              for owner in missing])
 
 
 class TreeScanTest(unittest.TestCase):

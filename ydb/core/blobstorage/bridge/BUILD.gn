@@ -4,9 +4,7 @@ library("bridge") {
     # "//ydb/core/blobstorage",
   ]
 
-  deps = [
-    "//ydb/library/actors/async",
-  ]
+  deps = [ "//ydb/library/actors/async" ]
 
   sources = [ "keep_check.cpp" ]
 }

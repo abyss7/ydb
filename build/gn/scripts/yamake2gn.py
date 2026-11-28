@@ -396,6 +396,7 @@ class Module:
         self.srcdirs = []
         self.peerdirs = []
         self.enum_headers = []
+        self.expr_nodes = None       # local JSON source, optional node namespace of :gen
         self.macros = []
         self.transitive_headers_no = False
         self.grpc = False            # GRPC(): the services of the .proto, by the grpc_cpp plugin
@@ -934,6 +935,7 @@ def parse_yamake(path, directory, root):
     text = resolve_includes(text, root, directory, cond_eval)
     mod = Module(directory)
     mod.root = root
+    expr_calls = []
     for name, args, raw in scan_macros(text):
         if name == "JOIN_SRCS":
             # JOIN_SRCS(<joined>.cpp src...): ya compiles the sources as one TU,
@@ -1020,6 +1022,8 @@ def parse_yamake(path, directory, root):
             mod.allocator = args[0]
         elif name in GENERATOR_MACROS:
             mod.generated.extend(_generated_outputs(name, args, directory, mod.set_vars))
+            if name in ("RUN_PROGRAM", "RUN_PY3_PROGRAM") and args[:1] == [EXPR_NODES_DIR + "/gen"]:
+                expr_calls.append((name, args))
         elif name in ("YQL_LAST_ABI_VERSION", "YQL_STABLE_ABI_VERSION"):
             mod.yql_abi = "current"
         elif name == "YQL_ABI_VERSION" and mod.yql_udf:
@@ -1053,6 +1057,15 @@ def parse_yamake(path, directory, root):
         for src in mod.srcs:
             mod.src_into.setdefault(src, (into, part))
     _check_gn_parts(mod)
+    # :gen belongs to this library's directory. Do not accept combinations
+    # that move/split it or need a second target with the same label.
+    if (len(expr_calls) == 1 and mod.kind == "LIBRARY" and os.path.basename(directory) != "gen"
+            and not (mod.move_into_parent or mod.src_into or mod.into_module or mod.parts()
+                     or mod.anti_cycle_facade)):
+        name, args = expr_calls[0]
+        mod.expr_nodes = _expr_nodes_call(mod, args)
+        if mod.expr_nodes:
+            mod.macros.remove(name)   # only this occurrence; other RUN_* remain non-trivial
     convert_resources(mod, root)
     return mod
 
@@ -1065,6 +1078,35 @@ _GN_PART_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 # Resolver.generated.
 GENERATOR_MACROS = {"RUN_PROGRAM", "RUN_PYTHON3", "RUN_PY3_PROGRAM", "CONFIGURE_FILE",
                     "RUN_ANTLR", "RUN_ANTLR4", "RUN_ANTLR4_CPP"}
+EXPR_NODES_DIR = "yql/essentials/core/expr_nodes_gen"
+EXPR_NODES_SUFFIXES = (".gen.h", ".decl.inl.h", ".defs.inl.h")
+
+
+def _expr_nodes_call(mod, args):
+    """Match only the input/output contract implemented by gen.gni."""
+    template = "yql_expr_nodes_gen.jnj"
+    if len(args) < 7 or args[1] != template or not re.fullmatch(r"[\w-]+\.json", args[2]):
+        return None
+    source = args[2]
+    if (module_path(mod, mod.root, template) != EXPR_NODES_DIR + "/" + template
+            or module_path(mod, mod.root, source) != mod.dir + "/" + source):
+        return None
+    headers = [source[:-5] + ext for ext in EXPR_NODES_SUFFIXES]
+    if args[3:6] != headers:
+        return None
+    rest = args[6:]
+    namespace = None
+    if rest[0] != "IN":
+        namespace, rest = rest[0], rest[1:]
+        if not re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*", namespace):
+            return None
+    expected = ["IN", template, "IN", source, "OUT", headers[0],
+                "OUT", headers[1], "OUT", headers[2], "OUTPUT_INCLUDES",
+                "${ARCADIA_ROOT}/" + EXPR_NODES_DIR + "/yql_expr_nodes_gen.h",
+                "${ARCADIA_ROOT}/util/generic/hash_set.h"]
+    return (source, namespace) if rest == expected else None
+
+
 _GENERATOR_OUT_KEYWORDS = {"OUT", "OUT_NOAUTO", "STDOUT", "STDOUT_NOAUTO"}
 _GENERATOR_KEYWORD_RE = re.compile(r"^[A-Z][A-Z0-9_]*$")
 
@@ -2049,6 +2091,8 @@ class TargetSpec:
         self.sources = []                       # repo-relative, non-proto
         self.proto_sources = []                 # repo-relative .proto sources
         self.enum_headers = []                  # repo-relative (GENERATE_ENUM_SERIALIZATION)
+        self.expr_nodes = mod.expr_nodes
+        self.expr_nodes_public = False
         self.resources = list(mod.resources)    # see convert_resources
         self.has_srcs = bool(mod.srcs or mod.foreign_srcs)  # any SRCS at all (even headers only)
         self.peerdir_only = set()               # deps from PEERDIR with no #include behind
@@ -2288,7 +2332,7 @@ def plan_merge_groups(mods, resolver, cg, external):
         # module's: -mavx2 of an AVX2 variant)
         abi = lambda x: None if x == "current" else x
         return d == p or not (
-            m.parts() or m.resources or m.provides or m.src_into
+            m.parts() or m.resources or m.provides or m.src_into or m.expr_nodes
             or any(part is not None for part in m.foreign_srcs.values())
             or abi(m.yql_abi) != abi(mods[p].yql_abi)
             or {"CFLAGS", "CXXFLAGS", "CONLYFLAGS"} & set(m.macros)
@@ -2687,6 +2731,7 @@ def gen_spec(mod, resolver, graph, report, external):
         part.name = part.part = name
         part.kind = "LIBRARY"
         part.resources = []
+        part.expr_nodes = None
         part.slot_provides = sorted(set(mod.part_provides.get(name, ())))
         parts[name] = part
     if mod.part_provides:
@@ -3030,6 +3075,10 @@ def finalize_publicity(specs, consumed):
                     seen.add(inner)
                     exposed.append(inner)
         pub |= spec.always_public
+        if spec.expr_nodes:
+            stem = os.path.join(spec.dir, spec.expr_nodes[0][:-5])
+            spec.expr_nodes_public = any(stem + ext in seen or stem + ext in consumed
+                                         for ext in EXPR_NODES_SUFFIXES)
         spec.public_deps = pub
         spec.deps -= pub
 
@@ -3079,6 +3128,8 @@ def plan_merge(specs, report):
         if not kids:
             continue
         taken = {spec.name} | {part.name for part in spec.parts}
+        if spec.expr_nodes:
+            taken.add("gen")
         for c in kids:
             absorbed.add(c)
             cs = by_dir[c]
@@ -3090,7 +3141,7 @@ def plan_merge(specs, report):
                 remap[module_part_label(c, t.part)] = "//%s:%s" % (P, t.name)
         if (not spec.sources and not spec.proto_sources
                 and not spec.deps and not spec.public_deps
-                and not spec.enum_headers and not spec.resources
+                and not spec.enum_headers and not spec.resources and not spec.expr_nodes
                 and module_label(P) not in named):
             dropped.add(P)
         report.merged.append((P, sorted(by_dir[c].name for c in kids)))
@@ -3131,7 +3182,7 @@ def plan_external_collapse(specs, external, report):
             continue  # generated parent -> plan_merge; non-external -> nothing
         for c in kids:
             name = os.path.basename(c)
-            if leaf(c) and not by_dir[c].parts and external.declares(P, name):
+            if leaf(c) and not (by_dir[c].parts or by_dir[c].expr_nodes) and external.declares(P, name):
                 label = "//%s:%s" % (P, name)
                 remap[module_label(c)] = label
                 collapsed.add(c)
@@ -3350,6 +3401,22 @@ _PCH_GROUP_RE = re.compile(r'\bname\s*=\s*"([^"]+)"\s*(?:parent\s*=\s*"[^"]+"\s*
                            r'targets\s*=\s*\[([^\]]*)\]')
 _QUOTED_LABEL_RE = re.compile(r'"(//[^"]+)"')
 
+# library and linked_executable call serialize_enums; ya_test and its wrappers
+# forward serialize_enum_headers to linked_executable. protobuf_library handles it differently.
+_ENUM_OBJS_TEMPLATES = {"library", "linked_executable", "ya_test"} | TEST_TEMPLATES
+
+
+def _pch_target_names(text):
+    """Names visible to PCH assignments, including the source_set created by serialize_enums."""
+    # A commented-out target or assignment doesn't count. Preserve quoted strings containing '#'.
+    text = re.sub(r'("(?:\\.|[^"\\])*")|#[^\n]*', r'\1', text)
+    for tmpl, name, body, _ in target_blocks(text):
+        if tmpl != "serialize_enums":
+            yield name
+        if tmpl == "serialize_enums" or (tmpl in _ENUM_OBJS_TEMPLATES and
+                                         re.search(r'(?m)^[ \t]*serialize_enum_headers\s*=(?!=)', body)):
+            yield name + "_enum_objs"
+
 
 def prune_global_pch(root, mods, generated, external):
     """Plan removal of missing source headers from flat global PCH include lists.
@@ -3422,7 +3489,7 @@ def stale_pch(root, rendered):
     def missing_target(label):
         d, name = _label_node(label, "")
         if d not in files:
-            files[d] = {n for _, n, _, _ in target_blocks(buildgn_text(root, rendered, d))}
+            files[d] = set(_pch_target_names(buildgn_text(root, rendered, d)))
         return name not in files[d]
 
     def need(mode, item, rel):
@@ -3804,6 +3871,8 @@ def render_spec(spec, host, remap, uncommented, private_configs=None, proto_labe
 
     pub = {shorten(remap.get(l, l), host) for l in spec.public_deps} - set(link_plugins)
     dep = {shorten(remap.get(l, l), host) for l in spec.deps} - pub - set(link_plugins)
+    if spec.expr_nodes:
+        (pub if spec.expr_nodes_public else dep).add(":gen")
 
     # deps vs public_deps is always the freshly computed classification
     # (finalize_publicity); only the comment state comes from the existing file.
@@ -3856,6 +3925,8 @@ def render_spec(spec, host, remap, uncommented, private_configs=None, proto_labe
     # target's edges to its own parts, which in ya are the module itself):
     # never optional, never commented
     own_parts = render(spec.explicit)
+    if spec.expr_nodes:
+        own_parts.add(":gen")   # produces headers included by this library and its consumers
 
     # a program or a test is a sink (nothing depends on it, no edge of it
     # closes a cycle): all of its deps are on -- but one on a module of no
@@ -3975,8 +4046,17 @@ def render_file(root, host, specs, remap, proto_labels=frozenset(), codegen_labe
         if s.dir != host:
             private_configs.update(parse_existing_configs(os.path.join(root, s.dir, "BUILD.gn")))
     private_configs.update(parse_existing_configs(path))
+    prefix = ""
+    for s in specs:
+        if s.expr_nodes:
+            source, namespace = s.expr_nodes
+            prefix = ('import("//%s/gen.gni")\n\ngenerate_expr_nodes("gen") {\n'
+                      '  sources = [ "%s" ]\n' % (EXPR_NODES_DIR, source))
+            if namespace:
+                prefix += '  node_namespace = "%s"\n' % namespace
+            prefix += "}\n\n"
     return normalize_dep_lists(
-        "\n\n".join(render_spec(s, host, remap, uncommented, private_configs, proto_labels,
+        prefix + "\n\n".join(render_spec(s, host, remap, uncommented, private_configs, proto_labels,
                                 codegen_labels)
                     for s in sorted(specs, key=lambda s: s.name)) + "\n")
 
@@ -4381,7 +4461,7 @@ def recurse_closure(mods, roots):
 def is_aggregator(mod):
     """A LIBRARY compiling nothing of its own: its PEERDIRs are what it is
     (a group() in GN)."""
-    return (mod.kind == "LIBRARY" and not mod.enum_headers and not mod.resource_macros
+    return (mod.kind == "LIBRARY" and not mod.enum_headers and not mod.resource_macros and not mod.expr_nodes
             and not any(x.endswith(COMPILED_EXTS + PROTO_EXTS) for x in mod.compiled_srcs()))
 
 
