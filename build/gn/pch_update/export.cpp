@@ -458,6 +458,10 @@ namespace NPchUpdate {
                  << "{\"schema\":2,\"mode\":" << JsonStringLiteral(plan.Config.Mode)
                  << ",\"q\":" << plan.Config.Q
                  << ",\"min_ratio\":" << plan.Config.MinRatio
+                 << ",\"base_bytes_per_source_byte\":" << plan.Config.BaseBytePrior.Value
+                 << ",\"base_prior_source\":" << JsonStringLiteral(plan.Config.BaseBytePrior.Source)
+                 << ",\"delta_bytes_per_source_byte\":" << plan.Config.DeltaBytePrior.Value
+                 << ",\"delta_prior_source\":" << JsonStringLiteral(plan.Config.DeltaBytePrior.Source)
                  << ",\"achieved_ratio\":" << achievedRatio
                  << ",\"pchs\":" << plan.Layout.Groups.size()
                  << ",\"bases\":" << rootGroups

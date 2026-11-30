@@ -394,6 +394,7 @@ namespace NPchUpdate {
             out.Str(cfg.Gn);
             out.Str(cfg.Ninja);
             out.Str(VerifyBuildName(cfg.VerifyBuild));
+            WritePchPriors(out, cfg);
         }
 
         TWorkflowConfig ReadWorkflowConfigBody(TBinReader& in) {
@@ -414,6 +415,7 @@ namespace NPchUpdate {
             cfg.Gn = std::string(in.Str());
             cfg.Ninja = std::string(in.Str());
             cfg.VerifyBuild = ParseVerifyBuild(std::string(in.Str()));
+            ReadPchPriors(in, cfg);
             return cfg;
         }
 

@@ -7,6 +7,18 @@
 
 namespace NPchUpdate {
 
+    class TBinReader;
+    class TBinWriter;
+
+    inline constexpr double DEFAULT_BASE_BYTES_PER_SOURCE_BYTE = 4.85;
+    inline constexpr double DEFAULT_DELTA_BYTES_PER_SOURCE_BYTE = 5.91;
+
+    struct TPchBytePrior {
+        double Value;
+        std::string Source = "default";
+        bool operator==(const TPchBytePrior&) const = default;
+    };
+
     enum class EVerifyBuild {
         Full,
         PchOnly,
@@ -23,6 +35,9 @@ namespace NPchUpdate {
         double MinRatio = 0.5;
         // Optional input to MinRatio: weighted compressible CPU seconds / decimal MB.
         double RatioDiskBytes = 0.0;
+        TPchBytePrior BaseBytePrior{DEFAULT_BASE_BYTES_PER_SOURCE_BYTE};
+        TPchBytePrior DeltaBytePrior{DEFAULT_DELTA_BYTES_PER_SOURCE_BYTE};
+        std::string PriorsConfigKey; // Empty until resolved against this baseline's analysis.
         int Workers = 1;
         int AnalysisJobs = 1;
         double RamBytes = 0.0;
@@ -72,6 +87,8 @@ namespace NPchUpdate {
     std::string VerifyBuildName(EVerifyBuild mode);
 
     void SaveWorkflowState(const std::string& path, const TWorkflowConfig& cfg);
+    void WritePchPriors(TBinWriter& out, const TWorkflowConfig& cfg);
+    void ReadPchPriors(TBinReader& in, TWorkflowConfig& cfg);
     TWorkflowConfig LoadWorkflowState(const std::string& path);
     void PrepareBaselineBuild(const TWorkflowConfig& cfg);
 

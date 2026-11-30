@@ -508,7 +508,8 @@ namespace NPchUpdate {
 
         TSelectorFeedback feedback;
         feedback.BannedUnits.assign(nClasses, std::vector<char>(nUnits, 0));
-        feedback.UnitBytesScale.assign(nClasses, std::vector<double>(nUnits, 0.0));
+        feedback.BaseUnitBytesScale.resize(nClasses);
+        feedback.DeltaUnitBytesScale.resize(nClasses);
         feedback.UnitBuildScale.assign(nClasses, std::vector<double>(nUnits, 0.0));
 
         TPchLayout layout;
@@ -674,8 +675,10 @@ namespace NPchUpdate {
 
             // Deterministic serial feedback reduction across all groups in order 0..nGroups-1.
             bool anyBannedThisRound = false;
-            std::vector<std::vector<double>> numerBytes(nClasses, std::vector<double>(nUnits, 0.0));
-            std::vector<std::vector<double>> denomBytes(nClasses, std::vector<double>(nUnits, 0.0));
+            // Only classes with a measured PCH need rows. Each observation of a
+            // given unit has the same source-byte weight, so average its scales.
+            using TByteSamples = std::vector<std::vector<std::pair<double, unsigned>>>;
+            TByteSamples baseSamples(nClasses), deltaSamples(nClasses);
             std::vector<std::vector<double>> numerBuild(nClasses, std::vector<double>(nUnits, 0.0));
             std::vector<std::vector<double>> denomBuild(nClasses, std::vector<double>(nUnits, 0.0));
 
@@ -712,10 +715,12 @@ namespace NPchUpdate {
                 }
                 if (ownSrcBytes > 0.0) {
                     const double scale = std::clamp(double(grp.ActualBytes) / ownSrcBytes, 0.1, 200.0);
+                    auto& samples = (pUnits ? deltaSamples : baseSamples)[size_t(grp.Class)];
+                    if (samples.empty()) { samples.resize(nUnits); }
                     for (int u : ownUnits) {
-                        const double w = std::max(1.0, model.Units[size_t(u)].SourceBytes);
-                        numerBytes[size_t(grp.Class)][size_t(u)] += w * scale;
-                        denomBytes[size_t(grp.Class)][size_t(u)] += w;
+                        auto& [sum, count] = samples[size_t(u)];
+                        sum += scale;
+                        ++count;
                     }
                 }
                 if (ownParseSec > 0.0) {
@@ -730,10 +735,17 @@ namespace NPchUpdate {
                 }
             }
             for (size_t cls = 0; cls < nClasses; ++cls) {
-                for (size_t u = 0; u < nUnits; ++u) {
-                    if (denomBytes[cls][u] > 0.0) {
-                        feedback.UnitBytesScale[cls][u] = numerBytes[cls][u] / denomBytes[cls][u];
+                auto updateByteScales = [&](const auto& samples, auto& scales) {
+                    if (samples[cls].empty()) { return; }
+                    scales[cls].resize(nUnits);
+                    for (size_t u = 0; u < nUnits; ++u) {
+                        const auto [sum, count] = samples[cls][u];
+                        if (count) { scales[cls][u] = sum / count; }
                     }
+                };
+                updateByteScales(baseSamples, feedback.BaseUnitBytesScale);
+                updateByteScales(deltaSamples, feedback.DeltaUnitBytesScale);
+                for (size_t u = 0; u < nUnits; ++u) {
                     if (denomBuild[cls][u] > 0.0) {
                         feedback.UnitBuildScale[cls][u] = numerBuild[cls][u] / denomBuild[cls][u];
                     }

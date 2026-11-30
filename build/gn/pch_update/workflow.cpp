@@ -35,6 +35,8 @@ namespace NPchUpdate {
             "  --predict               prepare/analyze baseline, greedily select & build real PCHs, check TUs\n"
             "  --apply                 export groups.gni, replace global PCH tree, validate and clean scratch\n"
             "  --min-ratio R           min net saved CPU-seconds per 1 MB of PCH (default: 0.5)\n"
+            "  --base-bytes-per-source-byte K   standalone PCH size prior (default: 4.85)\n"
+            "  --delta-bytes-per-source-byte K  child PCH size prior (default: 5.91)\n"
             "  --disk SIZE             derive min ratio: compressible CPU-seconds / decimal MB (e.g. 12G);\n"
             "                          alternative to --min-ratio, 0 disables derivation; not a scratch size cap\n"
             "  --mode MODE             incremental or global (default: incremental)\n"
@@ -466,6 +468,7 @@ namespace NPchUpdate {
         body.Str(cfg.Gn);
         body.Str(cfg.Ninja);
         body.Str(VerifyBuildName(cfg.VerifyBuild));
+        WritePchPriors(body, cfg);
 
         TBinWriter env;
         env.Str(WORKFLOW_STATE_TAG);
@@ -519,6 +522,8 @@ namespace NPchUpdate {
         cfg.Gn = std::string(in.Str());
         cfg.Ninja = std::string(in.Str());
         cfg.VerifyBuild = ParseVerifyBuild(std::string(in.Str()));
+        // Older states have no priors; their plans must be predicted with the new tool.
+        if (!in.AtEnd()) { ReadPchPriors(in, cfg); }
         if (!in.AtEnd()) {
             Fail("trailing bytes in workflow state");
         }
@@ -679,6 +684,7 @@ namespace NPchUpdate {
 
         double reqMinRatio = 0.5;
         double reqDiskBytes = 0.0;
+        double reqBasePrior = 0.0, reqDeltaPrior = 0.0;
         std::string reqMode = "incremental";
         double reqQ = 0.1;
         int reqWorkers = 1;
@@ -706,6 +712,10 @@ namespace NPchUpdate {
             const auto [key, value] = ReadCliOption(args, i);
             if (key == "--baseline") {
                 baselineArg = AbsPath(value);
+            } else if (key == "--base-bytes-per-source-byte" || key == "--delta-bytes-per-source-byte") {
+                const double v = ParseDoubleOption(key, value, 0.0);
+                if (v <= 0.0) { Fail(key + " must be positive"); }
+                (key == "--base-bytes-per-source-byte" ? reqBasePrior : reqDeltaPrior) = v;
             } else if (key == "--min-ratio") {
                 reqMinRatio = ParseDoubleOption(key, value, 0.0);
                 minRatioGiven = true;
@@ -845,6 +855,11 @@ namespace NPchUpdate {
         }
 
         const TWorkflowConfig previousCfg = cfg;
+        auto setPrior = [&](TPchBytePrior& prior, double requested) {
+            if (requested > 0 && !(stage == "--apply" && requested == prior.Value)) { prior = {requested, "cli"}; }
+        };
+        setPrior(cfg.BaseBytePrior, reqBasePrior);
+        setPrior(cfg.DeltaBytePrior, reqDeltaPrior);
         if (diskGiven) {
             if (reqDiskBytes == 0.0 && cfg.RatioDiskBytes > 0.0) {
                 cfg.MinRatio = TWorkflowConfig{}.MinRatio;
@@ -912,6 +927,11 @@ namespace NPchUpdate {
         MakeDirs(planDir);
         SaveWorkflowState(stateFile, cfg);
 
+        auto reportPriors = [&] {
+            Report(Format("PCH bytes/source byte: base=%.8g (%s), delta=%.8g (%s)",
+                          cfg.BaseBytePrior.Value, cfg.BaseBytePrior.Source.c_str(),
+                          cfg.DeltaBytePrior.Value, cfg.DeltaBytePrior.Source.c_str()));
+        };
         const std::string cacheDir = CacheDir(JoinPath(stateDir, "cache"));
         MakeDirs(cacheDir);
 
@@ -936,6 +956,7 @@ namespace NPchUpdate {
                         PrepareBaselineBuild(cfg);
                         model = ExtractAnalysisModel(cfg, cacheDir, planDir);
                     }
+                    reportPriors();
                     if (cfg.RatioDiskBytes > 0.0) {
                         const double potential = TotalCompressibleCpuSec(model, cfg.Q);
                         cfg.MinRatio = MinRatioFromDisk(potential, cfg.RatioDiskBytes);
@@ -954,6 +975,7 @@ namespace NPchUpdate {
                     CheckTargetsAndFinalizePlan(cfg, model, plan, cacheDir, planDir);
                 }
             } else {
+                reportPriors();
                 Log("[1–3/4] Reusing validated PCH plan; baseline and selection skipped");
             }
             if (stage == "--predict") {
@@ -965,6 +987,7 @@ namespace NPchUpdate {
         if (!Exists(JoinPath(planDir, "plan.bin"))) {
             Fail("no completed prediction; run --predict first");
         }
+        if (stage == "--apply") { reportPriors(); }
         const TPlanSnapshot finalPlan = LoadAndValidatePlan(planDir, cfg);
         {
             TPhase phase("[4/4] Export, install and validate GN global PCHs");

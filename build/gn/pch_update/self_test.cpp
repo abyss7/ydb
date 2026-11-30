@@ -234,9 +234,9 @@ namespace NPchUpdate {
                 m.ClassFlags = {{"clang++", "-O2"}};
                 m.Scenarios = 10;
                 m.Units.resize(3);
-                m.Units[0] = {"\"util/heavy_shared.h\"", {"util/heavy_shared.h"}, {}, {}, {}, 2.0, 8e6 / 6.2, true, false};
-                m.Units[1] = {"\"sub1/api.h\"", {"sub1/api.h"}, {0}, {}, {}, 3.0, 1e6 / 6.2, false, false};
-                m.Units[2] = {"\"sub2/api.h\"", {"sub2/api.h"}, {0}, {}, {}, 3.0, 1e6 / 6.2, false, false};
+                m.Units[0] = {"\"util/heavy_shared.h\"", {"util/heavy_shared.h"}, {}, {}, {}, 2.0, 8e6 / DEFAULT_BASE_BYTES_PER_SOURCE_BYTE, true, false};
+                m.Units[1] = {"\"sub1/api.h\"", {"sub1/api.h"}, {0}, {}, {}, 3.0, 1e6 / DEFAULT_DELTA_BYTES_PER_SOURCE_BYTE, false, false};
+                m.Units[2] = {"\"sub2/api.h\"", {"sub2/api.h"}, {0}, {}, {}, 3.0, 1e6 / DEFAULT_DELTA_BYTES_PER_SOURCE_BYTE, false, false};
                 for (int t = 0; t < 20; ++t) {
                     const int sub = (t < 10) ? 1 : 2;
                     m.Files.push_back({"t" + std::to_string(t) + ".o", "t.cpp", "t.cpp", 0, t, true, 30.0, 25.0, 16.0, {}, {{0, 0.2}, {sub, 15.0}}});
@@ -256,6 +256,9 @@ namespace NPchUpdate {
                       "parallel class selection is deterministic");
                 const auto acc = EvaluateLayoutAccounting(m, p, l1);
                 Near(double(acc.TotalPchBytes), 10e6, 1e4, "shared Base + 2 Deltas avoids duplicating the 8 MB base");
+                p.DeltaBytesPerSourceByte *= 2;
+                Near(double(EvaluateLayoutAccounting(m, p, l1).TotalPchBytes), 12e6, 1e4,
+                     "changing the delta prior affects only the two child artifacts");
             }
 
             // 2. Twin small targets (40 small targets sharing a 20 MB subsystem header) are bundled together.
@@ -297,7 +300,10 @@ namespace NPchUpdate {
 
                 // Simulate measured PCH feedback showing root1 bloated to 100 MB -> rejected by MinRatio!
                 TSelectorFeedback fb;
-                fb.UnitBytesScale = {{6.2, 620.0}};
+                fb.DeltaUnitBytesScale = {{6.2, 620.0}};
+                Check(SelectGreedyLayout(m, p, fb).Groups[0].Units == both.Groups[0].Units,
+                      "measured delta bytes must not price a standalone artifact");
+                fb.BaseUnitBytesScale = fb.DeltaUnitBytesScale;
                 const TPchLayout trimmed = SelectGreedyLayout(m, p, fb);
                 Check(trimmed.Groups.size() == 1 && trimmed.Groups[0].Units == std::vector<int>({0}),
                       "measured byte scale feedback trims bloated root while keeping dense prefix");
@@ -452,6 +458,9 @@ namespace NPchUpdate {
             cfg.Q = 1.0;
             cfg.MinRatio = 0.75;
             cfg.RatioDiskBytes = 8e9;
+            cfg.BaseBytePrior = {2.75, "cli"};
+            cfg.DeltaBytePrior = {7.5, "cli"};
+            cfg.PriorsConfigKey = "compiler-config";
             cfg.Workers = 16;
             cfg.AnalysisJobs = 8;
             cfg.RamBytes = 32e9;

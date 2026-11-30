@@ -205,12 +205,12 @@ namespace NPchUpdate {
                 return false;
             }
 
-            double UnitBytes(int cls, int u) const {
-                double scale = P.PchBytesPerSourceByte;
-                if (cls >= 0 && size_t(cls) < Fb.UnitBytesScale.size() &&
-                    size_t(u) < Fb.UnitBytesScale[size_t(cls)].size() &&
-                    Fb.UnitBytesScale[size_t(cls)][size_t(u)] > 0.0) {
-                    scale = Fb.UnitBytesScale[size_t(cls)][size_t(u)];
+            double UnitBytes(int cls, int u, bool isBase) const {
+                double scale = isBase ? P.BaseBytesPerSourceByte : P.DeltaBytesPerSourceByte;
+                const auto& measured = isBase ? Fb.BaseUnitBytesScale : Fb.DeltaUnitBytesScale;
+                if (cls >= 0 && size_t(cls) < measured.size() && size_t(u) < measured[size_t(cls)].size() &&
+                    measured[size_t(cls)][size_t(u)] > 0.0) {
+                    scale = measured[size_t(cls)][size_t(u)];
                 }
                 return M.Units[size_t(u)].SourceBytes * scale;
             }
@@ -268,7 +268,7 @@ namespace NPchUpdate {
                 for (int u : spec.Units) {
                     while (pUnits && j < pUnits->size() && (*pUnits)[j] < u) { ++j; }
                     if (pUnits && j < pUnits->size() && (*pUnits)[j] == u) { continue; }
-                    rawBytes += UnitBytes(g.Class, u);
+                    rawBytes += UnitBytes(g.Class, u, isBase);
                     rawBuild += UnitBuildSec(g.Class, u, isBase);
                 }
                 const double bytes = std::max(1.0, rawBytes);
@@ -460,7 +460,7 @@ namespace NPchUpdate {
                     anyNewUnit = true;
                     ev.AddParse += ctx.M.Units[size_t(u)].ParseSec;
                     ev.AddBuild += ctx.UnitBuildSec(cls, u, isBase);
-                    rawBytes += ctx.UnitBytes(cls, u);
+                    rawBytes += ctx.UnitBytes(cls, u, isBase);
                     TModelContext::OrBits(trialBits, ctx.UnitBits[size_t(u)]);
                     for (const auto& [loc, own] : unitPostings[size_t(u)]) {
                         if (!touched[size_t(loc)]) {
@@ -1070,6 +1070,8 @@ namespace NPchUpdate {
         TModelParams p;
         p.Q = cfg.Q;
         p.MinRatio = cfg.MinRatio;
+        p.BaseBytesPerSourceByte = cfg.BaseBytePrior.Value;
+        p.DeltaBytesPerSourceByte = cfg.DeltaBytePrior.Value;
         p.AnalysisJobs = std::max(1, cfg.AnalysisJobs);
         return p;
     }

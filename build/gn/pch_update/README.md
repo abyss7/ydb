@@ -24,6 +24,20 @@ A positive `--disk` and explicit `--min-ratio` in the same command are an error.
 `ratio_disk_bytes` (zero for an explicit/default ratio).
 `pch_update --baseline B --apply` reuses the saved prediction and its effective ratio.
 
+### Initial PCH size estimates
+
+The driver resolves a separate initial disk-size estimate for each artifact type:
+
+| Optional override | Source bytes counted | Fallback, PCH bytes per source byte |
+| --- | --- | ---: |
+| `--base-bytes-per-source-byte K` | All header units in a standalone PCH (no parent) | 4.85 |
+| `--delta-bytes-per-source-byte K` | Only the units added to the parent PCH | 5.91 |
+
+Each override must be a positive finite number; otherwise omit it to use the
+fallback. The log and `summary.json` show both values. They are saved with
+the prediction for resume/apply. Measurements in the current run take
+precedence; byte corrections are separate for bases and deltas.
+
 ## Historical two-step workflow
 
 The rest of this document describes the previous predictor, including its hard

@@ -19,7 +19,7 @@ namespace NPchUpdate {
     class TWorkDir;
 
     inline constexpr const char* ANALYSIS_SCHEMA_VERSION = "pch-greedy-analysis-2";
-    inline constexpr const char* PLAN_SCHEMA_VERSION = "pch-greedy-plan-1";
+    inline constexpr const char* PLAN_SCHEMA_VERSION = "pch-greedy-plan-2";
 
     // =========================================================================
     // Link graph & symbol availability
@@ -186,7 +186,8 @@ namespace NPchUpdate {
         double BaseBuildScale = 1.1;
         double DeltaBuildScale = 1.75;
         // Prior PCH bytes per header source byte.
-        double PchBytesPerSourceByte = 6.2;
+        double BaseBytesPerSourceByte = DEFAULT_BASE_BYTES_PER_SOURCE_BYTE;
+        double DeltaBytesPerSourceByte = DEFAULT_DELTA_BYTES_PER_SOURCE_BYTE;
         int AnalysisJobs = 1;
     };
 
@@ -203,7 +204,8 @@ namespace NPchUpdate {
         // [classId][unitId]: 1 if root failed PCH compilation in this class.
         std::vector<std::vector<char>> BannedUnits;
         // [classId][unitId]: measured PCH bytes per source byte (0 = use prior).
-        std::vector<std::vector<double>> UnitBytesScale;
+        std::vector<std::vector<double>> BaseUnitBytesScale;
+        std::vector<std::vector<double>> DeltaUnitBytesScale;
         // [classId][unitId]: measured build CPU-sec per parse sec (0 = use prior).
         std::vector<std::vector<double>> UnitBuildScale;
         // Exact sizes and build times of already materialized PCH chains.

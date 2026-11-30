@@ -15,6 +15,7 @@ executable("pch_update") {
         "preflight.cpp",
         "selector.cpp",
         "self_test.cpp",
+        "stats.cpp",
         "trace.cpp",
         "workflow.cpp",
     ]
