@@ -80,6 +80,7 @@ def main() -> int:
                    help="Path to write the generated .c")
     p.add_argument("--workdir", required=True,
                    help="Directory for intermediate per-module headers")
+    p.add_argument("--depfile", help="Ninja dependencies on the .py files read from --list")
     args = p.parse_args()
 
     with open(args.list) as f:
@@ -169,6 +170,12 @@ def main() -> int:
 
     with open(args.output, "w") as f:
         f.writelines(out)
+    if args.depfile:
+        def escape(path):
+            return path.replace("\\", "\\\\").replace(" ", "\\ ").replace("#", "\\#").replace("$", "$$")
+        with open(args.depfile, "w") as f:
+            inputs = sorted({escape(entry["path"]) for entry in modules})
+            f.write(escape(args.output) + ": " + " ".join(inputs) + "\n")
 
     return 0
 

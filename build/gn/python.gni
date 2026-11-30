@@ -237,6 +237,7 @@ template("python_freeze_modules") {
         script = "//build/gn/scripts/freeze_all_modules.py"
         inputs = [ invoker.modules_json ]
         outputs = [ invoker.output ]
+        depfile = invoker.output + ".d"
         deps = [ _freeze_label ]
         if (defined(invoker.deps)) {
             deps += invoker.deps
@@ -247,6 +248,7 @@ template("python_freeze_modules") {
             "--list",    rebase_path(invoker.modules_json, root_build_dir),
             "--workdir", rebase_path(invoker.workdir, root_build_dir),
             "--output",  rebase_path(invoker.output, root_build_dir),
+            "--depfile", rebase_path(depfile, root_build_dir),
         ]
     }
 }
