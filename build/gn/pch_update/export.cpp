@@ -481,7 +481,7 @@ namespace NPchUpdate {
             MakeDirs(reportRoot);
             for (const char* name : {"summary.tsv", "summary.txt", "summary.json", "assignments.tsv",
                                      "target-members.tsv", "selection-targets.tsv", "selection-candidates.tsv",
-                                     "selection-payback.tsv", "compatibility.tsv", "compatibility-targets.tsv",
+                                     "selection-cohorts.tsv", "selection-payback.tsv", "compatibility.tsv", "compatibility-targets.tsv",
                                      "disk-budget.tsv", "final-payback.tsv"}) {
                 std::string data;
                 if (TryReadFile(JoinPath(planDir, name), &data)) {

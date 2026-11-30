@@ -1,12 +1,22 @@
 # Global PCH selection
 
+`pch_update --baseline B --predict` builds a base/delta layout. Within each exact
+compiler flag class the selector starts with all eligible GN owners. If a pass
+accepts some owners but leaves others, the next pass selects a fresh base and
+deltas from the remainder. Previously accepted groups can be reused. Each
+class stops when empty, when a pass gains no owners after payback, or after
+**10 passes total**. `selection-cohorts.tsv` reports the input, gain and
+remaining owners per pass in the last preflight round. These cohort passes
+run in memory; the separate preflight loop feeds real compiler results back
+into selection. Final assignments still undergo compatibility and payback checks.
+
 Choose one way to set the minimum net CPU-seconds saved per decimal MB:
 
 * `--min-ratio R`: explicit threshold (default `0.5`).
 * `--disk SIZE`: for a positive size, derive `R = total_compressible_cpu_seconds /
   (bytes / 1e6)` after baseline analysis, using the current cold/incremental
   weight `--q`. For example, 34,362 CPU-s and `12G` give `2.8635` CPU-s/MB.
-  The same threshold applies to selection, measured PCHs and the final plan.
+  The same threshold applies to every cohort, measured PCH and final plan.
   There is no separate byte-eviction pass or scratch-space limit.
 
 A positive `--disk` and explicit `--min-ratio` in the same command are an error.

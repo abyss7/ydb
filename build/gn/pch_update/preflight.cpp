@@ -774,6 +774,7 @@ namespace NPchUpdate {
         MakeDirs(planDir);
         WriteFile(JoinPath(planDir, "selection-targets.tsv"), selDiag.TargetsTsv);
         WriteFile(JoinPath(planDir, "selection-candidates.tsv"), selDiag.GroupsTsv);
+        WriteFile(JoinPath(planDir, "selection-cohorts.tsv"), selDiag.CohortsTsv);
         WriteFile(JoinPath(planDir, "selection-payback.tsv"), paybackReport.empty() ? selDiag.PaybackTsv : paybackReport);
 
         std::string preCompatReport = "kind\ttarget_or_group\told_leaf\tnew_leaf_before_compaction\tdiagnostics\n";

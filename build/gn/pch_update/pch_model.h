@@ -238,6 +238,7 @@ namespace NPchUpdate {
     struct TSelectionDiagnostics {
         std::string TargetsTsv;
         std::string GroupsTsv;
+        std::string CohortsTsv;
         std::string PaybackTsv;
     };
 

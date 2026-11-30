@@ -21,6 +21,7 @@ namespace NPchUpdate {
 
         constexpr double NEG_INF = -std::numeric_limits<double>::infinity();
         constexpr int MAX_FAILED_DELTA_SEEDS = 48;
+        constexpr int MAX_COHORT_PASSES = 10; // Including the initial selection in each flag class.
 
         double CompileFloorSec(const TTuFile& f) {
             double floor = 0.02 * f.CompileSec;
@@ -658,13 +659,6 @@ namespace NPchUpdate {
             return out;
         }
 
-        struct TClassSelection {
-            std::vector<TPchGroup> Groups;
-            // Pairs of (targetId, localGroupIdx).
-            std::vector<std::pair<int, int>> Assignments;
-            std::vector<std::pair<int, std::string>> Reasons;
-        };
-
         using TSeedGains = std::vector<std::pair<int, double>>; // (target, gain), in target label order
 
         std::vector<TSeedGains> BuildDeltaSeedGains(const TModelContext& ctx, int cls,
@@ -731,15 +725,9 @@ namespace NPchUpdate {
             return result;
         }
 
-        TClassSelection SelectClass(const TModelContext& ctx, int cls, const std::vector<int>& rawTargets) {
-            TClassSelection result;
-            if (rawTargets.empty()) { return result; }
-
-            std::vector<int> targets = rawTargets;
-            std::stable_sort(targets.begin(), targets.end(), [&](int a, int b) {
-                return ctx.M.Targets[size_t(a)].Label < ctx.M.Targets[size_t(b)].Label;
-            });
-
+        // Assignment slots correspond to the supplied, label-ordered cohort.
+        TPchLayout SelectCohort(const TModelContext& ctx, int cls, const std::vector<int>& targets) {
+            TPchLayout result;
             TClassMemo memo(ctx);
             const size_t nUnits = ctx.M.Units.size();
 
@@ -1016,10 +1004,8 @@ namespace NPchUpdate {
                 }
             }
             if (result.Groups.empty()) {
-                for (int t : targets) {
-                    result.Assignments.emplace_back(t, -1);
-                    result.Reasons.emplace_back(t, "below-min-ratio");
-                }
+                result.Assignment.assign(targets.size(), -1);
+                result.Reasons.assign(targets.size(), "below-min-ratio");
                 return result;
             }
 
@@ -1067,9 +1053,9 @@ namespace NPchUpdate {
                 assignBest(curAssign);
             }
 
-            for (size_t i = 0; i < targets.size(); ++i) {
-                result.Assignments.emplace_back(targets[i], curAssign[i]);
-                result.Reasons.emplace_back(targets[i], curAssign[i] >= 0 ? "selected" : "no-estimated-benefit");
+            result.Assignment = std::move(curAssign);
+            for (int g : result.Assignment) {
+                result.Reasons.emplace_back(g >= 0 ? "selected" : "no-estimated-benefit");
             }
             return result;
         }
@@ -1153,20 +1139,16 @@ namespace NPchUpdate {
         return remap;
     }
 
-    bool EnforcePayback(const TAnalysisModel& model,
-                       const TModelParams& params,
-                       TPchLayout& layout,
-                       bool allowSiblings,
-                       std::string* report) {
-        if (layout.Assignment.size() != model.Targets.size()) {
-            Fail("EnforcePayback: assignment size mismatch");
+    // targetIds maps assignment slots to model target IDs (identity for a complete layout).
+    static bool CheckPayback(const TModelContext& ctx, const std::vector<int>& targetIds,
+                             TPchLayout& layout, bool allowSiblings, std::string* report,
+                             size_t frozenGroups = 0) {
+        if (layout.Assignment.size() != targetIds.size()) {
+            Fail("CheckPayback: assignment size mismatch");
         }
-        if (layout.Reasons.size() != model.Targets.size()) {
-            layout.Reasons.assign(model.Targets.size(), "unassigned");
+        if (layout.Reasons.size() != targetIds.size()) {
+            layout.Reasons.assign(targetIds.size(), "unassigned");
         }
-
-        const TSelectorFeedback emptyFb;
-        const TModelContext ctx(model, params, emptyFb);
         TClassMemo memo(ctx);
 
         const size_t nGroups = layout.Groups.size();
@@ -1204,7 +1186,7 @@ namespace NPchUpdate {
                 }
             }
             if (allowSiblings) {
-                const int cls = model.Targets[size_t(targetId)].Class;
+                const int cls = ctx.M.Targets[size_t(targetId)].Class;
                 for (size_t s = 0; s < nGroups; ++s) {
                     if (int(s) == excludeGroup || int(s) == curParent || !alive[s]) { continue; }
                     if (layout.Groups[s].Class != cls) { continue; }
@@ -1233,11 +1215,11 @@ namespace NPchUpdate {
             double weakestCons = 0.0;
             size_t weakestOwners = 0;
 
-            for (size_t g = 0; g < nGroups; ++g) {
+            for (size_t g = frozenGroups; g < nGroups; ++g) {
                 if (!alive[g] || layout.Groups[g].Parent < 0) { continue; }
                 std::vector<int> owners;
                 for (size_t t = 0; t < layout.Assignment.size(); ++t) {
-                    if (layout.Assignment[t] == int(g)) { owners.push_back(int(t)); }
+                    if (layout.Assignment[t] == int(g)) { owners.push_back(targetIds[t]); }
                 }
                 if (owners.empty()) {
                     alive[g] = 0;
@@ -1275,7 +1257,7 @@ namespace NPchUpdate {
             for (size_t t = 0; t < layout.Assignment.size(); ++t) {
                 if (layout.Assignment[t] != weakestDelta) { continue; }
                 double fbVal = 0.0;
-                const int dst = bestFallbackFor(int(t), weakestDelta, &fbVal);
+                const int dst = bestFallbackFor(targetIds[t], weakestDelta, &fbVal);
                 layout.Assignment[t] = dst;
                 layout.Reasons[t] = dst < 0 ? "delta-payback-none"
                     : (dst == layout.Groups[g].Parent ? "delta-payback-parent" : "delta-payback-sibling");
@@ -1283,7 +1265,7 @@ namespace NPchUpdate {
         }
 
         // Phase 3: Whole-family (base + surviving children, or standalone root) payback vs NONE.
-        for (size_t b = 0; b < nGroups; ++b) {
+        for (size_t b = frozenGroups; b < nGroups; ++b) {
             if (!alive[b] || layout.Groups[b].Parent >= 0) { continue; }
             std::vector<int> familyMembers;
             std::vector<size_t> children;
@@ -1294,7 +1276,7 @@ namespace NPchUpdate {
             for (size_t t = 0; t < layout.Assignment.size(); ++t) {
                 if (layout.Assignment[t] == int(b)) {
                     familyMembers.push_back(int(t));
-                    familyCons += memo.Benefit(int(t), specs[b]);
+                    familyCons += memo.Benefit(targetIds[t], specs[b]);
                 }
             }
             for (size_t d = 0; d < nGroups; ++d) {
@@ -1304,7 +1286,7 @@ namespace NPchUpdate {
                     if (layout.Assignment[t] == int(d)) {
                         childHasOwners = true;
                         familyMembers.push_back(int(t));
-                        familyCons += memo.Benefit(int(t), specs[d]);
+                        familyCons += memo.Benefit(targetIds[t], specs[d]);
                     }
                 }
                 if (childHasOwners) {
@@ -1344,6 +1326,86 @@ namespace NPchUpdate {
         return alive == initialAlive && layout.Assignment == initialAssignment;
     }
 
+    bool EnforcePayback(const TAnalysisModel& model, const TModelParams& params,
+                       TPchLayout& layout, bool allowSiblings, std::string* report) {
+        const TSelectorFeedback emptyFeedback;
+        const TModelContext ctx(model, params, emptyFeedback);
+        std::vector<int> ids(model.Targets.size());
+        std::iota(ids.begin(), ids.end(), 0);
+        return CheckPayback(ctx, ids, layout, allowSiblings, report);
+    }
+
+    // Merge by artifact identity within this class: a later cohort may rediscover a
+    // base solely as a parent. Do not charge for or materialize that PCH twice.
+    static std::vector<int> MergeCohortGroups(TPchLayout& layout, TPchLayout& cohort) {
+        std::map<std::pair<int, std::vector<int>>, int> byRoots;
+        auto key = [](const TPchGroup& group) {
+            auto roots = group.Roots;
+            SortUnique(roots);
+            return std::make_pair(group.Parent, std::move(roots));
+        };
+        for (size_t g = 0; g < layout.Groups.size(); ++g) { byRoots.emplace(key(layout.Groups[g]), int(g)); }
+        std::vector<int> remap;
+        for (auto& group : cohort.Groups) {
+            if (group.Parent >= 0) { group.Parent = remap.at(size_t(group.Parent)); }
+            auto [it, added] = byRoots.emplace(key(group), int(layout.Groups.size()));
+            if (added) { layout.Groups.push_back(std::move(group)); }
+            remap.push_back(it->second);
+        }
+        return remap;
+    }
+
+    static TPchLayout SelectClass(const TModelContext& ctx, int cls, const std::vector<int>& targets,
+                                  std::string* diagnostics) {
+        TPchLayout layout;
+        layout.Assignment.assign(targets.size(), -1);
+        layout.Reasons.assign(targets.size(), "unassigned");
+        std::vector<size_t> pending(targets.size());
+        std::iota(pending.begin(), pending.end(), size_t(0));
+        for (int pass = 1; !pending.empty() && pass <= MAX_COHORT_PASSES; ++pass) {
+            const size_t frozen = layout.Groups.size();
+            std::vector<TPreparedSpec> specs;
+            for (const auto& group : layout.Groups) { specs.push_back(ctx.PrepareSpec(group.Units)); }
+            std::vector<size_t> slots;
+            std::vector<int> cohortTargets;
+            for (size_t slot : pending) {
+                // Prefer an already paid-for alternative. Only genuinely uncovered
+                // targets contribute to a new family's payback versus NONE.
+                double best = 0.0;
+                for (size_t g = 0; g < frozen; ++g) {
+                    const double gain = ctx.EvalTarget(targets[slot], specs[g]);
+                    if (gain > best + 1e-9) { best = gain; layout.Assignment[slot] = int(g); }
+                }
+                if (layout.Assignment[slot] >= 0) {
+                    layout.Reasons[slot] = "selected";
+                } else {
+                    slots.push_back(slot);
+                    cohortTargets.push_back(targets[slot]);
+                }
+            }
+            if (!slots.empty()) {
+                auto cohort = SelectCohort(ctx, cls, cohortTargets);
+                const auto remap = MergeCohortGroups(layout, cohort);
+                for (size_t i = 0; i < slots.size(); ++i) {
+                    int g = cohort.Assignment[i];
+                    layout.Assignment[slots[i]] = g < 0 ? -1 : remap[size_t(g)];
+                    layout.Reasons[slots[i]] = std::move(cohort.Reasons[i]);
+                }
+                if (layout.Groups.size() > frozen) {
+                    CheckPayback(ctx, targets, layout, /*allowSiblings=*/true, nullptr, frozen);
+                    CompactPchLayout(layout);
+                }
+            }
+            const size_t before = pending.size();
+            std::erase_if(pending, [&](size_t slot) { return layout.Assignment[slot] >= 0; });
+            if (diagnostics) {
+                *diagnostics += Format("%d\t%d\t%zu\t%zu\t%zu\n", cls, pass, before, before - pending.size(), pending.size());
+            }
+            if (before == pending.size()) { break; }
+        }
+        return layout;
+    }
+
     TPchLayout SelectGreedyLayout(const TAnalysisModel& model,
                                   const TModelParams& params,
                                   const TSelectorFeedback& feedback,
@@ -1365,9 +1427,14 @@ namespace NPchUpdate {
             targetsByClass[size_t(owner.Class)].push_back(int(t));
         }
 
-        std::vector<TClassSelection> perClass(nClasses);
+        std::vector<TPchLayout> perClass(nClasses);
+        std::vector<std::string> cohortRows(diagnostics ? nClasses : 0);
         ParallelFor(nClasses, AnalysisThreads(params.AnalysisJobs), [&](size_t cls) {
-            perClass[cls] = SelectClass(ctx, int(cls), targetsByClass[cls]);
+            auto& targets = targetsByClass[cls];
+            std::stable_sort(targets.begin(), targets.end(), [&](int a, int b) {
+                return model.Targets[a].Label < model.Targets[b].Label;
+            });
+            perClass[cls] = SelectClass(ctx, int(cls), targets, diagnostics ? &cohortRows[cls] : nullptr);
         });
 
         for (size_t cls = 0; cls < nClasses; ++cls) {
@@ -1376,21 +1443,24 @@ namespace NPchUpdate {
                 if (g.Parent >= 0) { g.Parent += offset; }
                 layout.Groups.push_back(std::move(g));
             }
-            for (const auto& [t, localG] : perClass[cls].Assignments) {
-                layout.Assignment[size_t(t)] = localG >= 0 ? offset + localG : -1;
-            }
-            for (const auto& [t, reason] : perClass[cls].Reasons) {
-                layout.Reasons[size_t(t)] = reason;
+            for (size_t i = 0; i < targetsByClass[cls].size(); ++i) {
+                const int t = targetsByClass[cls][i];
+                const int local = perClass[cls].Assignment[i];
+                layout.Assignment[t] = local >= 0 ? offset + local : -1;
+                layout.Reasons[t] = std::move(perClass[cls].Reasons[i]);
             }
         }
 
         std::string paybackReport;
-        EnforcePayback(model, params, layout, /*allowSiblings=*/true,
-                       diagnostics ? &paybackReport : nullptr);
+        std::vector<int> ids(model.Targets.size());
+        std::iota(ids.begin(), ids.end(), 0);
+        CheckPayback(ctx, ids, layout, /*allowSiblings=*/true, diagnostics ? &paybackReport : nullptr);
         CompactPchLayout(layout);
 
         if (diagnostics) {
-            diagnostics->PaybackTsv = paybackReport;
+            diagnostics->PaybackTsv = std::move(paybackReport);
+            diagnostics->CohortsTsv = "class\tpass\tinput_targets\tnewly_assigned\tremaining\n";
+            for (const auto& rows : cohortRows) { diagnostics->CohortsTsv += rows; }
 
             std::ostringstream groupsOut;
             groupsOut << "group\tclass\tparent\tclosure_units\troot_headers\n";

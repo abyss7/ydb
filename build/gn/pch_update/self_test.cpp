@@ -324,6 +324,45 @@ namespace NPchUpdate {
             }
         }
 
+        void TestResidualCohorts() {
+            TAnalysisModel m;
+            m.ClassFlags = {{"clang++"}, {"clang++", "-Dother"}};
+            m.Scenarios = 1;
+            m.Units = {
+                {"<big.h>", {"big.h"}, {1}, {}, {}, 10.0, 1000, true, false},
+                {"<small.h>", {"small.h"}, {}, {}, {}, 1.0, 1000, true, false},
+            };
+            // Mixed label/ID order. Both roots are in the first base, so no delta seed can
+            // rescue the small owner there. Its own two TUs can pay for a small base.
+            auto target = [&](std::string label, int cls, int n, std::vector<std::pair<int, double>> own) {
+                const int t = int(m.Targets.size());
+                m.Targets.push_back({std::move(label), cls, true, "", {}});
+                for (int i = 0; i < n; ++i) {
+                    m.Targets[t].Files.push_back(int(m.Files.size()));
+                    m.Files.push_back({"x.o", "x.cpp", "x.cpp", cls, t, true, 20, 18, 10, {}, own});
+                }
+            };
+            target("//:z_small", 0, 2, {{1, 1}});
+            target("//:other", 1, 1, {});
+            target("//:big", 0, 8, {{0, 8}, {1, 1}});
+            target("//:empty", 0, 1, {});
+            TModelParams p;
+            p.Q = 1;
+            p.LoadShare = 0.2;
+            TSelectionDiagnostics diag;
+            for (int jobs : {1, 4}) {
+                p.AnalysisJobs = jobs;
+                const auto layout = SelectGreedyLayout(m, p, {}, &diag);
+                Check(layout.Groups.size() == 2 && layout.Assignment == std::vector<int>({1, -1, 0, -1}) &&
+                      layout.Groups[0].Units == std::vector<int>({0, 1}) &&
+                      layout.Groups[1].Parent == -1 && layout.Groups[1].Units == std::vector<int>{1},
+                      "residual owner gets an independent smaller base; previous owner and other class stay put");
+                Check(diag.CohortsTsv == "class\tpass\tinput_targets\tnewly_assigned\tremaining\n"
+                      "0\t1\t3\t1\t2\n0\t2\t2\t1\t1\n0\t3\t1\t0\t1\n1\t1\t1\t0\t1\n",
+                      "residual passes stop independently at the first pass with zero accepted owners");
+            }
+        }
+
         void TestDiskToRatio() {
             TAnalysisModel m;
             m.Scenarios = 4;
@@ -597,6 +636,7 @@ namespace NPchUpdate {
         TestRuntimeSymbolFilter();
         TestLinkGraphAndLayers();
         TestGreedyTwoLayerSelector();
+        TestResidualCohorts();
         TestDiskToRatio();
         TestDeltaSeedWholeTargetGain();
         TestPersistenceAndTransactionalRecovery();
