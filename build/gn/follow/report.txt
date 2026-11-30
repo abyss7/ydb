@@ -18,7 +18,6 @@ skipped (non-trivial):
   ydb/core/tx/columnshard/tools/visualize_portions unsupported Python PEERDIR: contrib/python/matplotlib
   ydb/library/actors/interconnect/ut_huge_cluster MESSAGE
   ydb/library/benchmarks/gen_queries RESOURCE
-  ydb/library/benchmarks/template unsupported Python PEERDIR: library/python/resource
   ydb/library/wasm/unittests/clock_fixture BUILD_ONLY_IF,DLL
   ydb/library/yql/dq/comp_nodes/ut/join_perf/bin TAG
   ydb/library/yql/providers/generic/connector/tests/common_test_cases unsupported Python PEERDIR: ydb/library/yql/providers/generic/connector/tests/utils
@@ -32,10 +31,10 @@ skipped (non-trivial):
   ydb/library/yql/tools/solomon_emulator/recipe unsupported Python PEERDIR: library/python/port_manager
   ydb/library/yql/tools/solomon_emulator/testing unsupported PY_SRCS namespace
   ydb/public/sdk/python unsupported Python PEERDIR: contrib/python/ydb/py3
-  ydb/public/tools/federation_discovery_recipe unsupported Python PEERDIR: contrib/python/grpcio
+  ydb/public/tools/federation_discovery_recipe unsupported Python PEERDIR: library/python/port_manager
   ydb/public/tools/federation_discovery_recipe/bin unsupported or missing PY_SRCS: MAIN
   ydb/public/tools/federation_recipe DEPENDS, SRCDIR
-  ydb/public/tools/lib/cmds unsupported Python PEERDIR: contrib/python/six
+  ydb/public/tools/lib/cmds unsupported Python PEERDIR: library/python/testing/recipe
   ydb/public/tools/local_ydb unsupported Python PEERDIR: ydb/public/tools/lib/cmds
   ydb/public/tools/ydb_recipe FILES, SRCDIR
   ydb/services/udf_store/wasm/async_runtime/fixture BUILD_ONLY_IF,DLL,EXPORT_ALL_DYNAMIC_SYMBOLS,LD_PLUGIN
@@ -73,14 +72,14 @@ skipped (non-trivial):
   ydb/tests/library/clients unsupported Python PEERDIR: ydb/core/protos
   ydb/tests/library/compatibility unsupported Python PEERDIR: ydb/tests/library/fixtures
   ydb/tests/library/compatibility/binaries/downloader unsupported Python PEERDIR: contrib/python/boto3
-  ydb/tests/library/logbroker_federation unsupported Python PEERDIR: contrib/python/grpcio
+  ydb/tests/library/logbroker_federation unsupported Python PEERDIR: contrib/python/ydb/py3
   ydb/tests/library/sqs unsupported Python PEERDIR: ydb/tests/oss/ydb_sdk_import
   ydb/tests/library/sqs_topic unsupported Python PEERDIR: contrib/python/boto3
   ydb/tests/library/stability unsupported Python PEERDIR: ydb/tests/library/stability/utils
   ydb/tests/library/wardens unsupported Python PEERDIR: ydb/tests/library/clients
   ydb/tests/olap/common unsupported Python PEERDIR: contrib/python/boto3
   ydb/tests/olap/docs/generator unsupported Python PEERDIR: ydb/tests/olap/scenario/helpers
-  ydb/tests/olap/lib unsupported Python PEERDIR: library/python/resource
+  ydb/tests/olap/lib unsupported Python PEERDIR: contrib/python/allure-pytest
   ydb/tests/oss/canonical unsupported Python PEERDIR: library/python/testing/yatest_common
   ydb/tests/oss/launch FILES
   ydb/tests/oss/ydb_sdk_import unsupported Python PEERDIR: contrib/python/PyJWT

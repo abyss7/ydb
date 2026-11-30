@@ -1,0 +1,8 @@
+python_library("template") {
+  library_name = "ydb.library.benchmarks.template"
+  sources = [ "__init__.py" ]
+  library_deps = [
+    "//contrib/python/Jinja2",
+    "//library/python/resource",
+  ]
+}
