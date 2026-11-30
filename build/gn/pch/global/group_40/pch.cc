@@ -1,9 +1,6 @@
 #pragma once
-#include "yt/yql/providers/yt/provider/yql_yt_optimize.h"
-#include "yql/essentials/sql/v1/lexer/lexer.h"
-#include "yql/essentials/core/yql_range_frame_collector_bounds.h"
-#include "yql/essentials/core/yql_window_frame_settings.h"
-#include "yql/essentials/core/extract_predicate/extract_predicate.h"
-#include "yt/yql/providers/yt/provider/yql_yt_helpers.h"
-#include "yql/essentials/core/sql_types/match_recognize.h"
-#include "yt/yql/providers/yt/lib/hash/yql_op_hash.h"
+#include <__stddef_ptrdiff_t.h>
+#include "ydb/core/tx/replication/controller/controller_impl.h"
+#include "ydb/core/tx/replication/controller/lag_provider.h"
+#include "ydb/public/sdk/cpp/include/ydb-cpp-sdk/client/topic/codecs.h"
+#include "ydb/public/sdk/cpp/include/ydb-cpp-sdk/client/topic/write_events.h"

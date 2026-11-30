@@ -1,6 +1,8 @@
 #pragma once
 #include <bitset>
 #include <__chrono/hh_mm_ss.h>
+#include <__numeric/gcd_lcm.h>
+#include <__numeric/midpoint.h>
 #include "contrib/libs/llvm16/include/llvm/IR/DebugInfoMetadata.h"
 #include "contrib/libs/llvm16/include/llvm/Support/Endian.h"
 #include "contrib/libs/llvm16/include/llvm/ProfileData/InstrProf.h"
@@ -29,3 +31,5 @@
 #include "contrib/libs/llvm16/include/llvm/ADT/SetVector.h"
 #include "contrib/libs/llvm16/include/llvm/CodeGen/PseudoSourceValue.h"
 #include "contrib/libs/llvm16/include/llvm/MC/MCContext.h"
+#include "contrib/libs/llvm16/include/llvm/Object/ObjectFile.h"
+#include "contrib/libs/llvm16/include/llvm/CodeGen/LexicalScopes.h"

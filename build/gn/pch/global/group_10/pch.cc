@@ -1,4 +1,5 @@
 #pragma once
+#include <__chrono/convert_to_timespec.h>
 #include "contrib/libs/llvm16/include/llvm/DebugInfo/CodeView/TypeRecord.h"
 #include "contrib/libs/llvm16/include/llvm/DebugInfo/CodeView/TypeCollection.h"
 #include "contrib/libs/llvm16/include/llvm/MC/MCDwarf.h"
@@ -6,3 +7,10 @@
 #include "contrib/libs/llvm16/include/llvm/TargetParser/Triple.h"
 #include "contrib/libs/llvm16/include/llvm/ADT/FloatingPointMode.h"
 #include "contrib/libs/llvm16/include/llvm/Support/FormatProviders.h"
+#include "contrib/libs/llvm16/include/llvm/DebugInfo/DWARF/DWARFAddressRange.h"
+#include "contrib/libs/llvm16/include/llvm/MC/MCFragment.h"
+#include "contrib/libs/llvm16/include/llvm/Support/SourceMgr.h"
+#include "contrib/libs/llvm16/include/llvm/MC/MCContext.h"
+#include "contrib/libs/llvm16/include/llvm/ADT/BitVector.h"
+#include "contrib/libs/llvm16/include/llvm/ADT/APFloat.h"
+#include "contrib/libs/llvm16/include/llvm/DebugInfo/PDB/PDBSymbol.h"

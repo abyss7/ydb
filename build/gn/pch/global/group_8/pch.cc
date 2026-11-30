@@ -4,6 +4,7 @@
 #include <__numeric/gcd_lcm.h>
 #include <__chrono/hh_mm_ss.h>
 #include <__numeric/saturation_arithmetic.h>
+#include <__numeric/adjacent_difference.h>
 #include "contrib/libs/llvm16/include/llvm/IR/DebugInfoMetadata.h"
 #include "contrib/libs/llvm16/include/llvm/Support/Endian.h"
 #include "contrib/libs/llvm16/include/llvm/CodeGen/TargetSubtargetInfo.h"
@@ -33,3 +34,5 @@
 #include "contrib/libs/llvm16/include/llvm/Analysis/MemoryLocation.h"
 #include "contrib/libs/llvm16/include/llvm/Support/FormatProviders.h"
 #include "contrib/libs/llvm16/include/llvm/Support/GenericDomTreeConstruction.h"
+#include "contrib/libs/llvm16/include/llvm/ADT/SparseBitVector.h"
+#include "contrib/libs/llvm16/include/llvm/Support/ArrayRecycler.h"
