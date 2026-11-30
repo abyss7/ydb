@@ -10,7 +10,7 @@ skipped (non-trivial):
   ydb/apps/bridge_skipper/ydbd_mock unsupported Python PEERDIR: ydb/apps/bridge_skipper/ydbd_mock/lib
   ydb/apps/bridge_skipper/ydbd_mock/lib unsupported Python PEERDIR: ydb/public/api/protos
   ydb/apps/dstool RESOURCE, STRIP
-  ydb/apps/dstool/lib unsupported PY3_LIBRARY arguments
+  ydb/apps/dstool/lib unsupported Python PEERDIR: contrib/python/PyYAML
   ydb/core/erasure/ut SET
   ydb/core/external_sources/hive_metastore/ut NO_CHECK_IMPORTS
   ydb/core/external_sources/s3/ut NO_CHECK_IMPORTS,SET
@@ -28,15 +28,15 @@ skipped (non-trivial):
   ydb/library/yql/providers/generic/connector/tests/utils/run unsupported Python PEERDIR: contrib/python/PyYAML
   ydb/library/yql/providers/generic/connector/tests/utils/scenario unsupported Python PEERDIR: contrib/python/clickhouse-connect
   ydb/library/yql/tools/solomon_emulator/bin unsupported or missing PY_SRCS: MAIN
-  ydb/library/yql/tools/solomon_emulator/client PY23_LIBRARY,PY_SRCS,STYLE_PYTHON
+  ydb/library/yql/tools/solomon_emulator/client unsupported Python PEERDIR: contrib/python/requests
   ydb/library/yql/tools/solomon_emulator/lib unsupported Python PEERDIR: contrib/python/aiohttp
   ydb/library/yql/tools/solomon_emulator/recipe unsupported Python PEERDIR: library/python/port_manager
-  ydb/library/yql/tools/solomon_emulator/testing PY23_LIBRARY,PY_SRCS,STYLE_PYTHON
-  ydb/public/sdk/python PY23_LIBRARY
+  ydb/library/yql/tools/solomon_emulator/testing unsupported PY_SRCS namespace
+  ydb/public/sdk/python unsupported Python PEERDIR: contrib/python/ydb/py3
   ydb/public/tools/federation_discovery_recipe unsupported Python PEERDIR: contrib/python/grpcio
   ydb/public/tools/federation_discovery_recipe/bin unsupported or missing PY_SRCS: MAIN
   ydb/public/tools/federation_recipe DEPENDS, SRCDIR
-  ydb/public/tools/lib/cmds PY23_LIBRARY,PY_SRCS
+  ydb/public/tools/lib/cmds unsupported Python PEERDIR: contrib/python/six
   ydb/public/tools/local_ydb unsupported Python PEERDIR: yql/essentials/providers/common/proto
   ydb/public/tools/ydb_recipe FILES, SRCDIR
   ydb/services/udf_store/wasm/async_runtime/fixture BUILD_ONLY_IF,DLL,EXPORT_ALL_DYNAMIC_SYMBOLS,LD_PLUGIN
@@ -71,22 +71,21 @@ skipped (non-trivial):
   ydb/tests/functional/ydb_cli/ai_interactive DECLARE_IN_DIRS,RUN_PROGRAM
   ydb/tests/functional/ydb_cli/benchmarks unsupported or missing PY_SRCS: MAIN
   ydb/tests/functional/ydb_cli/benchmarks/impl unsupported Python PEERDIR: contrib/python/pexpect
-  ydb/tests/library PY23_LIBRARY,PY_SRCS
-  ydb/tests/library/clients PY23_LIBRARY,PY_SRCS
-  ydb/tests/library/compatibility PY23_LIBRARY,PY_SRCS
+  ydb/tests/library RESOURCE_FILES
+  ydb/tests/library/clients unsupported Python PEERDIR: ydb/core/protos
+  ydb/tests/library/compatibility unsupported Python PEERDIR: ydb/tests/library/fixtures
   ydb/tests/library/compatibility/binaries/downloader unsupported Python PEERDIR: contrib/python/boto3
   ydb/tests/library/logbroker_federation unsupported Python PEERDIR: contrib/python/grpcio
-  ydb/tests/library/serializability PY23_LIBRARY,PY_SRCS
-  ydb/tests/library/sqs unsupported Python PEERDIR: contrib/deprecated/python/enum34
+  ydb/tests/library/sqs unsupported Python PEERDIR: ydb/tests/oss/ydb_sdk_import
   ydb/tests/library/sqs_topic unsupported Python PEERDIR: contrib/python/boto3
   ydb/tests/library/stability unsupported Python PEERDIR: ydb/tests/library/stability/utils
-  ydb/tests/library/wardens PY23_LIBRARY,PY_SRCS
+  ydb/tests/library/wardens unsupported Python PEERDIR: ydb/tests/library/clients
   ydb/tests/olap/common unsupported Python PEERDIR: contrib/python/boto3
   ydb/tests/olap/docs/generator unsupported Python PEERDIR: ydb/tests/olap/scenario/helpers
   ydb/tests/olap/lib RESOURCE_FILES
-  ydb/tests/oss/canonical PY23_LIBRARY,PY_SRCS
+  ydb/tests/oss/canonical unsupported Python PEERDIR: library/python/testing/yatest_common
   ydb/tests/oss/launch FILES
-  ydb/tests/oss/ydb_sdk_import PY23_LIBRARY,PY_SRCS
+  ydb/tests/oss/ydb_sdk_import unsupported Python PEERDIR: contrib/python/PyJWT
   ydb/tests/sql/lib unsupported Python PEERDIR: ydb/tests/library
   ydb/tests/stability/nemesis DEPENDS
   ydb/tests/stability/tool BUNDLE, DATA, DEPENDS, RESOURCE
@@ -127,7 +126,7 @@ skipped (non-trivial):
   ydb/tests/stress/viewer unsupported Python PEERDIR: ydb/tests/stress/common
   ydb/tests/supp unsupported Python PEERDIR: library/python/testing/recipe
   ydb/tests/tools/canondata_sync unsupported Python PEERDIR: ydb/tests/tools/canondata_sync/lib
-  ydb/tests/tools/datastreams_helpers PY23_LIBRARY,PY_SRCS,STYLE_PYTHON
+  ydb/tests/tools/datastreams_helpers unsupported Python PEERDIR: ydb/public/sdk/python
   ydb/tests/tools/fq_runner unsupported Python PEERDIR: contrib/python/requests
   ydb/tests/tools/kqprun/recipe unsupported Python PEERDIR: library/python/port_manager
   ydb/tests/tools/local_cluster unsupported Python PEERDIR: ydb/tests/library
@@ -142,14 +141,13 @@ skipped (non-trivial):
   ydb/tools/cfg/bin unsupported Python PEERDIR: ydb/tools/cfg
   ydb/tools/mnc/agent unsupported Python PEERDIR: contrib/python/aiohttp
   ydb/tools/mnc/cli unsupported Python PEERDIR: contrib/python/PyYAML
-  ydb/tools/mnc/lib unsupported PY3_LIBRARY arguments
-  ydb/tools/mnc/scheme unsupported PY3_LIBRARY arguments
+  ydb/tools/mnc/lib unsupported Python PEERDIR: contrib/python/protobuf
   ydb/tools/mnc/viewer unsupported Python PEERDIR: contrib/python/PyYAML
   ydb/tools/query_replay SET
   ydb/tools/query_replay_yt SET
   ydb/tools/tstool unsupported Python PEERDIR: ydb/core/protos
   ydb/tools/ydb_bench BUNDLE, RESOURCE, RESOURCE<ydb_bench/build_type=${BUILD_TYPE}>, RUN_PROGRAM
-  ydb/tools/ydbd_slice RESOURCE, unsupported PY3_LIBRARY arguments
+  ydb/tools/ydbd_slice RESOURCE
   ydb/tools/ydbd_slice/bin unsupported Python PEERDIR: ydb/tools/ydbd_slice
   ydb/udfs/wasm/echo/contract RUN_PYTHON3,SET
   ydb/udfs/wasm/profile/contract RUN_PYTHON3,SET

@@ -13,6 +13,29 @@ def read(path):
 
 
 class PythonModulesTest(unittest.TestCase):
+    def test_python3_variant(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = os.path.join(root, "ya.make")
+            for declaration, expected in (("PY23_LIBRARY(named)", "PY3_LIBRARY"),
+                                          ("PY3_LIBRARY()", "PY3_LIBRARY"),
+                                          ("PY23_NATIVE_LIBRARY()", "LIBRARY"),
+                                          ("PY23_TEST()", None)):
+                with self.subTest(declaration=declaration):
+                    with open(path, "w") as f:
+                        f.write(declaration + "\nIF (NOT PYTHON3)\nPEERDIR(enum34)\n"
+                                "ELSE()\nPEERDIR(py3)\nENDIF()\nEND()\n")
+                    mod = yamake2gn.parse_yamake(path, "pkg", root)
+                    self.assertEqual(mod.kind, expected)
+                    self.assertEqual(mod.peerdirs, ["py3"])
+                    if mod.kind == "PY3_LIBRARY":
+                        spec, why = yamake2gn.python_spec(mod)
+                        self.assertIsNone(why)
+                        self.assertEqual(spec.name, "pkg")
+                    elif expected == "LIBRARY":
+                        self.assertTrue(mod.py3_native)
+                    else:
+                        self.assertTrue(yamake2gn.is_test(mod))
+
     def test_program_uses_library_and_callable_entry(self):
         with tempfile.TemporaryDirectory() as root:
             path = os.path.join(root, "ya.make")

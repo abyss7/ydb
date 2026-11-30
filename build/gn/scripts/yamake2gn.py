@@ -398,6 +398,7 @@ class Module:
         self.srcs = []
         self.srcdirs = []
         self.py_srcs = []
+        self.py3_native = False
         self.py_mains = []
         self.peerdirs = []
         self.enum_headers = []
@@ -648,6 +649,10 @@ _COND_EVAL = CondEval(CONDITION_VARS)
 # MODULE_TAG is CPP_PROTO (IF (MODULE_TAG == "CPP_PROTO") in its ya.make).
 _PROTO_COND_EVAL = CondEval(dict(CONDITION_VARS, MODULE_TAG="CPP_PROTO"))
 _PROTO_LIBRARY_RE = re.compile(r"^\s*PROTO_LIBRARY\s*\(", re.M)
+# Select the Python 3 submodule before evaluating IFs (also in INCLUDEs).
+_PY_DECL_RE = re.compile(r"^\s*(PY23_LIBRARY|PY23_NATIVE_LIBRARY|PY23_TEST|PY3_LIBRARY|PY3_PROGRAM|PY3TEST)\s*\(", re.M)
+_PY_TAGS = {"PY23_LIBRARY": "PY3", "PY23_NATIVE_LIBRARY": "PY3", "PY23_TEST": "PY3TEST_PROGRAM",
+            "PY3TEST": "PY3TEST_PROGRAM", "PY3_PROGRAM": "PY3_BIN_LIB"}
 
 _IF_RE = re.compile(r'\bIF\s*\(\s*([^()]*?)\s*\)')
 _IF_CHAIN_TOKEN_RE = re.compile(r'\b(IF|ELSEIF|ELSE|ENDIF)\b\s*(?:\(\s*([^()]*?)\s*\))?')
@@ -932,17 +937,29 @@ def _addincl_dirs(args):
 
 
 def parse_yamake(path, directory, root):
-    with open(path, encoding="utf-8") as f:
+    with open(path, encoding="utf-8-sig") as f:
         text = f.read()
     text = strip_yamake_comments(text)
     cond_eval = _PROTO_COND_EVAL if _PROTO_LIBRARY_RE.search(text) else _COND_EVAL
+    py_decl = _PY_DECL_RE.search(text)
+    if py_decl:
+        cond_eval = CondEval(dict(CONDITION_VARS, PYTHON3="yes", PYTHON2="no",
+                                  MODULE_TAG=_PY_TAGS.get(py_decl[1], "")))
     text = resolve_conditionals(text, cond_eval)
     text = resolve_includes(text, root, directory, cond_eval)
     mod = Module(directory)
     mod.root = root
     expr_calls = []
     for name, args, raw in scan_macros(text):
-        if name == "JOIN_SRCS":
+        if name == "PY23_LIBRARY":
+            name = "PY3_LIBRARY"
+        elif name == "PY23_NATIVE_LIBRARY":
+            name = "LIBRARY"
+            mod.py3_native = True
+            mod.addincl.append("contrib/tools/python3/Include")
+        elif name == "PY23_TEST":
+            name = "PY3TEST"
+        elif name == "JOIN_SRCS":
             # JOIN_SRCS(<joined>.cpp src...): ya compiles the sources as one TU,
             # GN as plain SRCS (no join)
             name, args = "SRCS", args[1:]
@@ -973,7 +990,7 @@ def parse_yamake(path, directory, root):
         if name in KIND_MACROS or name in PY_KINDS:
             mod.kind = name
             mod.name = args[0] if args else os.path.basename(directory)
-            if name in PY_KINDS and (len(args) > (name == "PY3_PROGRAM")
+            if name in PY_KINDS and (len(args) > 1
                                      or not _PROGRAM_NAME_RE.fullmatch(mod.name)):
                 mod.macros.append("unsupported " + name + " arguments")
         elif name == "PY_SRCS":
@@ -1499,14 +1516,17 @@ def is_trivial(mod):
 def python_spec(mod):
     """Pure-Python subset. Return a spec or a skip reason, never a partial target."""
     allowed = {mod.kind, "END", "PY_SRCS", "PEERDIR", "RECURSE", "RECURSE_FOR_TESTS",
-               "SUBSCRIBER", "STYLE_PYTHON", "LICENSE", "VERSION", "NO_LINT", "SUPPRESSIONS"}
+               "SUBSCRIBER", "STYLE_PYTHON", "LICENSE", "VERSION", "NO_LINT", "SUPPRESSIONS",
+               "PEERDIR_FROM_POLICY"}  # consumer restriction, not a build edge
     if mod.kind == "PY3_PROGRAM":
         allowed.add("PY_MAIN")
     unsupported = sorted(set(mod.macros) - allowed)
     if unsupported:
         return None, ", ".join(unsupported)
     spec = TargetSpec(mod)
-    spec.name = mod.name
+    # PEERDIR names the library by directory, even for PY23_LIBRARY(name).
+    if mod.kind == "PY3_PROGRAM":
+        spec.name = mod.name
     spec.has_srcs = True  # never turn a pure Python target into a RECURSE group
     spec.sources = []
     default_ns = mod.dir.replace("/", ".")
@@ -2155,6 +2175,7 @@ class TargetSpec:
         self.dir = mod.dir
         self.name = os.path.basename(mod.dir)   # GN name = basename(dir)
         self.kind = mod.kind
+        self.py3_native = mod.py3_native
         self.move_into_parent = mod.move_into_parent   # `# gn: move into parent`
         self.no_util = mod.no_util
         self.public_deps = set()
@@ -4045,7 +4066,9 @@ def render_spec(spec, host, remap, uncommented, private_configs=None, proto_labe
         return config_name, config_text
 
     config_name, config_text = carried_config(PRIVATE_CONFIG_SUFFIX)
-    configs = [":" + config_name] if config_text is not None and tmpl != "group" else ()
+    configs = [":" + config_name] if config_text is not None and tmpl != "group" else []
+    if spec.py3_native and tmpl != "group":
+        configs.append("//contrib/tools/python3:public_config")
     public_config_name, public_config_text = carried_config(PUBLIC_CONFIG_SUFFIX)
     public_configs = [":" + public_config_name] if public_config_text is not None else ()
 
@@ -5025,6 +5048,8 @@ def main():
                         peer, _ = python_target(p, visiting | {d})
                         if peer:
                             continue
+                    elif p in mods and mods[p].py3_native and is_trivial(mods[p]):
+                        continue
                     spec, why = None, "unsupported Python PEERDIR: " + p
                     break
             py_cache[d] = spec, why
