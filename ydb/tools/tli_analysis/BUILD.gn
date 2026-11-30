@@ -1,0 +1,7 @@
+python_library("tli_analysis") {
+  library_name = "ydb.tools.tli_analysis"
+  sources = [
+    "__init__.py",
+    "find_tli_chain.py",
+  ]
+}

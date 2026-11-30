@@ -1,0 +1,7 @@
+python_library("lib") {
+  library_name = "ydb.tests.functional.lbr.lib"
+  sources = [
+    "conversion.py",
+    "lbr.py",
+  ]
+}

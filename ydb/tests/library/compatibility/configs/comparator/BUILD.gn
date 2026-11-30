@@ -1,0 +1,9 @@
+python_library("comparator__modules") {
+  library_name = "ydb.tests.library.compatibility.configs.comparator"
+  sources = [ "__main__.py" ]
+}
+
+python_binary("comparator") {
+  deps = [ ":comparator__modules" ]
+  entry_point = "ydb.tests.library.compatibility.configs.comparator.__main__"
+}

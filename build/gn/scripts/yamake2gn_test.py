@@ -12,6 +12,28 @@ def read(path):
         return f.read()
 
 
+class PythonModulesTest(unittest.TestCase):
+    def test_program_uses_library_and_callable_entry(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = os.path.join(root, "ya.make")
+            with open(path, "w") as f:
+                f.write("PY3_PROGRAM(tool)\nPEERDIR(pkg/lib)\nPY_MAIN(pkg.lib.go)\nEND()\n")
+            mod = yamake2gn.parse_yamake(path, "pkg/bin", root)
+            spec, reason = yamake2gn.python_spec(mod)
+            self.assertIsNone(reason)
+            text = yamake2gn.render_python_spec(spec, {})
+            self.assertIn('"//pkg/lib"', text)
+            self.assertIn('entry_point = "pkg.lib.go:main"', text)
+
+    def test_dont_drop_resources(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = os.path.join(root, "ya.make")
+            with open(path, "w") as f:
+                f.write("PY3_LIBRARY()\nPY_REGISTER(pkg.native)\nEND()\n")
+            mod = yamake2gn.parse_yamake(path, "pkg", root)
+            self.assertEqual(yamake2gn.python_spec(mod), (None, "PY_REGISTER"))
+
+
 class ExprNodesTest(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()

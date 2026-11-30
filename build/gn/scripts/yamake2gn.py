@@ -51,6 +51,9 @@ from collections import defaultdict
 
 MODULE_MACROS = {"LIBRARY", "PROGRAM"}
 KIND_MACROS = MODULE_MACROS | {"PROTO_LIBRARY"}
+# Kept separate: a Python module is not a C++ #include owner.
+PY_KINDS = {"PY3_LIBRARY", "PY3_PROGRAM"}
+_PY_DOTTED = r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*"
 
 # SET(VAR ...) calls with these variable names are build-irrelevant metadata;
 # silently ignored so they don't block conversion.
@@ -394,6 +397,8 @@ class Module:
         self.name = None
         self.srcs = []
         self.srcdirs = []
+        self.py_srcs = []
+        self.py_mains = []
         self.peerdirs = []
         self.enum_headers = []
         self.expr_nodes = None       # local JSON source, optional node namespace of :gen
@@ -965,9 +970,16 @@ def parse_yamake(path, directory, root):
             mod.grpc = True
         if name == "PROTOC_FATAL_WARNINGS":
             mod.protoc_fatal_warnings = True
-        if name in KIND_MACROS:
+        if name in KIND_MACROS or name in PY_KINDS:
             mod.kind = name
             mod.name = args[0] if args else os.path.basename(directory)
+            if name in PY_KINDS and (len(args) > (name == "PY3_PROGRAM")
+                                     or not _PROGRAM_NAME_RE.fullmatch(mod.name)):
+                mod.macros.append("unsupported " + name + " arguments")
+        elif name == "PY_SRCS":
+            mod.py_srcs.append(args)
+        elif name == "PY_MAIN":
+            mod.py_mains.append(args)
         elif name == "NO_BUILD_IF":
             # ya builds nothing of the module if any of the variables holds
             # (STRICT: and fails a build that asks for it)
@@ -1482,6 +1494,72 @@ def nontrivial_macros(mod):
 
 def is_trivial(mod):
     return (mod.kind in KIND_MACROS or is_gen_test(mod)) and not nontrivial_macros(mod)
+
+
+def python_spec(mod):
+    """Pure-Python subset. Return a spec or a skip reason, never a partial target."""
+    allowed = {mod.kind, "END", "PY_SRCS", "PEERDIR", "RECURSE", "RECURSE_FOR_TESTS",
+               "SUBSCRIBER", "STYLE_PYTHON", "LICENSE", "VERSION", "NO_LINT", "SUPPRESSIONS"}
+    if mod.kind == "PY3_PROGRAM":
+        allowed.add("PY_MAIN")
+    unsupported = sorted(set(mod.macros) - allowed)
+    if unsupported:
+        return None, ", ".join(unsupported)
+    spec = TargetSpec(mod)
+    spec.name = mod.name
+    spec.has_srcs = True  # never turn a pure Python target into a RECURSE group
+    spec.sources = []
+    default_ns = mod.dir.replace("/", ".")
+    spec.py_namespace = None
+    for block in mod.py_srcs:
+        ns = default_ns
+        if block[:1] == ["TOP_LEVEL"]:
+            ns, block = "", block[1:]
+        elif block[:1] == ["NAMESPACE"] and len(block) >= 2:
+            ns, block = block[1], block[2:]
+        if ((ns and not re.fullmatch(_PY_DOTTED, ns))
+                or spec.py_namespace not in (None, ns)):
+            return None, "unsupported PY_SRCS namespace"
+        spec.py_namespace = ns
+        for src in block:
+            if (not re.fullmatch(r"(?:[A-Za-z_]\w*/)*[A-Za-z_]\w*\.py", src)
+                    or not os.path.isfile(os.path.join(mod.root, mod.dir, src))):
+                return None, "unsupported or missing PY_SRCS: " + src
+            spec.sources.append(src)
+    spec.py_namespace = default_ns if spec.py_namespace is None else spec.py_namespace
+    if mod.kind == "PY3_PROGRAM":
+        if mod.py_mains:
+            if len(mod.py_mains) != 1 or len(mod.py_mains[0]) != 1:
+                return None, "invalid PY_MAIN"
+            entry = mod.py_mains[0][0].replace("/", ".")
+            if not re.fullmatch(_PY_DOTTED + r"(?::[A-Za-z_]\w*)?", entry):
+                return None, "unsupported PY_MAIN: " + entry
+            spec.py_entry = entry if ":" in entry else entry + ":main"
+        else:
+            mains = [s[:-3].replace("/", ".") for s in spec.sources
+                     if os.path.basename(s) == "__main__.py"]
+            if len(mains) != 1 or not spec.py_namespace:
+                return None, "expected one packaged __main__.py or PY_MAIN"
+            spec.py_entry = spec.py_namespace + "." + mains[0]
+    spec.deps = {module_label(p) for p in mod.peerdirs}
+    return spec, None
+
+
+def render_python_spec(spec, remap):
+    program = spec.kind == "PY3_PROGRAM"
+    lib = spec.name + "__modules" if program else spec.name
+    lines = ['python_library("%s") {' % lib, '  library_name = "%s"' % spec.py_namespace]
+    for key, values in (("sources", spec.sources),
+                        ("library_deps", sorted(remap.get(d, d) for d in spec.deps))):
+        if values:
+            lines += ["  %s = [" % key] + ['    "%s",' % v for v in values] + ["  ]"]
+        elif key == "sources":
+            lines.append("  sources = []")
+    lines.append("}")
+    if program:
+        lines += ["", 'python_binary("%s") {' % spec.name, '  deps = [ ":%s" ]' % lib,
+                  '  entry_point = "%s"' % spec.py_entry, "}"]
+    return "\n".join(lines)
 
 
 def src_path(mod, src):
@@ -3837,6 +3915,8 @@ def _render_target(tmpl, name, public_deps, deps, sources,
 
 def render_spec(spec, host, remap, uncommented, private_configs=None, proto_labels=frozenset(),
                 codegen_labels=frozenset()):
+    if spec.kind in PY_KINDS:
+        return render_python_spec(spec, remap)
     tmpl = {"PROGRAM": "linked_executable", "GROUP": "group",
             "PROTO_LIBRARY": "protobuf_library"}.get(spec.kind, "library")
     if spec.kind in GEN_TEST_TEMPLATES:
@@ -4928,6 +5008,28 @@ def main():
     resolver.self_split = plan_self_split(mods, cycles)
     report.self_split = sorted(resolver.self_split.items())
 
+    py_cache = {}
+
+    def python_target(d, visiting):
+        if d in visiting:
+            return None, "cyclic Python PEERDIR: " + d
+        if d not in py_cache:
+            spec, why = python_spec(mods[d])
+            if spec:
+                for p in mods[d].peerdirs:
+                    if external.is_external(p):
+                        if any(t == "python_library" and n == os.path.basename(p)
+                               for t, n, _, _ in target_blocks(read_text(os.path.join(root, p, "BUILD.gn")) or "")):
+                            continue
+                    elif p in mods and mods[p].kind == "PY3_LIBRARY":
+                        peer, _ = python_target(p, visiting | {d})
+                        if peer:
+                            continue
+                    spec, why = None, "unsupported Python PEERDIR: " + p
+                    break
+            py_cache[d] = spec, why
+        return py_cache[d]
+
     def gen_one(d):
         if d in resolver.aliases:
             # include-side half of a module whose GN target is the src one
@@ -4947,6 +5049,13 @@ def main():
         mod = mods[d]
         if mod.absorbed_into is not None:
             return None     # compiled by another module's target; no target of its own
+        if mod.kind in PY_KINDS:
+            s, why = python_target(d, set())
+            if not s:
+                report.skipped.append((d, [why]))
+                return None
+            specs_by_dir[d] = s
+            return s
         if not is_trivial(mod):
             report.skipped.append((d, nontrivial_macros(mod) or ["<no module>"]))
             return None

@@ -1,0 +1,13 @@
+python_library("include-sanitizer__modules") {
+  library_name = "ydb.tools.include_sanitizer.bin"
+  sources = [
+    "__init__.py",
+    "main.py",
+  ]
+  library_deps = [ "//ydb/tools/include_sanitizer" ]
+}
+
+python_binary("include-sanitizer") {
+  deps = [ ":include-sanitizer__modules" ]
+  entry_point = "ydb.tools.include_sanitizer.bin.main:main"
+}

@@ -1,0 +1,12 @@
+python_library("icv2_load__modules") {
+  library_name = "ydb.tests.stability.icv2_load"
+  sources = [
+    "__main__.py",
+    "icv2_load.py",
+  ]
+}
+
+python_binary("icv2_load") {
+  deps = [ ":icv2_load__modules" ]
+  entry_point = "ydb.tests.stability.icv2_load.__main__"
+}

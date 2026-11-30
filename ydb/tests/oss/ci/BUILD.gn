@@ -1,0 +1,4 @@
+python_library("ci") {
+  library_name = "ydb.tests.oss.ci"
+  sources = [ "ci.py" ]
+}

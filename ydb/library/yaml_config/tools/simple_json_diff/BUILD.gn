@@ -1,0 +1,9 @@
+python_library("simple_json_diff__modules") {
+  library_name = "ydb.library.yaml_config.tools.simple_json_diff"
+  sources = [ "__main__.py" ]
+}
+
+python_binary("simple_json_diff") {
+  deps = [ ":simple_json_diff__modules" ]
+  entry_point = "ydb.library.yaml_config.tools.simple_json_diff.__main__"
+}
