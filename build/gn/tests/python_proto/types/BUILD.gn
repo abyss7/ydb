@@ -1,0 +1,4 @@
+protobuf_library("types") {
+  sources = [ "sku-type.proto" ]
+  proto_public_include_dirs = [ "." ]
+}

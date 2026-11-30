@@ -1,4 +1,6 @@
 import os
+import filecmp
+from pathlib import Path
 import re
 import shutil
 import subprocess
@@ -235,11 +237,16 @@ depfile = None
 if args[:1] == ["--depfile"]:
     depfile = os.path.abspath(args[1])
     del args[:2]
+python_module = args[:1] == ["--python-module"]
+if python_module:
+    del args[0]
 outputs = parse_outputs(args)
 lite = LITE_HEADERS_OPT in args
 args = expand_include_paths_files(args)
 make_absolute_path(args)
-shift_output_dirs(args, relativize_proto_sources(args, source_dir))
+prefix = relativize_proto_sources(args, source_dir)
+if not python_module:
+    shift_output_dirs(args, prefix)
 os.chdir(source_dir)
 try:
     redirects = redirect_output_dirs(args, scratch_dir)
@@ -251,7 +258,20 @@ try:
     if exit != 0: sys.exit(exit)
     if lite:
         rename_lite_headers(redirects)
-    commit_outputs(redirects, set(os.path.normpath(output) for output in outputs))
+    if python_module:
+        # GN declares stable output paths. Derive the Python import name from
+        # protoc's *actual* filename, including inherited -I and dash rewriting.
+        scratch, = redirects.values()
+        generated, = Path(scratch).rglob("*.py")
+        name = ".".join(generated.relative_to(scratch).with_suffix("").parts)
+        payload, manifest = map(Path, outputs)
+        payload.parent.mkdir(parents=True, exist_ok=True)
+        if not payload.exists() or not filecmp.cmp(generated, payload, shallow=False):
+            os.replace(generated, payload)
+        if not manifest.exists() or manifest.read_text() != name:
+            manifest.write_text(name)
+    else:
+        commit_outputs(redirects, set(os.path.normpath(output) for output in outputs))
     for output in outputs:
         if not os.path.exists(output):
             sys.exit("protoc.py: output was not generated: " + output)

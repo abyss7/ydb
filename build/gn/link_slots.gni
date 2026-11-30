@@ -163,6 +163,7 @@ template("linked_executable") {
         imports = invoker.proto_imports
       }
       codegen_target = "${_exe}_codegen"
+      python_target = "${_exe}_py"
       visibility = [ ":*" ]
     }
   }

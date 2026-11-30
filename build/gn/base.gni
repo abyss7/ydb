@@ -245,6 +245,7 @@ template("library") {
     not_needed(invoker, [ "generate_grpc_services", "proto_imports", "protoc_fatal_warnings" ])
     if (_proto != []) {
         _codegen_target = "${target_name}_codegen"
+        _python_target = "${target_name}_py"
         protobuf_sources("${target_name}_proto") {
             forward_variables_from(invoker, [ "extra_plugins", "generate_grpc_services", "protoc_fatal_warnings", "testonly" ])
             sources = _proto
@@ -252,6 +253,7 @@ template("library") {
                 imports = invoker.proto_imports
             }
             codegen_target = _codegen_target
+            python_target = _python_target
             visibility = [ ":*" ]
         }
     }

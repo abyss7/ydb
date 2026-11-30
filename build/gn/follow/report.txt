@@ -8,7 +8,7 @@ skipped (non-trivial):
   library/cpp/digest/argonish/internal/proxies/avx2 SRC_C_AVX2
   ydb/apps/bridge_skipper/acceptance/lib unsupported Python PEERDIR: library/python/port_manager
   ydb/apps/bridge_skipper/ydbd_mock unsupported Python PEERDIR: ydb/apps/bridge_skipper/ydbd_mock/lib
-  ydb/apps/bridge_skipper/ydbd_mock/lib unsupported Python PEERDIR: ydb/public/api/protos
+  ydb/apps/bridge_skipper/ydbd_mock/lib unsupported Python PEERDIR: ydb/public/api/grpc
   ydb/apps/dstool RESOURCE, STRIP
   ydb/apps/dstool/lib unsupported Python PEERDIR: contrib/python/PyYAML
   ydb/core/erasure/ut SET
@@ -21,7 +21,7 @@ skipped (non-trivial):
   ydb/library/benchmarks/template unsupported Python PEERDIR: library/python/resource
   ydb/library/wasm/unittests/clock_fixture BUILD_ONLY_IF,DLL
   ydb/library/yql/dq/comp_nodes/ut/join_perf/bin TAG
-  ydb/library/yql/providers/generic/connector/tests/common_test_cases unsupported Python PEERDIR: yql/essentials/providers/common/proto
+  ydb/library/yql/providers/generic/connector/tests/common_test_cases unsupported Python PEERDIR: ydb/library/yql/providers/generic/connector/tests/utils
   ydb/library/yql/providers/generic/connector/tests/utils unsupported Python PEERDIR: contrib/python/PyYAML
   ydb/library/yql/providers/generic/connector/tests/utils/clients unsupported Python PEERDIR: contrib/python/pg8000
   ydb/library/yql/providers/generic/connector/tests/utils/run unsupported Python PEERDIR: contrib/python/PyYAML
@@ -36,7 +36,7 @@ skipped (non-trivial):
   ydb/public/tools/federation_discovery_recipe/bin unsupported or missing PY_SRCS: MAIN
   ydb/public/tools/federation_recipe DEPENDS, SRCDIR
   ydb/public/tools/lib/cmds unsupported Python PEERDIR: contrib/python/six
-  ydb/public/tools/local_ydb unsupported Python PEERDIR: yql/essentials/providers/common/proto
+  ydb/public/tools/local_ydb unsupported Python PEERDIR: ydb/public/tools/lib/cmds
   ydb/public/tools/ydb_recipe FILES, SRCDIR
   ydb/services/udf_store/wasm/async_runtime/fixture BUILD_ONLY_IF,DLL,EXPORT_ALL_DYNAMIC_SYMBOLS,LD_PLUGIN
   ydb/tests/datashard/lib unsupported Python PEERDIR: ydb/tests/library
@@ -135,11 +135,11 @@ skipped (non-trivial):
   ydb/tests/tools/token_accessor_mock unsupported Python PEERDIR: library/python/testing/recipe
   ydb/tests/tools/ydb_serializable unsupported Python PEERDIR: ydb/tests/tools/ydb_serializable/lib
   ydb/tests/tools/ydb_serializable/replay unsupported Python PEERDIR: ydb/tests/tools/ydb_serializable/lib
-  ydb/tools/cfg unsupported Python PEERDIR: contrib/python/protobuf
+  ydb/tools/cfg unsupported Python PEERDIR: contrib/python/PyYAML
   ydb/tools/cfg/bin unsupported Python PEERDIR: ydb/tools/cfg
   ydb/tools/mnc/agent unsupported Python PEERDIR: contrib/python/aiohttp
   ydb/tools/mnc/cli unsupported Python PEERDIR: contrib/python/PyYAML
-  ydb/tools/mnc/lib unsupported Python PEERDIR: contrib/python/protobuf
+  ydb/tools/mnc/lib unsupported Python PEERDIR: contrib/python/PyYAML
   ydb/tools/mnc/viewer unsupported Python PEERDIR: contrib/python/PyYAML
   ydb/tools/query_replay SET
   ydb/tools/query_replay_yt SET

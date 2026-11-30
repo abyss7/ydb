@@ -13,6 +13,21 @@ def read(path):
 
 
 class PythonModulesTest(unittest.TestCase):
+    def test_python_proto_peer_uses_remapped_owner(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = os.path.join(root, "ya.make")
+            with open(path, "w") as f:
+                f.write("PY3_LIBRARY()\nPEERDIR(pkg/types pkg/common)\nEND()\n")
+            mod = yamake2gn.parse_yamake(path, "pkg/lib", root)
+            spec, why = yamake2gn.python_spec(mod)
+            self.assertIsNone(why)
+            spec.py_proto_peers.add("//pkg/types")
+            for remap, expected in (({}, "//pkg/types:types_py"),
+                                    ({"//pkg/types": "//pkg:wire"}, "//pkg:wire_py")):
+                text = yamake2gn.render_python_spec(spec, remap)
+                self.assertIn('"' + expected + '"', text)
+                self.assertIn('"//pkg/common"', text)
+
     def test_python3_variant(self):
         with tempfile.TemporaryDirectory() as root:
             path = os.path.join(root, "ya.make")

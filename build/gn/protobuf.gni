@@ -17,8 +17,89 @@
 #                                (generated_sources), never a library
 #   generate_grpc_services, extra_plugins, proto_public_include_dirs, generated_sources,
 #   proto_transitive_headers: as of protobuf_library()
+# A Python projection of a proto target. Its graph follows Python imports,
+# not C++ codegen groups: a Python-only build need not compile the C++ API.
+template("python_proto_modules") {
+    _py_name = target_name
+    _imports = []
+    if (defined(invoker.imports)) {
+        foreach(_label, invoker.imports) {
+            _imports += [ get_label_info(_label, "label_no_toolchain") + "_py" ]
+        }
+    }
+    _dirs = []
+    if (defined(invoker.proto_public_include_dirs)) {
+        _dirs = rebase_path(invoker.proto_public_include_dirs, root_build_dir)
+    }
+    _includes = "$target_gen_dir/${_py_name}.includes"
+    generated_file("${_py_name}__includes") {
+        forward_variables_from(invoker, [ "testonly" ])
+        outputs = [ _includes ]
+        deps = _imports
+        data_keys = [ "py_proto_dirs" ]
+        walk_keys = [ "py_proto_imports" ]
+        output_conversion = "list lines"
+    }
+    _generate = "${_py_name}__protoc"
+    _base = "$target_gen_dir/${_py_name}/{{source_root_relative_dir}}/{{source_name_part}}_pb2"
+    _protoc = "//contrib/tools/protoc:protoc($tool_toolchain)"
+    action_foreach(_generate) {
+        forward_variables_from(invoker, [ "sources", "testonly" ])
+        script = "//build/gn/scripts/protoc.py"
+        deps = [ _protoc, ":${_py_name}__includes" ]
+        if (defined(invoker.input_deps)) {
+            deps += invoker.input_deps
+        }
+        inputs = [ _includes ]
+        outputs = [ "${_base}.py", "${_base}.module" ]
+        depfile = "${_base}.d"
+        args = [ rebase_path("//", root_build_dir), "--depfile", rebase_path(depfile, root_build_dir),
+                 "--python-module" ] + rebase_path(outputs, root_build_dir) + [
+            "--", rebase_path(get_label_info(_protoc, "root_out_dir") + "/protoc", root_build_dir),
+            "-I", rebase_path("//", root_build_dir),
+            "-I", rebase_path("//contrib/libs/protobuf/src", root_build_dir),
+        ]
+        foreach(_dir, _dirs) {
+            args += [ "-I", _dir ]
+        }
+        if (defined(invoker.generated_sources) && invoker.generated_sources) {
+            args += [ "-I", rebase_path(root_gen_dir, root_build_dir) ]
+        }
+        if (defined(invoker.protoc_fatal_warnings) && invoker.protoc_fatal_warnings) {
+            args += [ "--fatal_warnings" ]
+        }
+        args += [ "--proto-include-paths-file", rebase_path(_includes, root_build_dir),
+                  "--python_out", ".", "{{source}}" ]
+    }
+    _manifest_files = filter_include(get_target_outputs(":$_generate"), [ "*.module" ])
+    _libraries = _imports
+    if (!defined(invoker.runtime_protos) || !invoker.runtime_protos) {
+        _libraries += [ "//contrib/python/protobuf" ]
+    }
+    group(_py_name) {
+        forward_variables_from(invoker, [ "testonly" ])
+        deps = [ ":$_generate" ] + _libraries
+        metadata = {
+            library_info = [ { proto_modules = rebase_path(_manifest_files, root_build_dir) } ]
+            library_info_barrier = _libraries
+            py_proto_dirs = _dirs
+            py_proto_imports = _imports
+        }
+    }
+}
+
 template("protobuf_sources") {
     _action = target_name
+    if (defined(invoker.python_target)) {
+        python_proto_modules(invoker.python_target) {
+            forward_variables_from(invoker, [ "sources", "imports", "testonly",
+                                              "proto_public_include_dirs", "generated_sources",
+                                              "protoc_fatal_warnings" ])
+            if (defined(invoker.deps)) {
+                input_deps = invoker.deps
+            }
+        }
+    }
     _source_dir = rebase_path("//", root_build_dir)
 
     _proto_paths = [
@@ -218,6 +299,7 @@ template("protobuf_library") {
             imports = invoker.public_deps
         }
         codegen_target = "${_name}_codegen"
+        python_target = "${_name}_py"
 
         # protoc waits for no library: `deps` are the library's, unless the
         # .proto are generated -- then they are what writes them

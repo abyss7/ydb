@@ -42,6 +42,7 @@ def main() -> int:
     p = argparse.ArgumentParser()
     p.add_argument("--library-infos", required=True,
                    help="JSON file produced by generated_file walking library_info")
+    p.add_argument("--depfile", help="Record generated proto module names consumed by this action")
     p.add_argument("--main-source",
                    help="Absolute path to the binary's entry-point .py file")
     p.add_argument("--main-module",
@@ -60,7 +61,19 @@ def main() -> int:
     modules = []
     seen: set[str] = set()
 
+    manifests = []
     for info in infos:
+        if "proto_modules" in info:
+            for manifest in info["proto_modules"]:
+                with open(manifest) as f:
+                    name = f.read()
+                if name in seen:
+                    raise SystemExit(f"duplicate module name from libraries: {name}")
+                seen.add(name)
+                modules.append({"name": name, "path": os.path.splitext(manifest)[0] + ".py",
+                                "package": False})
+                manifests.append(manifest)
+            continue
         lib = info["library_name"]
         root = info["source_root"]
         for rel in info["sources"]:
@@ -104,6 +117,11 @@ def main() -> int:
     modules.sort(key=lambda m: m["name"])
     with open(args.output, "w") as f:
         json.dump(modules, f, indent=2)
+    if args.depfile:
+        def escape(path):
+            return path.replace("\\", "\\\\").replace(" ", "\\ ").replace("#", "\\#").replace("$", "$$")
+        with open(args.depfile, "w") as f:
+            f.write(escape(args.output) + ": " + " ".join(map(escape, manifests)) + "\n")
     return 0
 
 

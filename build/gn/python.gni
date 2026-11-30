@@ -325,12 +325,14 @@ template("python_binary") {
         script = "//build/gn/scripts/library_infos_to_module_list.py"
         inputs = [ _files.library_infos ]
         outputs = [ _files.modules_json ]
+        depfile = _files.modules_json + ".d"
         deps = [ ":${_labels.library_infos}" ]
         if (defined(invoker.deps)) {
             deps += invoker.deps
         }
         args = [
             "--library-infos", rebase_path(_files.library_infos, root_build_dir),
+            "--depfile",       rebase_path(depfile, root_build_dir),
             "--output",        rebase_path(_files.modules_json, root_build_dir),
         ]
         if (defined(invoker.main_source)) {

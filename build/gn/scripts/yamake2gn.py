@@ -1563,6 +1563,7 @@ def python_spec(mod):
                 return None, "expected one packaged __main__.py or PY_MAIN"
             spec.py_entry = spec.py_namespace + "." + mains[0]
     spec.deps = {module_label(p) for p in mod.peerdirs}
+    spec.py_proto_peers = set()
     return spec, None
 
 
@@ -1570,8 +1571,15 @@ def render_python_spec(spec, remap):
     program = spec.kind == "PY3_PROGRAM"
     lib = spec.name + "__modules" if program else spec.name
     lines = ['python_library("%s") {' % lib, '  library_name = "%s"' % spec.py_namespace]
-    for key, values in (("sources", spec.sources),
-                        ("library_deps", sorted(remap.get(d, d) for d in spec.deps))):
+    peers = []
+    for d in spec.deps:
+        label = remap.get(d, d)
+        if d in spec.py_proto_peers:
+            if ":" not in label:
+                label += ":" + os.path.basename(label)
+            label += "_py"
+        peers.append(label)
+    for key, values in (("sources", spec.sources), ("library_deps", sorted(peers))):
         if values:
             lines += ["  %s = [" % key] + ['    "%s",' % v for v in values] + ["  ]"]
         elif key == "sources":
@@ -5043,9 +5051,19 @@ def main():
             if spec:
                 for p in mods[d].peerdirs:
                     if external.is_external(p):
-                        if any(t == "python_library" and n == os.path.basename(p)
-                               for t, n, _, _ in target_blocks(read_text(os.path.join(root, p, "BUILD.gn")) or "")):
+                        target = os.path.basename(p)
+                        blocks = [(t, body) for t, n, body, _ in target_blocks(
+                            read_text(os.path.join(root, p, "BUILD.gn")) or "") if n == target]
+                        if any(t == "python_library" for t, _ in blocks):
                             continue
+                        if any(t == "protobuf_library" and "generate_grpc_services" not in body
+                               for t, body in blocks):
+                            spec.py_proto_peers.add(module_label(p))
+                            continue
+                    elif (p in mods and mods[p].kind == "PROTO_LIBRARY" and not mods[p].grpc
+                          and is_trivial(mods[p]) and any(s.endswith(".proto") for s in mods[p].srcs)):
+                        spec.py_proto_peers.add(module_label(p))
+                        continue
                     elif p in mods and mods[p].kind == "PY3_LIBRARY":
                         peer, _ = python_target(p, visiting | {d})
                         if peer:
