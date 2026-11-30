@@ -52,7 +52,6 @@ template("python_c_extension") {
 
     source_set(target_name) {
         forward_variables_from(invoker, [
-            "configs",
             "public_configs",
             "testonly",
             "visibility",
@@ -67,7 +66,53 @@ template("python_c_extension") {
         if (!defined(configs)) {
             configs = []
         }
+        if (defined(invoker.configs)) {
+            configs += invoker.configs
+        }
         configs += [ "//contrib/tools/python3:public_config" ]
+    }
+}
+
+# Compile one .pyx into a builtin Python module. Like PY_SRCS, default to
+# C++; set cython_language = "c" for CYTHON_C. cython_include_dirs are for
+# .pxd/.pxi lookup; native compiler settings belong in configs and deps.
+template("python_cython_extension") {
+    assert(defined(invoker.source) && defined(invoker.module_name),
+           "python_cython_extension requires source and module_name")
+    _language = "cpp"
+    if (defined(invoker.cython_language)) {
+        _language = invoker.cython_language
+    }
+    assert(_language == "cpp" || _language == "c", "cython_language must be cpp or c")
+    _output = "$target_gen_dir/${target_name}.${_language}"
+    _generate = "${target_name}__cythonize"
+    action(_generate) {
+        forward_variables_from(invoker, [ "testonly" ])
+        script = "//contrib/tools/cython/cython.py"
+        sources = [ invoker.source ]
+        outputs = [ _output ]
+        depfile = "${_output}.dep"
+        args = [ "-3", "--depfile", "--module-name", invoker.module_name ]
+        if (_language == "cpp") {
+            args += [ "--cplus" ]
+        }
+        if (defined(invoker.cython_include_dirs)) {
+            foreach(_dir, invoker.cython_include_dirs) {
+                args += [ "-I", rebase_path(_dir, root_build_dir) ]
+            }
+        }
+        args += [ "-o", rebase_path(_output, root_build_dir), rebase_path(invoker.source, root_build_dir) ]
+    }
+
+    _leaf = get_path_info(string_replace(invoker.module_name, ".", "/"), "file")
+    python_c_extension(target_name) {
+        forward_variables_from(invoker, [ "module_name", "configs", "public_configs", "testonly", "visibility" ])
+        init_func = "PyInit_${_leaf}"
+        sources = [ _output ]
+        deps = [ ":$_generate" ]
+        if (defined(invoker.deps)) {
+            deps += invoker.deps
+        }
     }
 }
 
@@ -209,6 +254,9 @@ template("python_library") {
         # An action can carry library_info, but cannot forward source_set
         # objects to the linker. Keep a link path for transitive extensions.
         public_deps = _extension_targets + library_deps + _resource_targets
+        if (defined(invoker.native_deps)) {
+            public_deps += invoker.native_deps
+        }
         metadata = {
             library_info_barrier = [ ":${_labels.input_group}" ]
         }
