@@ -63,7 +63,9 @@ def absolute_command(argv, directory, root):
                                       "-ftime-trace=", "-fmodules-cache-path="):
             if path == root or path.startswith(root + "/"):
                 return PROC_CWD + path[len(root):]
-        if option in ("-include-pch", "-include-pch="):
+        if option in ("-include-pch", "-include-pch=") or (
+                option == "-o" and not producer and path != "-"):
+            # Split DWARF also uses the spelling of -o in the consumer cache key.
             return os.path.relpath(path, root)
         return path
 

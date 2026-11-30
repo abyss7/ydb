@@ -171,6 +171,7 @@ class PostCompileTest(unittest.TestCase):
         self.assertEqual(cwd, str(root))
         self.assertEqual(argv[0], CLANG)
         self.assertEqual(argv[argv.index("-include-pch") + 1], "out/gn/gen/leaf.pch")
+        self.assertEqual(argv[argv.index("-o") + 1], "out/gn/obj/main.o")
         self.check_deps(build)
 
 
