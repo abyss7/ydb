@@ -43,6 +43,7 @@ template("python_proto_modules") {
     _generate = "${_py_name}__protoc"
     _base = "$target_gen_dir/${_py_name}/{{source_root_relative_dir}}/{{source_name_part}}_pb2"
     _protoc = "//contrib/tools/protoc:protoc($tool_toolchain)"
+    _grpc_py = defined(invoker.generate_grpc_services) && invoker.generate_grpc_services
     action_foreach(_generate) {
         forward_variables_from(invoker, [ "sources", "testonly" ])
         script = "//build/gn/scripts/protoc.py"
@@ -52,6 +53,11 @@ template("python_proto_modules") {
         }
         inputs = [ _includes ]
         outputs = [ "${_base}.py", "${_base}.module" ]
+        if (_grpc_py) {
+            _plugin = "//contrib/tools/protoc/plugins/grpc_python:grpc_python($tool_toolchain)"
+            deps += [ _plugin ]
+            outputs += [ "${_base}_grpc.py", "${_base}_grpc.module" ]
+        }
         depfile = "${_base}.d"
         args = [ rebase_path("//", root_build_dir), "--depfile", rebase_path(depfile, root_build_dir),
                  "--python-module" ] + rebase_path(outputs, root_build_dir) + [
@@ -68,11 +74,18 @@ template("python_proto_modules") {
         if (defined(invoker.protoc_fatal_warnings) && invoker.protoc_fatal_warnings) {
             args += [ "--fatal_warnings" ]
         }
+        if (_grpc_py) {
+            args += [ "--plugin=protoc-gen-grpc_python=" + rebase_path(get_label_info(_plugin, "root_out_dir") + "/grpc_python"),
+                      "--grpc_python_out", "." ]
+        }
         args += [ "--proto-include-paths-file", rebase_path(_includes, root_build_dir),
                   "--python_out", ".", "{{source}}" ]
     }
     _manifest_files = filter_include(get_target_outputs(":$_generate"), [ "*.module" ])
     _libraries = _imports
+    if (_grpc_py) {
+        _libraries += [ "//contrib/python/grpcio" ]
+    }
     if (!defined(invoker.runtime_protos) || !invoker.runtime_protos) {
         _libraries += [ "//contrib/python/protobuf" ]
     }
@@ -94,7 +107,7 @@ template("protobuf_sources") {
         python_proto_modules(invoker.python_target) {
             forward_variables_from(invoker, [ "sources", "imports", "testonly",
                                               "proto_public_include_dirs", "generated_sources",
-                                              "protoc_fatal_warnings" ])
+                                              "protoc_fatal_warnings", "generate_grpc_services" ])
             if (defined(invoker.deps)) {
                 input_deps = invoker.deps
             }

@@ -1,0 +1,16 @@
+python_library("wardens") {
+  library_name = "ydb.tests.library.wardens"
+  sources = [
+    "__init__.py",
+    "base.py",
+    "datashard.py",
+    "disk.py",
+    "factories.py",
+    "fetched_counters.py",
+    "hive.py",
+    "logs.py",
+    "pq.py",
+    "schemeshard.py",
+  ]
+  library_deps = [ "//ydb/tests/library/clients" ]
+}

@@ -5056,11 +5056,10 @@ def main():
                             read_text(os.path.join(root, p, "BUILD.gn")) or "") if n == target]
                         if any(t == "python_library" for t, _ in blocks):
                             continue
-                        if any(t == "protobuf_library" and "generate_grpc_services" not in body
-                               for t, body in blocks):
+                        if any(t == "protobuf_library" for t, _ in blocks):
                             spec.py_proto_peers.add(module_label(p))
                             continue
-                    elif (p in mods and mods[p].kind == "PROTO_LIBRARY" and not mods[p].grpc
+                    elif (p in mods and mods[p].kind == "PROTO_LIBRARY"
                           and is_trivial(mods[p]) and any(s.endswith(".proto") for s in mods[p].srcs)):
                         spec.py_proto_peers.add(module_label(p))
                         continue

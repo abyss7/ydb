@@ -1,0 +1,19 @@
+python_library("clients") {
+  library_name = "ydb.tests.library.clients"
+  sources = [
+    "__init__.py",
+    "kikimr_bridge_client.py",
+    "kikimr_client.py",
+    "kikimr_config_client.py",
+    "kikimr_dynconfig_client.py",
+    "kikimr_http_client.py",
+    "kikimr_keyvalue_client.py",
+    "kikimr_monitoring.py",
+    "kikimr_scheme_client.py",
+  ]
+  library_deps = [
+    "//ydb/core/protos:protos_py",
+    "//ydb/public/api/grpc:grpc_py",
+    "//ydb/public/api/protos:protos_py",
+  ]
+}

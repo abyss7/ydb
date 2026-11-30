@@ -262,14 +262,16 @@ try:
         # GN declares stable output paths. Derive the Python import name from
         # protoc's *actual* filename, including inherited -I and dash rewriting.
         scratch, = redirects.values()
-        generated, = Path(scratch).rglob("*.py")
-        name = ".".join(generated.relative_to(scratch).with_suffix("").parts)
-        payload, manifest = map(Path, outputs)
-        payload.parent.mkdir(parents=True, exist_ok=True)
-        if not payload.exists() or not filecmp.cmp(generated, payload, shallow=False):
-            os.replace(generated, payload)
-        if not manifest.exists() or manifest.read_text() != name:
-            manifest.write_text(name)
+        for file, module in zip(outputs[::2], outputs[1::2]):
+            payload, manifest = Path(file), Path(module)
+            suffix = "_pb2_grpc.py" if file.endswith("_pb2_grpc.py") else "_pb2.py"
+            generated, = Path(scratch).rglob("*" + suffix)
+            name = ".".join(generated.relative_to(scratch).with_suffix("").parts)
+            payload.parent.mkdir(parents=True, exist_ok=True)
+            if not payload.exists() or not filecmp.cmp(generated, payload, shallow=False):
+                os.replace(generated, payload)
+            if not manifest.exists() or manifest.read_text() != name:
+                manifest.write_text(name)
     else:
         commit_outputs(redirects, set(os.path.normpath(output) for output in outputs))
     for output in outputs:

@@ -1,0 +1,5 @@
+syntax = "proto3";
+package gn.test;
+
+message Text { string value = 1; }
+service Echo { rpc Say(Text) returns (Text); }
