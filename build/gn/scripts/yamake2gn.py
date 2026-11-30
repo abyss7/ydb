@@ -1564,6 +1564,7 @@ def python_spec(mod):
             spec.py_entry = spec.py_namespace + "." + mains[0]
     spec.deps = {module_label(p) for p in mod.peerdirs}
     spec.py_proto_peers = set()
+    spec.py_native_peers = set()
     return spec, None
 
 
@@ -1574,14 +1575,15 @@ def render_python_spec(spec, remap):
     if spec.py_namespace:
         lines.append('  library_name = "%s"' % spec.py_namespace)
     peers = []
-    for d in spec.deps:
+    for d in spec.deps - spec.py_native_peers:
         label = remap.get(d, d)
         if d in spec.py_proto_peers:
             if ":" not in label:
                 label += ":" + os.path.basename(label)
             label += "_py"
         peers.append(label)
-    for key, values in (("sources", spec.sources), ("library_deps", sorted(peers))):
+    for key, values in (("sources", spec.sources), ("imports", sorted(peers)),
+                        ("deps", sorted(remap.get(d, d) for d in spec.py_native_peers))):
         if values:
             lines += ["  %s = [" % key] + ['    "%s",' % v for v in values] + ["  ]"]
         elif key == "sources":
@@ -1591,7 +1593,7 @@ def render_python_spec(spec, remap):
     _render_scopes(lines, "resource_files", files)
     lines.append("}")
     if program:
-        lines += ["", 'python_binary("%s") {' % spec.name, '  deps = [ ":%s" ]' % lib,
+        lines += ["", 'python_binary("%s") {' % spec.name, '  imports = [ ":%s" ]' % lib,
                   '  entry_point = "%s"' % spec.py_entry, "}"]
     return "\n".join(lines)
 
@@ -3349,8 +3351,15 @@ def target_blocks(text):
 def parse_existing_buildgn(path):
     """The target names an existing BUILD.gn declares, with the labels of their
     deps/public_deps (commented or not). Return {target_name: (deps, public_deps)}."""
-    return {name: (_list_uncommented(body, "deps", True), _list_uncommented(body, "public_deps", True))
-            for _, name, body, _ in target_blocks(read_text(path) or "")}
+    return {name: (_target_deps(tmpl, body, True), _list_uncommented(body, "public_deps", True))
+            for tmpl, name, body, _ in target_blocks(read_text(path) or "")}
+
+
+def _target_deps(tmpl, body, commented=False):
+    deps = _list_uncommented(body, "deps", commented)
+    if tmpl in ("python_binary", "python_library"):
+        deps |= _list_uncommented(body, "imports", commented)
+    return deps
 
 
 def _list_uncommented(body, key, commented=False):
@@ -3381,8 +3390,8 @@ def parse_existing_buildgn_uncommented(path):
 def uncommented_deps_of_text(text, commented=False):
     """parse_existing_buildgn_uncommented of a BUILD.gn's text (commented: all
     the edges, see _list_uncommented)."""
-    return {name: _list_uncommented(body, "deps", commented) | _list_uncommented(body, "public_deps", commented)
-            for _, name, body, _ in target_blocks(text)}
+    return {name: _target_deps(tmpl, body, commented) | _list_uncommented(body, "public_deps", commented)
+            for tmpl, name, body, _ in target_blocks(text)}
 
 
 # A template of //build/gn/testing.gni and the main of the framework it adds:
@@ -3453,7 +3462,7 @@ def mark_test_only(root, rendered, node_module, test_mods):
     nodes = {}
     for host, text in rendered.items():
         for tmpl, name, body, pos in target_blocks(text):
-            labels = _list_uncommented(body, "deps") | _list_uncommented(body, "public_deps")
+            labels = _target_deps(tmpl, body) | _list_uncommented(body, "public_deps")
             nodes[(host, name)] = (tmpl, {_label_node(l, host) for l in labels}, pos,
                                    re.search(r"^\s*testonly\s*=\s*true", body, re.M) is not None)
     others = {}
@@ -3464,7 +3473,7 @@ def mark_test_only(root, rendered, node_module, test_mods):
         if d not in others:
             others[d] = {}
             for tmpl, name, body, _ in target_blocks(buildgn_text(root, {}, d)):
-                labels = _list_uncommented(body, "deps") | _list_uncommented(body, "public_deps")
+                labels = _target_deps(tmpl, body) | _list_uncommented(body, "public_deps")
                 others[d][name] = (re.search(r"^\s*testonly\s*=\s*true", body, re.M) is not None
                                    or tmpl in TEST_TEMPLATES,
                                    {_label_node(l, d) for l in labels})
@@ -5070,6 +5079,7 @@ def main():
                         if peer:
                             continue
                     elif p in mods and mods[p].py3_native and is_trivial(mods[p]):
+                        spec.py_native_peers.add(module_label(p))
                         continue
                     spec, why = None, "unsupported Python PEERDIR: " + p
                     break

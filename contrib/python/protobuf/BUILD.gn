@@ -21,7 +21,7 @@ python_proto_modules("builtins_py") {
 
 python_library("protobuf") {
     source_root = "py3"
-    library_deps = [ ":builtins_py" ]
+    imports = [ ":builtins_py" ]
     sources = [
         "google/__init__.py",
         "google/protobuf/__init__.py",

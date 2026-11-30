@@ -1,5 +1,5 @@
 python_library("resource") {
   library_name = "library.python.resource"
   sources = [ "__init__.py" ]
-  library_deps = [ "//contrib/python/six" ]
+  imports = [ "//contrib/python/six" ]
 }

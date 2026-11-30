@@ -11,7 +11,7 @@ python_library("clients") {
     "kikimr_monitoring.py",
     "kikimr_scheme_client.py",
   ]
-  library_deps = [
+  imports = [
     "//ydb/core/protos:protos_py",
     "//ydb/public/api/grpc:grpc_py",
     "//ydb/public/api/protos:protos_py",

@@ -1,6 +1,6 @@
 python_library("aiosignal") {
     sources = [ "aiosignal/__init__.py" ]
-    library_deps = [ "//contrib/python/frozenlist" ]
+    imports = [ "//contrib/python/frozenlist" ]
     resource_files = [
         {
             prefix = "contrib/python/aiosignal/"

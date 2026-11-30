@@ -75,7 +75,7 @@ python_library("pytest") {
         "pytest/__main__.py",
     ]
 
-    library_deps = [
+    imports = [
         "//contrib/python/iniconfig",
         "//contrib/python/packaging",
         "//contrib/python/pluggy",

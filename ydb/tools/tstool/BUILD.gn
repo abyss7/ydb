@@ -1,9 +1,9 @@
 python_library("tstool__modules") {
   sources = [ "tstool.py" ]
-  library_deps = [ "//ydb/core/protos:protos_py" ]
+  imports = [ "//ydb/core/protos:protos_py" ]
 }
 
 python_binary("tstool") {
-  deps = [ ":tstool__modules" ]
+  imports = [ ":tstool__modules" ]
   entry_point = "tstool:main"
 }

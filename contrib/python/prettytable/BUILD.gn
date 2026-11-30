@@ -9,7 +9,7 @@ python_library("prettytable") {
         "prettytable/prettytable.py",
     ]
 
-    library_deps = [
+    imports = [
         "//contrib/python/wcwidth",
     ]
 

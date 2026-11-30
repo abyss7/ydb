@@ -4,6 +4,6 @@ python_library("comparator__modules") {
 }
 
 python_binary("comparator") {
-  deps = [ ":comparator__modules" ]
+  imports = [ ":comparator__modules" ]
   entry_point = "ydb.tests.library.compatibility.configs.comparator.__main__"
 }

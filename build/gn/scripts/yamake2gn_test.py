@@ -55,12 +55,15 @@ class PythonModulesTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root:
             path = os.path.join(root, "ya.make")
             with open(path, "w") as f:
-                f.write("PY3_PROGRAM(tool)\nPEERDIR(pkg/lib)\nPY_MAIN(pkg.lib.go)\nEND()\n")
+                f.write("PY3_PROGRAM(tool)\nPEERDIR(pkg/lib pkg/native)\nPY_MAIN(pkg.lib.go)\nEND()\n")
             mod = yamake2gn.parse_yamake(path, "pkg/bin", root)
             spec, reason = yamake2gn.python_spec(mod)
             self.assertIsNone(reason)
+            spec.py_native_peers.add("//pkg/native")
             text = yamake2gn.render_python_spec(spec, {})
-            self.assertIn('"//pkg/lib"', text)
+            self.assertEqual(yamake2gn._list_uncommented(text, "imports"), {"//pkg/lib"})
+            self.assertEqual(yamake2gn._list_uncommented(text, "deps"), {"//pkg/native"})
+            self.assertIn('imports = [ ":tool__modules" ]', text)
             self.assertIn('entry_point = "pkg.lib.go:main"', text)
 
     def test_dont_drop_resources(self):

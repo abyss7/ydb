@@ -16,7 +16,7 @@ python_library("yarl") {
         "yarl/_quoting_py.py",
         "yarl/_url.py",
     ]
-    library_deps = [
+    imports = [
         "//contrib/python/idna",
         "//contrib/python/multidict",
         "//contrib/python/propcache",

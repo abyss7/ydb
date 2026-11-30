@@ -5,5 +5,5 @@ protobuf_library("echo") {
 
 python_binary("smoke") {
   main_source = "main.py"
-  deps = [ ":echo_py" ]
+  imports = [ ":echo_py" ]
 }

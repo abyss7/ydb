@@ -5,5 +5,5 @@ protobuf_library("orders") {
 
 python_binary("smoke") {
   main_source = "main.py"
-  deps = [ ":orders_py" ]
+  imports = [ ":orders_py" ]
 }

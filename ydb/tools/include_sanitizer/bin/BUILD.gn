@@ -4,10 +4,10 @@ python_library("include-sanitizer__modules") {
     "__init__.py",
     "main.py",
   ]
-  library_deps = [ "//ydb/tools/include_sanitizer" ]
+  imports = [ "//ydb/tools/include_sanitizer" ]
 }
 
 python_binary("include-sanitizer") {
-  deps = [ ":include-sanitizer__modules" ]
+  imports = [ ":include-sanitizer__modules" ]
   entry_point = "ydb.tools.include_sanitizer.bin.main:main"
 }

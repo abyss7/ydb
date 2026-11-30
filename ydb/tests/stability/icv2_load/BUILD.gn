@@ -7,6 +7,6 @@ python_library("icv2_load__modules") {
 }
 
 python_binary("icv2_load") {
-  deps = [ ":icv2_load__modules" ]
+  imports = [ ":icv2_load__modules" ]
   entry_point = "ydb.tests.stability.icv2_load.__main__"
 }

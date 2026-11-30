@@ -13,7 +13,7 @@ python_cython_extension("cygrpc") {
 
 python_library("py3") {
     deps = [ ":cygrpc" ]
-    library_deps = [ "//contrib/python/six" ]
+    imports = [ "//contrib/python/six" ]
     sources = [
         "grpc/__init__.py",
         "grpc/_auth.py",

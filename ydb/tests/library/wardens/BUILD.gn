@@ -12,5 +12,5 @@ python_library("wardens") {
     "pq.py",
     "schemeshard.py",
   ]
-  library_deps = [ "//ydb/tests/library/clients" ]
+  imports = [ "//ydb/tests/library/clients" ]
 }

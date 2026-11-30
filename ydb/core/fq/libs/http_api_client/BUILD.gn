@@ -4,5 +4,5 @@ python_library("http_api_client") {
     "http_client.py",
     "query_results.py",
   ]
-  library_deps = [ "//contrib/python/requests" ]
+  imports = [ "//contrib/python/requests" ]
 }

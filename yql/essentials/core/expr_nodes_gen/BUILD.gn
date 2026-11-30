@@ -11,7 +11,7 @@ library("expr_nodes_gen") {
 }
 
 python_binary("gen") {
-    deps = [
+    imports = [
         "//contrib/python/Jinja2",
     ]
 

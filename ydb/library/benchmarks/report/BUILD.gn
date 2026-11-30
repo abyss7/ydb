@@ -1,5 +1,5 @@
 python_library("report") {
   library_name = "ydb.library.benchmarks.report"
   sources = [ "__init__.py" ]
-  library_deps = [ "//contrib/python/prettytable" ]
+  imports = [ "//contrib/python/prettytable" ]
 }

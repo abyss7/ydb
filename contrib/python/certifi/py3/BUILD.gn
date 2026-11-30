@@ -1,4 +1,4 @@
 python_library("py3") {
   sources = []
-  library_deps = [ "//library/python/certifi" ]
+  imports = [ "//library/python/certifi" ]
 }

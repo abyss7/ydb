@@ -90,7 +90,7 @@ python_library("aiohttp") {
         "aiohttp/web_ws.py",
         "aiohttp/worker.py",
     ]
-    library_deps = [
+    imports = [
         "//contrib/python/aiohappyeyeballs",
         "//contrib/python/aiosignal",
         "//contrib/python/attrs",

@@ -19,7 +19,7 @@ python_library("py3") {
     "requests/structures.py",
     "requests/utils.py",
   ]
-  library_deps = [
+  imports = [
     "//contrib/python/certifi",
     "//contrib/python/charset-normalizer",
     "//contrib/python/idna",
