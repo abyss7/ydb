@@ -12,6 +12,7 @@ group("all") {
         "//ydb/core/formats/arrow/accessor/sub_columns/tools/builder",
         "//ydb/core/formats/arrow/accessor/sub_columns/tools/reader",
         "//ydb/core/fq/libs/compute/ydb:events",
+        "//ydb/core/fq/libs/http_api_client",
         "//ydb/core/kqp/tests/tpch",
         "//ydb/core/tx/columnshard/tools/memory_tests/bin:memory_tests",
         "//ydb/core/yt",

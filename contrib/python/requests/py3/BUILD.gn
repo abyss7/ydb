@@ -1,0 +1,38 @@
+python_library("py3") {
+  library_name = ""
+  sources = [
+    "requests/__init__.py",
+    "requests/__version__.py",
+    "requests/_internal_utils.py",
+    "requests/adapters.py",
+    "requests/api.py",
+    "requests/auth.py",
+    "requests/certs.py",
+    "requests/compat.py",
+    "requests/cookies.py",
+    "requests/exceptions.py",
+    "requests/help.py",
+    "requests/hooks.py",
+    "requests/models.py",
+    "requests/packages.py",
+    "requests/sessions.py",
+    "requests/status_codes.py",
+    "requests/structures.py",
+    "requests/utils.py",
+  ]
+  library_deps = [
+    "//contrib/python/certifi",
+    "//contrib/python/charset-normalizer",
+    "//contrib/python/idna",
+    "//contrib/python/urllib3",
+  ]
+  resource_files = [
+    {
+      prefix = "contrib/python/requests/py3/"
+      files = [
+        ".dist-info/METADATA",
+        ".dist-info/top_level.txt",
+      ]
+    },
+  ]
+}

@@ -1,0 +1,8 @@
+python_library("http_api_client") {
+  library_name = "ydb.core.fq.libs.http_api_client"
+  sources = [
+    "http_client.py",
+    "query_results.py",
+  ]
+  library_deps = [ "//contrib/python/requests" ]
+}

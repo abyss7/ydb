@@ -1,0 +1,26 @@
+python_library("py3") {
+  library_name = ""
+  sources = [
+    "idna/__init__.py",
+    "idna/__main__.py",
+    "idna/cli.py",
+    "idna/codec.py",
+    "idna/compat.py",
+    "idna/core.py",
+    "idna/idnadata.py",
+    "idna/intranges.py",
+    "idna/package_data.py",
+    "idna/uts46data.py",
+  ]
+  resource_files = [
+    {
+      prefix = "contrib/python/idna/py3/"
+      files = [
+        ".dist-info/METADATA",
+        ".dist-info/entry_points.txt",
+        ".dist-info/top_level.txt",
+        "idna/py.typed",
+      ]
+    },
+  ]
+}

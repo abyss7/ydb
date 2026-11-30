@@ -1,0 +1,17 @@
+python_library("certifi") {
+  library_name = ""
+  sources = [
+    "certifi/__init__.py",
+    "certifi/binary.py",
+    "certifi/source.py",
+  ]
+  resource_files = [
+    {
+      prefix = "library/python/certifi/"
+      files = [
+        ".dist-info/METADATA",
+        ".dist-info/top_level.txt",
+      ]
+    },
+  ]
+}
