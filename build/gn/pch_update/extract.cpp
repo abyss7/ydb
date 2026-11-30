@@ -383,7 +383,7 @@ namespace NPchUpdate {
             out.Str(cfg.Mode);
             WriteDouble(out, cfg.Q);
             WriteDouble(out, cfg.MinRatio);
-            WriteDouble(out, cfg.DiskBudgetBytes);
+            WriteDouble(out, cfg.RatioDiskBytes);
             out.I64(cfg.Workers);
             out.I64(cfg.AnalysisJobs);
             WriteDouble(out, cfg.RamBytes);
@@ -403,7 +403,7 @@ namespace NPchUpdate {
             cfg.Mode = std::string(in.Str());
             cfg.Q = ReadDouble(in);
             cfg.MinRatio = ReadDouble(in);
-            cfg.DiskBudgetBytes = ReadDouble(in);
+            cfg.RatioDiskBytes = ReadDouble(in);
             cfg.Workers = int(in.I64());
             cfg.AnalysisJobs = int(in.I64());
             cfg.RamBytes = ReadDouble(in);

@@ -35,7 +35,8 @@ namespace NPchUpdate {
             "  --predict               prepare/analyze baseline, greedily select & build real PCHs, check TUs\n"
             "  --apply                 export groups.gni, replace global PCH tree, validate and clean scratch\n"
             "  --min-ratio R           min net saved CPU-seconds per 1 MB of PCH (default: 0.5)\n"
-            "  --disk SIZE             optional resident PCH cap (e.g. 16G, 800M; 0 = unbounded, default: 0)\n"
+            "  --disk SIZE             derive min ratio: compressible CPU-seconds / decimal MB (e.g. 12G);\n"
+            "                          alternative to --min-ratio, 0 disables derivation; not a scratch size cap\n"
             "  --mode MODE             incremental or global (default: incremental)\n"
             "  --q Q                   cold-build weight in [0, 1]; overrides mode default (global: 1, incremental: 0.1)\n"
             "  --workers N             -j for baseline, TU checks and validation build; PCH builds use max(1, N/4)\n"
@@ -410,7 +411,11 @@ namespace NPchUpdate {
         } else {
             Fail("unknown size suffix for " + key + ": " + value + " (use B, K, M, G or T)");
         }
-        return n * scale;
+        const double bytes = n * scale;
+        if (!std::isfinite(bytes)) {
+            Fail("size out of range for " + key);
+        }
+        return bytes;
     }
 
     EVerifyBuild ParseVerifyBuild(const std::string& value) {
@@ -450,7 +455,7 @@ namespace NPchUpdate {
         body.Str(cfg.Mode);
         packDouble(body, cfg.Q);
         packDouble(body, cfg.MinRatio);
-        packDouble(body, cfg.DiskBudgetBytes);
+        packDouble(body, cfg.RatioDiskBytes);
         body.I64(cfg.Workers);
         body.I64(cfg.AnalysisJobs);
         packDouble(body, cfg.RamBytes);
@@ -500,7 +505,7 @@ namespace NPchUpdate {
             Fail("invalid q in workflow state");
         }
         cfg.MinRatio = unpackDouble(0.0);
-        cfg.DiskBudgetBytes = unpackDouble(0.0);
+        cfg.RatioDiskBytes = unpackDouble(0.0);
         cfg.Workers = int(in.I64());
         cfg.AnalysisJobs = int(in.I64());
         if (cfg.Workers < 1 || cfg.Workers > 1000000 || cfg.AnalysisJobs < 1 || cfg.AnalysisJobs > 1000000) {
@@ -755,6 +760,9 @@ namespace NPchUpdate {
             }
         }
 
+        if (diskGiven && reqDiskBytes > 0 && minRatioGiven) {
+            Fail("--disk and --min-ratio are mutually exclusive; choose one");
+        }
         if (baselineArg.empty()) {
             Fail("--baseline DIR is required\n" + std::string(HELP));
         }
@@ -837,11 +845,15 @@ namespace NPchUpdate {
         }
 
         const TWorkflowConfig previousCfg = cfg;
-        if (minRatioGiven) {
-            cfg.MinRatio = reqMinRatio;
-        }
         if (diskGiven) {
-            cfg.DiskBudgetBytes = reqDiskBytes;
+            if (reqDiskBytes == 0.0 && cfg.RatioDiskBytes > 0.0) {
+                cfg.MinRatio = TWorkflowConfig{}.MinRatio;
+            }
+            cfg.RatioDiskBytes = reqDiskBytes;
+        }
+        if (minRatioGiven) {
+            cfg.RatioDiskBytes = 0.0;
+            cfg.MinRatio = reqMinRatio;
         }
         if (modeGiven) {
             cfg.Mode = reqMode;
@@ -923,6 +935,13 @@ namespace NPchUpdate {
                     if (!TryLoadValidAnalysis(planDir, cfg, &model)) {
                         PrepareBaselineBuild(cfg);
                         model = ExtractAnalysisModel(cfg, cacheDir, planDir);
+                    }
+                    if (cfg.RatioDiskBytes > 0.0) {
+                        const double potential = TotalCompressibleCpuSec(model, cfg.Q);
+                        cfg.MinRatio = MinRatioFromDisk(potential, cfg.RatioDiskBytes);
+                        Report(Format("Derived min ratio: %.6g CPU-s / %.6g MB = %.6g CPU-s/MB",
+                                      potential, cfg.RatioDiskBytes / 1e6, cfg.MinRatio));
+                        SaveWorkflowState(stateFile, cfg);
                     }
                 }
                 TPlanSnapshot plan;

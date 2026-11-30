@@ -22,6 +22,21 @@ namespace NPchUpdate {
         constexpr double NEG_INF = -std::numeric_limits<double>::infinity();
         constexpr int MAX_FAILED_DELTA_SEEDS = 48;
 
+        double CompileFloorSec(const TTuFile& f) {
+            double floor = 0.02 * f.CompileSec;
+            if (f.Traced && f.FrontendSec > 0.0 && f.CompileSec > f.FrontendSec) {
+                floor = std::max(f.CompileSec - f.FrontendSec, 0.01 * f.CompileSec);
+            }
+            return std::min(std::max(0.0, floor), f.CompileSec);
+        }
+
+        double CompressibleSec(const TTuFile& f, double freq, double maxRemovable) {
+            if (!f.Traced) { return 0.0; }
+            double own = 0.0;
+            for (const auto& item : f.Own) { own += std::max(0.0, item.second); }
+            return freq * std::min(own, maxRemovable);
+        }
+
         template <class T>
         void SortUnique(std::vector<T>& v) {
             std::sort(v.begin(), v.end());
@@ -119,11 +134,7 @@ namespace NPchUpdate {
                         }
                     }
                     FileBaseFreq[i] = P.Q + Inc * double(f.Changes.size());
-                    double floorSec = 0.02 * f.CompileSec;
-                    if (f.Traced && f.FrontendSec > 0.0 && f.CompileSec > f.FrontendSec) {
-                        floorSec = std::max(f.CompileSec - f.FrontendSec, 0.01 * f.CompileSec);
-                    }
-                    FileFloorSec[i] = std::min(std::max(0.0, floorSec), f.CompileSec);
+                    FileFloorSec[i] = CompileFloorSec(f);
                 }
 
                 Closures.resize(nUnits);
@@ -1073,9 +1084,25 @@ namespace NPchUpdate {
         TModelParams p;
         p.Q = cfg.Q;
         p.MinRatio = cfg.MinRatio;
-        p.DiskBudgetBytes = cfg.DiskBudgetBytes;
         p.AnalysisJobs = std::max(1, cfg.AnalysisJobs);
         return p;
+    }
+
+    double TotalCompressibleCpuSec(const TAnalysisModel& model, double q) {
+        const double inc = (1.0 - q) / std::max(1, model.Scenarios);
+        double total = 0.0;
+        for (const auto& f : model.Files) {
+            total += CompressibleSec(f, q + inc * f.Changes.size(), f.CompileSec - CompileFloorSec(f));
+        }
+        return total;
+    }
+
+    double MinRatioFromDisk(double potentialCpuSec, double bytes) {
+        const double mb = bytes / 1e6;
+        if (!(mb > 0.0) || !std::isfinite(mb) || !std::isfinite(potentialCpuSec / mb)) {
+            Fail("cannot derive a finite --min-ratio from --disk");
+        }
+        return potentialCpuSec / mb;
     }
 
     bool TargetCanUseUnits(const TAnalysisModel& model, int targetId, const std::vector<int>& units) {
@@ -1126,13 +1153,13 @@ namespace NPchUpdate {
         return remap;
     }
 
-    bool EnforcePaybackAndBudget(const TAnalysisModel& model,
-                                 const TModelParams& params,
-                                 TPchLayout& layout,
-                                 bool allowSiblings,
-                                 std::string* report) {
+    bool EnforcePayback(const TAnalysisModel& model,
+                       const TModelParams& params,
+                       TPchLayout& layout,
+                       bool allowSiblings,
+                       std::string* report) {
         if (layout.Assignment.size() != model.Targets.size()) {
-            Fail("EnforcePaybackAndBudget: assignment size mismatch");
+            Fail("EnforcePayback: assignment size mismatch");
         }
         if (layout.Reasons.size() != model.Targets.size()) {
             layout.Reasons.assign(model.Targets.size(), "unassigned");
@@ -1311,157 +1338,6 @@ namespace NPchUpdate {
             }
         }
 
-        // Phase 4: Optional hard disk cap (--disk) by lowest lost-net-CPU-sec per freed byte.
-        auto totalActiveBytes = [&]() {
-            double sum = 0.0;
-            for (size_t g = 0; g < nGroups; ++g) {
-                if (alive[g]) { sum += costs[g].Bytes; }
-            }
-            return sum;
-        };
-
-        while (params.DiskBudgetBytes > 0.0 && totalActiveBytes() > params.DiskBudgetBytes + 0.5) {
-            int bestVictim = -1;
-            bool victimIsFamily = false;
-            double bestLossPerByte = std::numeric_limits<double>::infinity();
-            double bestLossSec = 0.0;
-            double bestFreedBytes = 0.0;
-
-            for (size_t g = 0; g < nGroups; ++g) {
-                if (!alive[g]) { continue; }
-                if (layout.Groups[g].Parent >= 0) {
-                    const int parent = layout.Groups[g].Parent;
-                    double consLoss = 0.0;
-                    size_t ownCnt = 0;
-                    for (size_t t = 0; t < layout.Assignment.size(); ++t) {
-                        if (layout.Assignment[t] == int(g)) {
-                            ++ownCnt;
-                            double fbVal = 0.0;
-                            (void)bestFallbackFor(int(t), int(g), &fbVal);
-                            consLoss += memo.Benefit(int(t), specs[g]) - fbVal;
-                        }
-                    }
-                    double freed = costs[g].Bytes;
-                    double buildSaved = costs[g].ExpectedBuildCpuSec;
-                    // Check if dropping this delta also empties its parent base.
-                    bool parentHasOtherUsers = false;
-                    for (size_t t = 0; t < layout.Assignment.size(); ++t) {
-                        if (layout.Assignment[t] == parent) { parentHasOtherUsers = true; break; }
-                        if (layout.Assignment[t] == int(g)) {
-                            double fbVal = 0.0;
-                            if (bestFallbackFor(int(t), int(g), &fbVal) == parent) {
-                                parentHasOtherUsers = true;
-                                break;
-                            }
-                        }
-                    }
-                    if (!parentHasOtherUsers) {
-                        for (size_t o = 0; o < nGroups; ++o) {
-                            if (o != g && alive[o] && layout.Groups[o].Parent == parent) {
-                                parentHasOtherUsers = true;
-                                break;
-                            }
-                        }
-                    }
-                    if (!parentHasOtherUsers && parent >= 0 && alive[size_t(parent)]) {
-                        freed += costs[size_t(parent)].Bytes;
-                        buildSaved += costs[size_t(parent)].ExpectedBuildCpuSec;
-                    }
-                    const double netLoss = consLoss - buildSaved;
-                    const double density = netLoss / std::max(1.0, freed);
-                    if (ownCnt > 0 && density < bestLossPerByte) {
-                        bestLossPerByte = density;
-                        bestVictim = int(g);
-                        victimIsFamily = false;
-                        bestLossSec = netLoss;
-                        bestFreedBytes = freed;
-                    }
-                } else {
-                    double famCons = 0.0;
-                    double famBuild = costs[g].ExpectedBuildCpuSec;
-                    double famBytes = costs[g].Bytes;
-                    for (size_t t = 0; t < layout.Assignment.size(); ++t) {
-                        if (layout.Assignment[t] == int(g)) {
-                            famCons += memo.Benefit(int(t), specs[g]);
-                        }
-                    }
-                    for (size_t d = 0; d < nGroups; ++d) {
-                        if (alive[d] && layout.Groups[d].Parent == int(g)) {
-                            famBuild += costs[d].ExpectedBuildCpuSec;
-                            famBytes += costs[d].Bytes;
-                            for (size_t t = 0; t < layout.Assignment.size(); ++t) {
-                                if (layout.Assignment[t] == int(d)) {
-                                    famCons += memo.Benefit(int(t), specs[d]);
-                                }
-                            }
-                        }
-                    }
-                    const double netLoss = famCons - famBuild;
-                    const double density = netLoss / std::max(1.0, famBytes);
-                    if (density < bestLossPerByte) {
-                        bestLossPerByte = density;
-                        bestVictim = int(g);
-                        victimIsFamily = true;
-                        bestLossSec = netLoss;
-                        bestFreedBytes = famBytes;
-                    }
-                }
-            }
-
-            if (bestVictim < 0) {
-                Fail("cannot fit PCH artifacts into --disk budget");
-            }
-            if (victimIsFamily) {
-                alive[size_t(bestVictim)] = 0;
-                for (size_t d = 0; d < nGroups; ++d) {
-                    if (layout.Groups[d].Parent == bestVictim) { alive[d] = 0; }
-                }
-                size_t moved = 0;
-                for (size_t t = 0; t < layout.Assignment.size(); ++t) {
-                    const int cur = layout.Assignment[t];
-                    if (cur == bestVictim || (cur >= 0 && layout.Groups[size_t(cur)].Parent == bestVictim)) {
-                        layout.Assignment[t] = -1;
-                        layout.Reasons[t] = "disk-budget";
-                        ++moved;
-                    }
-                }
-                if (report) {
-                    rep << "disk-cap\tfamily\t" << bestVictim << "\t-1\t" << layout.Groups[size_t(bestVictim)].Class
-                        << '\t' << moved << '\t' << uint64_t(std::llround(bestFreedBytes)) << "\t0\t0\t"
-                        << bestLossSec << '\t' << (bestLossSec / (bestFreedBytes / 1e6)) << "\tevict\n";
-                }
-            } else {
-                const int parent = layout.Groups[size_t(bestVictim)].Parent;
-                alive[size_t(bestVictim)] = 0;
-                size_t moved = 0;
-                for (size_t t = 0; t < layout.Assignment.size(); ++t) {
-                    if (layout.Assignment[t] != bestVictim) { continue; }
-                    ++moved;
-                    double fbVal = 0.0;
-                    const int dst = bestFallbackFor(int(t), bestVictim, &fbVal);
-                    layout.Assignment[t] = dst;
-                    layout.Reasons[t] = dst < 0 ? "disk-budget" : "disk-fallback";
-                }
-                // Release an emptied parent base immediately.
-                if (parent >= 0 && alive[size_t(parent)]) {
-                    bool anyLeft = false;
-                    for (int a : layout.Assignment) {
-                        if (a == parent || (a >= 0 && layout.Groups[size_t(a)].Parent == parent)) {
-                            anyLeft = true;
-                            break;
-                        }
-                    }
-                    if (!anyLeft) { alive[size_t(parent)] = 0; }
-                }
-                if (report) {
-                    rep << "disk-cap\tdelta\t" << bestVictim << '\t' << parent << '\t'
-                        << layout.Groups[size_t(bestVictim)].Class << '\t' << moved << '\t'
-                        << uint64_t(std::llround(bestFreedBytes)) << "\t0\t0\t"
-                        << bestLossSec << '\t' << (bestLossSec / (bestFreedBytes / 1e6)) << "\tevict\n";
-                }
-            }
-        }
-
         if (report) {
             *report = rep.str();
         }
@@ -1509,8 +1385,8 @@ namespace NPchUpdate {
         }
 
         std::string paybackReport;
-        EnforcePaybackAndBudget(model, params, layout, /*allowSiblings=*/true,
-                                diagnostics ? &paybackReport : nullptr);
+        EnforcePayback(model, params, layout, /*allowSiblings=*/true,
+                       diagnostics ? &paybackReport : nullptr);
         CompactPchLayout(layout);
 
         if (diagnostics) {
@@ -1558,13 +1434,8 @@ namespace NPchUpdate {
             const TTuFile& f = model.Files[fIdx];
             if (!f.Traced) { continue; }
             const double freq = ctx.FileBaseFreq[fIdx];
-            double fileHeaderOwn = 0.0;
-            for (const auto& [u, own] : f.Own) {
-                if (own > 0.0) { fileHeaderOwn += own; }
-            }
             const double maxRemovable = std::max(0.0, f.CompileSec - ctx.FileFloorSec[fIdx]);
-            const double compressible = freq * std::min(fileHeaderOwn, maxRemovable);
-            acc.TotalCompressibleCpuSec += compressible;
+            acc.TotalCompressibleCpuSec += CompressibleSec(f, freq, maxRemovable);
 
             const int g = (f.Target >= 0 && size_t(f.Target) < layout.Assignment.size())
                 ? layout.Assignment[size_t(f.Target)] : -1;

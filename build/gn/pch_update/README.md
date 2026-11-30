@@ -1,4 +1,23 @@
-# Two-step PCH selection
+# Global PCH selection
+
+Choose one way to set the minimum net CPU-seconds saved per decimal MB:
+
+* `--min-ratio R`: explicit threshold (default `0.5`).
+* `--disk SIZE`: for a positive size, derive `R = total_compressible_cpu_seconds /
+  (bytes / 1e6)` after baseline analysis, using the current cold/incremental
+  weight `--q`. For example, 34,362 CPU-s and `12G` give `2.8635` CPU-s/MB.
+  The same threshold applies to selection, measured PCHs and the final plan.
+  There is no separate byte-eviction pass or scratch-space limit.
+
+A positive `--disk` and explicit `--min-ratio` in the same command are an error.
+`--disk 0` disables derivation. Reports show the effective minimum ratio and
+`ratio_disk_bytes` (zero for an explicit/default ratio).
+`pch_update --baseline B --apply` reuses the saved prediction and its effective ratio.
+
+## Historical two-step workflow
+
+The rest of this document describes the previous predictor, including its hard
+`--disk` cap and correction stage; for the current CLI see `pch_update --help`.
 
 `pch_update` selects compatible base/delta PCH chains, measures the initial build,
 reselects the deltas and their consumers once, measures the corrected build and

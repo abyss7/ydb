@@ -21,8 +21,8 @@ namespace NPchUpdate {
         double Q = 0.1;
         // Minimum net saved CPU-seconds required per 1 MB (1e6 bytes) of PCH.
         double MinRatio = 0.5;
-        // Optional resident PCH cap in bytes; 0 means unbounded (governed by MinRatio).
-        double DiskBudgetBytes = 0.0;
+        // Optional input to MinRatio: weighted compressible CPU seconds / decimal MB.
+        double RatioDiskBytes = 0.0;
         int Workers = 1;
         int AnalysisJobs = 1;
         double RamBytes = 0.0;

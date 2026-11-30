@@ -277,7 +277,7 @@ namespace NPchUpdate {
                       "40 small twin targets bundle together to clear --min-ratio");
             }
 
-            // 3. Supermodularity wakeup on co-changed roots + real-PCH size feedback + --disk cap.
+            // 3. Supermodularity wakeup on co-changed roots and real-PCH size feedback.
             {
                 TAnalysisModel m;
                 m.ClassFlags = {{"clang++", "-O2"}};
@@ -303,7 +303,7 @@ namespace NPchUpdate {
                       "measured byte scale feedback trims bloated root while keeping dense prefix");
             }
 
-            // 4. Cycle prevention via ForbiddenTargets & optional --disk cap eviction.
+            // 4. Cycle prevention via ForbiddenTargets.
             {
                 TAnalysisModel m;
                 m.ClassFlags = {{"clang++", "-O2"}};
@@ -321,12 +321,31 @@ namespace NPchUpdate {
                 Check(cyc.Groups.size() == 2 && cyc.Assignment[0] == 0 && cyc.Assignment[1] == 1,
                       "upstream generator target stays on acyclic Base while consumers use generated Delta");
 
-                p.DiskBudgetBytes = 1.5e6; // Fits 1 MB Base, evicts 4 MB Delta!
-                const TPchLayout capped = SelectGreedyLayout(m, p);
-                Check(capped.Groups.size() == 1 &&
-                      std::all_of(capped.Assignment.begin(), capped.Assignment.end(), [](int g) { return g == 0; }),
-                      "optional --disk cap evicts Delta and falls consumers back to Base");
             }
+        }
+
+        void TestDiskToRatio() {
+            TAnalysisModel m;
+            m.Scenarios = 4;
+            m.Units.resize(1);
+            m.Files = {
+                {"a.o", "a.cpp", "a.cpp", 0, -1, true, 10, 6, 9, {0, 2}, {{0, 9}}},
+                {"b.o", "b.cpp", "b.cpp", 0, -1, false, 20, 0, 0, {}, {}},
+            };
+            TModelParams p;
+            p.Q = 0.25; // cap the 9 parse seconds at 6 removable; frequency = .25 + .75 * 2/4.
+            const double potential = TotalCompressibleCpuSec(m, p.Q);
+            Near(potential, 3.75, 1e-12, "disk conversion uses weighted, removable, traced header work");
+            Near(EvaluateLayoutAccounting(m, p, {}).TotalCompressibleCpuSec, potential, 1e-12,
+                 "selection and reporting use the same potential");
+            Near(MinRatioFromDisk(potential, ParseByteSize("--disk", "15M")), 0.25, 1e-12,
+                 "disk sets the exact ratio in decimal MB even below the default");
+            Near(MinRatioFromDisk(TotalCompressibleCpuSec(m, 1), 2e6), 3, 1e-12, "cold potential");
+            Near(MinRatioFromDisk(0, 12e9), 0, 1e-12, "zero potential");
+            bool rejected = false;
+            try { RunWorkflow({"--disk", "12G", "--min-ratio", "0.5"}); }
+            catch (const TError& e) { rejected = std::string(e.what()).find("mutually exclusive") != std::string::npos; }
+            Check(rejected, "reject conflicting explicit options before touching the baseline");
         }
 
         void TestDeltaSeedWholeTargetGain() {
@@ -393,7 +412,7 @@ namespace NPchUpdate {
             cfg.Mode = "global";
             cfg.Q = 1.0;
             cfg.MinRatio = 0.75;
-            cfg.DiskBudgetBytes = 8e9;
+            cfg.RatioDiskBytes = 8e9;
             cfg.Workers = 16;
             cfg.AnalysisJobs = 8;
             cfg.RamBytes = 32e9;
@@ -578,6 +597,7 @@ namespace NPchUpdate {
         TestRuntimeSymbolFilter();
         TestLinkGraphAndLayers();
         TestGreedyTwoLayerSelector();
+        TestDiskToRatio();
         TestDeltaSeedWholeTargetGain();
         TestPersistenceAndTransactionalRecovery();
         if (const char* cxx = std::getenv("PCH_UPDATE_TEST_CXX"); cxx && *cxx) {

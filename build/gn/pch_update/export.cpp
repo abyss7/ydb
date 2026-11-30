@@ -416,7 +416,7 @@ namespace NPchUpdate {
                 << "\nbases\t" << rootGroups
                 << "\ndeltas\t" << deltaGroups
                 << "\nmeasured_pch_bytes\t" << plan.TotalPchBytes
-                << "\npch_disk_bytes_budget\t" << uint64_t(plan.Config.DiskBudgetBytes)
+                << "\nratio_disk_bytes\t" << plan.Config.RatioDiskBytes
                 << "\ntargets\t" << m.Targets.size()
                 << "\nassigned_targets\t" << assignedTargets
                 << "\ncompilations\t" << m.Files.size()
@@ -432,8 +432,8 @@ namespace NPchUpdate {
             human << "PCH plan summary (real compiled PCH sizes, pure CPU-time model)\n"
                   << Format("  PCH artifacts: %zu (%zu root/base + %zu deltas); actual size %.2f MB",
                             plan.Layout.Groups.size(), rootGroups, deltaGroups, double(plan.TotalPchBytes) / 1e6);
-            if (plan.Config.DiskBudgetBytes > 0.0) {
-                human << Format(" / %.2f MB cap", plan.Config.DiskBudgetBytes / 1e6);
+            if (plan.Config.RatioDiskBytes > 0.0) {
+                human << Format(" (--disk %.2f MB used to derive min ratio)", plan.Config.RatioDiskBytes / 1e6);
             }
             human << '\n'
                   << Format("  Compressible header CPU work absorbed: %.1f%% (%s / %s)\n",
@@ -463,7 +463,7 @@ namespace NPchUpdate {
                  << ",\"bases\":" << rootGroups
                  << ",\"deltas\":" << deltaGroups
                  << ",\"measured_pch_bytes\":" << plan.TotalPchBytes
-                 << ",\"pch_budget_bytes\":" << uint64_t(plan.Config.DiskBudgetBytes)
+                  << ",\"ratio_disk_bytes\":" << plan.Config.RatioDiskBytes
                  << ",\"targets\":" << m.Targets.size()
                  << ",\"assigned_targets\":" << assignedTargets
                  << ",\"cpp_files\":" << m.Files.size()
@@ -496,10 +496,6 @@ namespace NPchUpdate {
     void ApplyAndValidatePlan(const TWorkflowConfig& cfg, const TPlanSnapshot& plan, const std::string& planDir) {
         const TAnalysisModel& m = plan.Model;
         ValidateAnalysisInputs(m, cfg.Workers);
-        if (cfg.DiskBudgetBytes > 0.0 && double(plan.TotalPchBytes) > cfg.DiskBudgetBytes + 0.5) {
-            Fail(Format("measured PCH total (%llu bytes) exceeds --disk cap (%.0f bytes)",
-                        static_cast<unsigned long long>(plan.TotalPchBytes), cfg.DiskBudgetBytes));
-        }
         RequireBuildIdle(m.Baseline);
         RequireBuildIdle(JoinPath(planDir, "global"));
 

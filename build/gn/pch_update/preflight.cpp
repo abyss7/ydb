@@ -758,7 +758,7 @@ namespace NPchUpdate {
             }
 
             paybackReport.clear();
-            const bool allSurvived = EnforcePaybackAndBudget(model, params, layout, /*allowSiblings=*/true, &paybackReport);
+            const bool allSurvived = EnforcePayback(model, params, layout, /*allowSiblings=*/true, &paybackReport);
             CompactPchLayout(layout);
 
             if (allBuilt && !anyBannedThisRound && allSurvived) {
@@ -1037,7 +1037,7 @@ namespace NPchUpdate {
             const std::vector<int> afterCompat = layout.Assignment;
             const TModelParams params = MakeModelParams(cfg);
             std::string finalPayback;
-            EnforcePaybackAndBudget(model, params, layout, /*allowSiblings=*/false, &finalPayback);
+            EnforcePayback(model, params, layout, /*allowSiblings=*/false, &finalPayback);
 
             std::vector<int> demotedToBase;
             for (size_t t = 0; t < model.Targets.size(); ++t) {
@@ -1047,7 +1047,7 @@ namespace NPchUpdate {
             }
             if (!demotedToBase.empty()) {
                 verifyPendingTargets(std::move(demotedToBase));
-                EnforcePaybackAndBudget(model, params, layout, /*allowSiblings=*/false, &finalPayback);
+                EnforcePayback(model, params, layout, /*allowSiblings=*/false, &finalPayback);
             }
             if (!finalPayback.empty()) {
                 WriteFile(JoinPath(planDir, "final-payback.tsv"), finalPayback);
@@ -1098,7 +1098,7 @@ namespace NPchUpdate {
         diskBudget << "# retained_groups=" << layout.Groups.size()
                    << " retained_bytes=" << plan.TotalPchBytes
                    << " min_ratio=" << cfg.MinRatio
-                   << " disk_cap_bytes=" << uint64_t(cfg.DiskBudgetBytes) << "\n"
+                   << " ratio_disk_bytes=" << cfg.RatioDiskBytes << "\n"
                    << "group\tparent\tclass\tbytes\tbuild_cpu_sec\n";
         for (size_t g = 0; g < layout.Groups.size(); ++g) {
             diskBudget << g << '\t' << layout.Groups[g].Parent << '\t' << layout.Groups[g].Class << '\t'

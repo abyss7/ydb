@@ -180,8 +180,6 @@ namespace NPchUpdate {
         double Q = 0.1;
         // Minimum net saved CPU-seconds per 1 MB (1e6 bytes) of PCH.
         double MinRatio = 0.5;
-        // Optional resident PCH cap in bytes; 0 = unbounded.
-        double DiskBudgetBytes = 0.0;
         // Consumer AST deserialization cost per unit of PCH parse seconds.
         double LoadShare = 0.02;
         // Prior PCH build CPU-seconds per parse second for base and delta.
@@ -265,6 +263,8 @@ namespace NPchUpdate {
     };
 
     TModelParams MakeModelParams(const TWorkflowConfig& cfg);
+    double TotalCompressibleCpuSec(const TAnalysisModel& model, double q);
+    double MinRatioFromDisk(double potentialCpuSec, double bytes);
     bool TargetCanUseUnits(const TAnalysisModel& model, int targetId, const std::vector<int>& units);
 
     // Pure in-memory two-layer greedy selector (with RAM memoization).
@@ -273,14 +273,13 @@ namespace NPchUpdate {
                                   const TSelectorFeedback& feedback = {},
                                   TSelectionDiagnostics* diagnostics = nullptr);
 
-    // Evaluates marginal delta & whole-family payback against MinRatio, collapses
-    // single-delta bases without direct consumers, and enforces optional DiskBudgetBytes.
+    // Evaluates marginal delta and whole-family payback against MinRatio.
     // Returns true if every group in `layout` survived without eviction or demotion.
-    bool EnforcePaybackAndBudget(const TAnalysisModel& model,
-                                 const TModelParams& params,
-                                 TPchLayout& layout,
-                                 bool allowSiblings,
-                                 std::string* report = nullptr);
+    bool EnforcePayback(const TAnalysisModel& model,
+                       const TModelParams& params,
+                       TPchLayout& layout,
+                       bool allowSiblings,
+                       std::string* report = nullptr);
 
     std::vector<int> CompactPchLayout(TPchLayout& layout);
     TLayoutAccounting EvaluateLayoutAccounting(const TAnalysisModel& model,
