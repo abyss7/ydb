@@ -3,9 +3,9 @@
 
 Clang writes chained PCH imports relative to -isysroot, but reads those
 imports relative to cwd. Keep cwd equal to the source root and make the
-paths in GN's build-directory-relative command absolute before changing it.
-Parent PCH arguments stay relative to that root: Clang also records their
-original spelling in its module-offset map. Ordinary compilations keep
+paths in GN's build-directory-relative command valid before changing it.
+On Linux use /proc/self/cwd for project paths recorded inside a PCH: two
+independent producers then serialize the same paths. Ordinary compilations keep
 their original argv and cwd. Rebase depfiles to the spellings Ninja uses.
 
 Usage: post_compile.py <source root> [--global-pch] [--time-trace=FORMAT] [wrapper args...] -- <compiler args...>
@@ -48,27 +48,50 @@ def uses_pch(argv):
                or a == "c++-header" for a in argv)
 
 
+PROC_CWD = "/proc/self/cwd"
+
+
 def absolute_command(argv, directory, root):
+    producer = "c++-header" in argv
+    stable = (producer and "-relocatable-pch" in argv and
+              os.path.commonpath([directory, root]) == root and
+              sys.platform.startswith("linux") and os.path.isdir(PROC_CWD))
+
+    def operand(option, value):
+        path = absolute(value, directory)
+        if stable and option not in ("-o", "-MF", "-dumpdir", "-serialize-diagnostics",
+                                      "-ftime-trace=", "-fmodules-cache-path="):
+            if path == root or path.startswith(root + "/"):
+                return PROC_CWD + path[len(root):]
+        if option in ("-include-pch", "-include-pch="):
+            return os.path.relpath(path, root)
+        return path
+
     out = [executable(argv[0], directory)]
     path_next = None
     for arg in argv[1:]:
         if path_next and arg != "-Xclang":
-            path = absolute(arg, directory)
+            path = operand(path_next, arg)
             if path_next == "-dumpdir" and arg.endswith("/"):
                 path += "/"
-            out.append(os.path.relpath(path, root) if path_next == "-include-pch" else path)
+            out.append(path)
             path_next = None
         elif arg in PATH_OPTIONS:
             out.append(arg)
             path_next = arg
+        elif stable and arg.startswith(("-ffile-prefix-map=", "-fdebug-prefix-map=",
+                                        "-fmacro-prefix-map=")):
+            flag, _, mapping = arg.partition("=")
+            old, sep, new = mapping.partition("=")
+            if old == root or old == root + "/":
+                old = PROC_CWD + old[len(root):]
+            out.append(flag + "=" + old + sep + new)
         else:
             for prefix in JOINED_PATH_OPTIONS:
                 if arg.startswith(prefix) and arg != prefix:
-                    path = absolute(arg[len(prefix):], directory)
+                    path = operand(prefix, arg[len(prefix):])
                     if prefix == "-ftime-trace=" and arg.endswith("/"):
                         path += "/"
-                    if prefix == "-include-pch=":
-                        path = os.path.relpath(path, root)
                     out.append(prefix + path)
                     break
             else:
@@ -88,6 +111,8 @@ def depfile_escape(path):
 
 def rebase_depfile(path, root, directory, cwd):
     def rebase(name):
+        if cwd == root and name.startswith(PROC_CWD + "/"):
+            name = root + name[len(PROC_CWD):]
         if cwd == directory and not os.path.isabs(name):
             return name
         full = absolute(name, cwd)

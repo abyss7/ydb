@@ -112,6 +112,22 @@ class PostCompileTest(unittest.TestCase):
         self.compile(moved, moved / "out/gn", "main.cc", "obj/main.o", "gen/leaf.pch")
         self.check_deps(moved / "out/gn")
 
+    @unittest.skipUnless(sys.platform.startswith("linux") and os.path.isdir("/proc/self/cwd"),
+                         "stable compiler cwd requires procfs")
+    def test_independent_chains_match(self):
+        root, build = self.prepare("nested")
+        self.chain(root, build)
+        old = self.work / "other length"
+        root.rename(old)
+        # Rebuild, rather than consume the PCHs produced before the move.
+        moved = old / "out/gn"
+        original = {p.name: p.read_bytes() for p in (moved / "gen").glob("*.pch")}
+        self.chain(old, moved)
+        for name, data in original.items():
+            self.assertTrue((moved / "gen" / name).read_bytes() == data, name)
+            deps = (moved / "gen" / (name + ".d")).read_text()
+            self.assertNotIn("/proc/self/cwd", deps)
+
     def test_missing_parent_is_not_hidden(self):
         root, build = self.prepare("nested")
         self.chain(root, build)
