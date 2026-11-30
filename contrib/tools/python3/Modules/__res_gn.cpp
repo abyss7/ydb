@@ -63,22 +63,43 @@ res_key_by_index(PyObject *, PyObject *arg)
     return PyBytes_FromStringAndSize(key.data(), key.size());
 }
 
+// GN serves resfs from the binary only (no source-tree fallback).
 static PyObject *
-res_resfs_read(PyObject *self, PyObject *const *args, Py_ssize_t nargs)
+res_prefixed_find(const char *prefix, const char *path, Py_ssize_t size)
 {
-    if (nargs != 1) {
-        PyErr_Format(PyExc_TypeError,
-                     "resfs_read() takes 1 positional argument but %zd were given",
-                     nargs);
-        return NULL;
-    }
-    Py_RETURN_NONE;
+    PyObject *key = PyBytes_FromString(prefix);
+    PyBytes_ConcatAndDel(&key, PyBytes_FromStringAndSize(path, size));
+    if (!key)
+        return nullptr;
+    PyObject *result = res_lookup<false>(nullptr, key);
+    Py_DECREF(key);
+    return result;
 }
 
 static PyObject *
-res_resfs_src(PyObject *self, PyObject *args, PyObject *kwds)
+res_resfs_read(PyObject *, PyObject *args, PyObject *kwds)
 {
-    Py_RETURN_NONE;
+    static const char *names[] = {"path", "builtin", nullptr};
+    const char *path;
+    Py_ssize_t size;
+    PyObject *builtin = Py_None;
+    if (!PyArg_ParseTupleAndKeywords(args, kwds, "s#|O:resfs_read", names, &path, &size, &builtin))
+        return nullptr;
+    if (builtin == Py_False)
+        Py_RETURN_NONE;
+    return res_prefixed_find("resfs/file/", path, size);
+}
+
+static PyObject *
+res_resfs_src(PyObject *, PyObject *args, PyObject *kwds)
+{
+    static const char *names[] = {"key", "resfs_file", nullptr};
+    const char *path;
+    Py_ssize_t size;
+    int file = 0;
+    if (!PyArg_ParseTupleAndKeywords(args, kwds, "s#|p:resfs_src", names, &path, &size, &file))
+        return nullptr;
+    return res_prefixed_find(file ? "resfs/src/resfs/file/" : "resfs/src/", path, size);
 }
 
 static PyObject *
@@ -92,7 +113,7 @@ static PyMethodDef res_methods[] = {
     {"find",         res_lookup<false>,                        METH_O,                       NULL},
     {"has",          res_lookup<true>,                         METH_O,                       NULL},
     {"key_by_index", res_key_by_index,                         METH_O,                       NULL},
-    {"resfs_read",   _PyCFunction_CAST(res_resfs_read),        METH_FASTCALL,                NULL},
+    {"resfs_read",   _PyCFunction_CAST(res_resfs_read),        METH_VARARGS | METH_KEYWORDS, NULL},
     {"resfs_src",    _PyCFunction_CAST(res_resfs_src),         METH_VARARGS | METH_KEYWORDS, NULL},
     {"py_src_key",   res_py_src_key,                           METH_O,                       NULL},
     {NULL, NULL, 0, NULL}

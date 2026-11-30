@@ -71,7 +71,7 @@ skipped (non-trivial):
   ydb/tests/functional/ydb_cli/ai_interactive DECLARE_IN_DIRS,RUN_PROGRAM
   ydb/tests/functional/ydb_cli/benchmarks unsupported or missing PY_SRCS: MAIN
   ydb/tests/functional/ydb_cli/benchmarks/impl unsupported Python PEERDIR: contrib/python/pexpect
-  ydb/tests/library RESOURCE_FILES
+  ydb/tests/library unsupported Python PEERDIR: contrib/python/PyHamcrest
   ydb/tests/library/clients unsupported Python PEERDIR: ydb/core/protos
   ydb/tests/library/compatibility unsupported Python PEERDIR: ydb/tests/library/fixtures
   ydb/tests/library/compatibility/binaries/downloader unsupported Python PEERDIR: contrib/python/boto3
@@ -82,7 +82,7 @@ skipped (non-trivial):
   ydb/tests/library/wardens unsupported Python PEERDIR: ydb/tests/library/clients
   ydb/tests/olap/common unsupported Python PEERDIR: contrib/python/boto3
   ydb/tests/olap/docs/generator unsupported Python PEERDIR: ydb/tests/olap/scenario/helpers
-  ydb/tests/olap/lib RESOURCE_FILES
+  ydb/tests/olap/lib unsupported Python PEERDIR: library/python/resource
   ydb/tests/oss/canonical unsupported Python PEERDIR: library/python/testing/yatest_common
   ydb/tests/oss/launch FILES
   ydb/tests/oss/ydb_sdk_import unsupported Python PEERDIR: contrib/python/PyJWT

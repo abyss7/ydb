@@ -193,6 +193,14 @@ template("python_library") {
         }
     }
 
+    _resource_targets = []
+    if (defined(invoker.resources) || defined(invoker.resource_files)) {
+        _res_target = "${target_name}__resources"
+        library(_res_target) {
+            forward_variables_from(invoker, [ "resources", "resource_files", "resource_deps" ])
+        }
+        _resource_targets = [ ":${_res_target}" ]
+    }
     group(target_name) {
         forward_variables_from(invoker, [
             "assert_no_deps",
@@ -200,7 +208,7 @@ template("python_library") {
         ])
         # An action can carry library_info, but cannot forward source_set
         # objects to the linker. Keep a link path for transitive extensions.
-        public_deps = _extension_targets + library_deps
+        public_deps = _extension_targets + library_deps + _resource_targets
         metadata = {
             library_info_barrier = [ ":${_labels.input_group}" ]
         }

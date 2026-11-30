@@ -56,6 +56,21 @@ class PythonModulesTest(unittest.TestCase):
             mod = yamake2gn.parse_yamake(path, "pkg", root)
             self.assertEqual(yamake2gn.python_spec(mod), (None, "PY_REGISTER"))
 
+    def test_python_resource_files_preserve_key(self):
+        with tempfile.TemporaryDirectory() as root:
+            os.mkdir(os.path.join(root, "pkg"))
+            path = os.path.join(root, "pkg", "ya.make")
+            open(os.path.join(root, "pkg", "payload"), "w").close()
+            with open(path, "w") as f:
+                f.write("PY23_LIBRARY()\nRESOURCE_FILES(PREFIX app/ payload)\nEND()\n")
+            mod = yamake2gn.parse_yamake(path, "pkg", root)
+            spec, reason = yamake2gn.python_spec(mod)
+            self.assertIsNone(reason)
+            text = yamake2gn.render_python_spec(spec, {})
+            self.assertIn('resource_files = [', text)
+            self.assertIn('prefix = "app/"', text)
+            self.assertIn('"payload",', text)
+
 
 class ExprNodesTest(unittest.TestCase):
     def setUp(self):

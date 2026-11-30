@@ -1517,7 +1517,8 @@ def python_spec(mod):
     """Pure-Python subset. Return a spec or a skip reason, never a partial target."""
     allowed = {mod.kind, "END", "PY_SRCS", "PEERDIR", "RECURSE", "RECURSE_FOR_TESTS",
                "SUBSCRIBER", "STYLE_PYTHON", "LICENSE", "VERSION", "NO_LINT", "SUPPRESSIONS",
-               "PEERDIR_FROM_POLICY"}  # consumer restriction, not a build edge
+               "PEERDIR_FROM_POLICY",  # consumer restriction, not a build edge
+               "RESOURCE_FILES"}
     if mod.kind == "PY3_PROGRAM":
         allowed.add("PY_MAIN")
     unsupported = sorted(set(mod.macros) - allowed)
@@ -1575,6 +1576,9 @@ def render_python_spec(spec, remap):
             lines += ["  %s = [" % key] + ['    "%s",' % v for v in values] + ["  ]"]
         elif key == "sources":
             lines.append("  sources = []")
+    resources, files = render_resources(spec.resources, spec.dir)
+    _render_scopes(lines, "resources", resources)
+    _render_scopes(lines, "resource_files", files)
     lines.append("}")
     if program:
         lines += ["", 'python_binary("%s") {' % spec.name, '  deps = [ ":%s" ]' % lib,
@@ -3810,6 +3814,16 @@ def _data_path(rel, host):
     return "//" + rel
 
 
+def _render_scopes(lines, key, items):
+    if items:
+        lines.append("    %s = [" % key)
+        for scope in items:
+            lines.append("        {")
+            lines.extend("            " + l for l in scope)
+            lines.append("        },")
+        lines.extend(["    ]", ""])
+
+
 def _render_target(tmpl, name, public_deps, deps, sources,
                    serialize_enum_headers=(), commented=frozenset(),
                    resources=(), resource_files=(), notes=None, link_slot_provides=(),
@@ -3898,23 +3912,11 @@ def _render_target(tmpl, name, public_deps, deps, sources,
     if (tmpl in ("library", "linked_executable") or tmpl in TEST_TEMPLATES) and yql_abi_version is not None:
         lines.append('    yql_abi_version = "%s"' % yql_abi_version)
         lines.append("")
-    def scopes(key, items):
-        # items: scopes as lists of ready `name = value` lines (see render_resources)
-        if not items:
-            return
-        lines.append("    %s = [" % key)
-        for scope in items:
-            lines.append("        {")
-            lines.extend("            " + l for l in scope)
-            lines.append("        },")
-        lines.append("    ]")
-        lines.append("")
-
     # CPP_PROTO_PLUGIN0: an extra protoc plugin, see //build/gn/protobuf.gni
-    scopes("extra_plugins", [['name = "%s"' % name, 'target = "%s"' % label]
+    _render_scopes(lines, "extra_plugins", [['name = "%s"' % name, 'target = "%s"' % label]
                              for name, label in extra_plugins])
-    scopes("resources", resources)
-    scopes("resource_files", resource_files)
+    _render_scopes(lines, "resources", resources)
+    _render_scopes(lines, "resource_files", resource_files)
     if configs:
         # last in the target. Every template the generator emits (library,
         # contrib_library, protobuf_library, linked_executable) appends the
