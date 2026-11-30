@@ -1,0 +1,18 @@
+python_library("iniconfig") {
+    library_name = ""
+
+    sources = [
+        "iniconfig/__init__.py",
+        "iniconfig/_parse.py",
+        "iniconfig/_version.py",
+        "iniconfig/exceptions.py",
+    ]
+
+    data_package_name = "iniconfig"
+
+    data_sources = [
+        ".dist-info/METADATA",
+        ".dist-info/top_level.txt",
+        "iniconfig/py.typed",
+    ]
+}

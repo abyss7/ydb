@@ -1,0 +1,8 @@
+python_library("test_meta") {
+  library_name = "ydb.tests.library.test_meta"
+  sources = [
+    "__init__.py",
+    "conftest.py",
+  ]
+  library_deps = [ "//contrib/python/pytest" ]
+}

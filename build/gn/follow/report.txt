@@ -19,7 +19,6 @@ skipped (non-trivial):
   ydb/core/tx/columnshard/tools/visualize_portions unsupported Python PEERDIR: contrib/python/matplotlib
   ydb/library/actors/interconnect/ut_huge_cluster MESSAGE
   ydb/library/benchmarks/gen_queries RESOURCE
-  ydb/library/benchmarks/report unsupported Python PEERDIR: contrib/python/prettytable
   ydb/library/benchmarks/template unsupported Python PEERDIR: library/python/resource
   ydb/library/wasm/unittests/clock_fixture BUILD_ONLY_IF,DLL
   ydb/library/yql/dq/comp_nodes/ut/join_perf/bin TAG
@@ -53,11 +52,11 @@ skipped (non-trivial):
   ydb/tests/functional/sdk/cpp/path_aliasing/recipe unsupported Python PEERDIR: library/python/testing/recipe
   ydb/tests/functional/sdk/cpp/relative_database ELSE,ELSEIF,ENDIF,IF,SET
   ydb/tests/functional/sdk/cpp/relative_database/recipe unsupported Python PEERDIR: library/python/testing/recipe
-  ydb/tests/functional/secrets/lib unsupported Python PEERDIR: contrib/python/pytest
+  ydb/tests/functional/secrets/lib unsupported Python PEERDIR: ydb/tests/library/fixtures
   ydb/tests/functional/security/lib unsupported Python PEERDIR: ydb/tests/library
   ydb/tests/functional/security/oidc/lib unsupported Python PEERDIR: contrib/python/requests
   ydb/tests/functional/security/oidc/recipe unsupported Python PEERDIR: contrib/python/PyYAML
-  ydb/tests/functional/snapshot_retention_with_load/runner unsupported Python PEERDIR: contrib/python/pytest
+  ydb/tests/functional/snapshot_retention_with_load/runner unsupported Python PEERDIR: ydb/tests/library/snapshot_retention/workload
   ydb/tests/functional/tpc/lib unsupported Python PEERDIR: ydb/tests/library
   ydb/tests/functional/udf_store/examples/add BUILD_ONLY_IF,DLL,LD_PLUGIN,NO_LIBC,NO_RUNTIME,STRIP
   ydb/tests/functional/udf_store/examples/ctx BUILD_ONLY_IF,DLL,EXPORT_ALL_DYNAMIC_SYMBOLS,LD_PLUGIN,STRIP
@@ -81,7 +80,6 @@ skipped (non-trivial):
   ydb/tests/library/sqs unsupported Python PEERDIR: contrib/deprecated/python/enum34
   ydb/tests/library/sqs_topic unsupported Python PEERDIR: contrib/python/boto3
   ydb/tests/library/stability unsupported Python PEERDIR: ydb/tests/library/stability/utils
-  ydb/tests/library/test_meta unsupported Python PEERDIR: contrib/python/pytest
   ydb/tests/library/wardens PY23_LIBRARY,PY_SRCS
   ydb/tests/olap/common unsupported Python PEERDIR: contrib/python/boto3
   ydb/tests/olap/docs/generator unsupported Python PEERDIR: ydb/tests/olap/scenario/helpers

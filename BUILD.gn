@@ -19,6 +19,7 @@ group("all") {
         "//ydb/library/actors/core/manual_test/shared_threads",
         "//ydb/library/actors/examples/01_ping_pong:example_01_ping_pong",
         "//ydb/library/actors/examples/02_discovery:example_02_discovery",
+        "//ydb/library/benchmarks/report",
         "//ydb/library/nmslib/apps/bench_distfunc",
         "//ydb/library/nmslib/apps/dummy_app",
         "//ydb/library/nmslib/apps/experiment",

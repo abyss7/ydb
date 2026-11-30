@@ -1,0 +1,24 @@
+python_library("prettytable") {
+    library_name = ""
+    source_root = "py3"
+
+    sources = [
+        "prettytable/__init__.py",
+        "prettytable/__main__.py",
+        "prettytable/_version.py",
+        "prettytable/colortable.py",
+        "prettytable/prettytable.py",
+    ]
+
+    library_deps = [
+        "//contrib/python/wcwidth",
+    ]
+
+    data_package_name = "prettytable"
+
+    data_sources = [
+        "py3/.dist-info/METADATA",
+        "py3/.dist-info/top_level.txt",
+        "py3/prettytable/py.typed",
+    ]
+}

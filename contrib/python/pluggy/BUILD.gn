@@ -1,0 +1,23 @@
+python_library("pluggy") {
+    library_name = ""
+    source_root = "py3"
+
+    sources = [
+        "pluggy/__init__.py",
+        "pluggy/_callers.py",
+        "pluggy/_hooks.py",
+        "pluggy/_manager.py",
+        "pluggy/_result.py",
+        "pluggy/_tracing.py",
+        "pluggy/_version.py",
+        "pluggy/_warnings.py",
+    ]
+
+    data_package_name = "pluggy"
+
+    data_sources = [
+        "py3/.dist-info/METADATA",
+        "py3/.dist-info/top_level.txt",
+        "py3/pluggy/py.typed",
+    ]
+}

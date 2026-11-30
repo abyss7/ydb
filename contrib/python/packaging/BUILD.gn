@@ -1,0 +1,37 @@
+python_library("packaging") {
+    library_name = ""
+    source_root = "py3"
+
+    sources = [
+        "packaging/__init__.py",
+        "packaging/_elffile.py",
+        "packaging/_manylinux.py",
+        "packaging/_musllinux.py",
+        "packaging/_parser.py",
+        "packaging/_ranges.py",
+        "packaging/_structures.py",
+        "packaging/_tokenizer.py",
+        "packaging/dependency_groups.py",
+        "packaging/direct_url.py",
+        "packaging/errors.py",
+        "packaging/licenses/__init__.py",
+        "packaging/licenses/_spdx.py",
+        "packaging/markers.py",
+        "packaging/metadata.py",
+        "packaging/pylock.py",
+        "packaging/ranges.py",
+        "packaging/requirements.py",
+        "packaging/specifiers.py",
+        "packaging/tags.py",
+        "packaging/utils.py",
+        "packaging/version.py",
+    ]
+
+    data_package_name = "packaging"
+
+    data_sources = [
+        "py3/.dist-info/METADATA",
+        "py3/.dist-info/top_level.txt",
+        "py3/packaging/py.typed",
+    ]
+}
