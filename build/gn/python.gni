@@ -198,7 +198,12 @@ template("python_library") {
             "assert_no_deps",
             "data_deps",
         ])
-        public_deps = _extension_targets
+        # An action can carry library_info, but cannot forward source_set
+        # objects to the linker. Keep a link path for transitive extensions.
+        public_deps = _extension_targets + library_deps
+        metadata = {
+            library_info_barrier = [ ":${_labels.input_group}" ]
+        }
         if (!defined(deps)) {
             deps = []
         }
