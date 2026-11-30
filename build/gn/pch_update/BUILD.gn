@@ -18,7 +18,8 @@ executable("pch_update") {
         "trace.cpp",
         "workflow.cpp",
     ]
-    # Executable defaults already provide platform_deps and libcxx.
+    # The PCH tool must build independently of util and its selected PCH.
+    deps -= [ "//util" ]
     deps += [
         "//contrib/libs/lz4",
         "//contrib/libs/rapidjson",
