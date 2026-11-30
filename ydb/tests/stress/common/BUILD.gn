@@ -1,0 +1,13 @@
+python_library("common") {
+  library_name = "ydb.tests.stress.common"
+  sources = [
+    "common.py",
+    "instrumented_client.py",
+    "instrumented_pools.py",
+    "publish_metrics.py",
+  ]
+  imports = [
+    "//contrib/python/requests",
+    "//ydb/public/sdk/python",
+  ]
+}

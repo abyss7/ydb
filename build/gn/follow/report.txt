@@ -30,7 +30,6 @@ skipped (non-trivial):
   ydb/library/yql/tools/solomon_emulator/lib unsupported Python PEERDIR: library/python/monlib
   ydb/library/yql/tools/solomon_emulator/recipe unsupported Python PEERDIR: library/python/port_manager
   ydb/library/yql/tools/solomon_emulator/testing unsupported PY_SRCS namespace
-  ydb/public/sdk/python unsupported Python PEERDIR: contrib/python/ydb/py3
   ydb/public/tools/federation_discovery_recipe unsupported Python PEERDIR: library/python/port_manager
   ydb/public/tools/federation_discovery_recipe/bin unsupported or missing PY_SRCS: MAIN
   ydb/public/tools/federation_recipe DEPENDS, SRCDIR
@@ -71,7 +70,7 @@ skipped (non-trivial):
   ydb/tests/library unsupported Python PEERDIR: contrib/python/PyHamcrest
   ydb/tests/library/compatibility unsupported Python PEERDIR: ydb/tests/library/fixtures
   ydb/tests/library/compatibility/binaries/downloader unsupported Python PEERDIR: contrib/python/boto3
-  ydb/tests/library/logbroker_federation unsupported Python PEERDIR: contrib/python/ydb/py3
+  ydb/tests/library/logbroker_federation unsupported Python PEERDIR: library/python/port_manager
   ydb/tests/library/sqs unsupported Python PEERDIR: ydb/tests/oss/ydb_sdk_import
   ydb/tests/library/sqs_topic unsupported Python PEERDIR: contrib/python/boto3
   ydb/tests/library/stability unsupported Python PEERDIR: ydb/tests/library/stability/utils
@@ -84,44 +83,41 @@ skipped (non-trivial):
   ydb/tests/sql/lib unsupported Python PEERDIR: ydb/tests/library
   ydb/tests/stability/nemesis DEPENDS
   ydb/tests/stability/tool BUNDLE, DATA, DEPENDS, RESOURCE
-  ydb/tests/stress/backup unsupported Python PEERDIR: ydb/tests/stress/common
-  ydb/tests/stress/cdc unsupported Python PEERDIR: ydb/tests/stress/common
-  ydb/tests/stress/common unsupported Python PEERDIR: ydb/public/sdk/python
-  ydb/tests/stress/ctas unsupported Python PEERDIR: ydb/tests/stress/common
+  ydb/tests/stress/backup unsupported Python PEERDIR: ydb/tests/stress/backup/workload
+  ydb/tests/stress/cdc unsupported Python PEERDIR: ydb/tests/stress/cdc/workload
+  ydb/tests/stress/ctas unsupported Python PEERDIR: ydb/tests/stress/ctas/workload
   ydb/tests/stress/federated_queries unsupported Python PEERDIR: ydb/tests/stress/federated_queries/workload
-  ydb/tests/stress/fulltext_workload unsupported Python PEERDIR: ydb/tests/stress/common
-  ydb/tests/stress/kafka unsupported Python PEERDIR: ydb/tests/stress/common
-  ydb/tests/stress/kafka_serverless unsupported Python PEERDIR: ydb/tests/stress/common
-  ydb/tests/stress/kv unsupported Python PEERDIR: ydb/tests/stress/common
-  ydb/tests/stress/log unsupported Python PEERDIR: ydb/tests/stress/common
-  ydb/tests/stress/min_max_workload unsupported Python PEERDIR: ydb/tests/stress/common
-  ydb/tests/stress/mixedpy unsupported Python PEERDIR: ydb/tests/stress/common
-  ydb/tests/stress/nfs_backups unsupported Python PEERDIR: ydb/tests/stress/common
-  ydb/tests/stress/node_broker unsupported Python PEERDIR: ydb/tests/stress/common
-  ydb/tests/stress/olap_workload unsupported Python PEERDIR: ydb/tests/stress/common
-  ydb/tests/stress/oltp_workload unsupported Python PEERDIR: ydb/tests/stress/common
+  ydb/tests/stress/fulltext_workload unsupported Python PEERDIR: ydb/tests/stress/fulltext_workload/workload
+  ydb/tests/stress/kafka unsupported Python PEERDIR: ydb/tests/stress/kafka/workload
+  ydb/tests/stress/kafka_serverless unsupported Python PEERDIR: ydb/tests/stress/kafka_serverless/workload
+  ydb/tests/stress/kv unsupported Python PEERDIR: ydb/tests/stress/kv/workload
+  ydb/tests/stress/log unsupported Python PEERDIR: ydb/tests/stress/log/workload
+  ydb/tests/stress/min_max_workload unsupported Python PEERDIR: ydb/tests/stress/min_max_workload/workload
+  ydb/tests/stress/mixedpy unsupported Python PEERDIR: ydb/tests/stress/mixedpy/workload
+  ydb/tests/stress/nfs_backups unsupported Python PEERDIR: ydb/tests/stress/nfs_backups/workload
+  ydb/tests/stress/node_broker unsupported Python PEERDIR: ydb/tests/stress/node_broker/workload
+  ydb/tests/stress/olap_workload unsupported Python PEERDIR: ydb/tests/stress/olap_workload/workload
+  ydb/tests/stress/oltp_workload unsupported Python PEERDIR: ydb/tests/stress/oltp_workload/workload
   ydb/tests/stress/reconfig_state_storage_workload unsupported Python PEERDIR: contrib/python/PyHamcrest/py3
   ydb/tests/stress/remove_storage_groups unsupported Python PEERDIR: ydb/tests/stress/remove_storage_groups/workload
-  ydb/tests/stress/result_set_format unsupported Python PEERDIR: ydb/tests/stress/common
-  ydb/tests/stress/s3_backups unsupported Python PEERDIR: ydb/tests/stress/common
+  ydb/tests/stress/result_set_format unsupported Python PEERDIR: ydb/tests/stress/result_set_format/workload
+  ydb/tests/stress/s3_backups unsupported Python PEERDIR: ydb/tests/stress/s3_backups/workload
   ydb/tests/stress/scheme_board/pile_promotion unsupported Python PEERDIR: contrib/python/PyHamcrest/py3
-  ydb/tests/stress/show_create/table unsupported Python PEERDIR: ydb/tests/stress/common
-  ydb/tests/stress/show_create/view unsupported Python PEERDIR: ydb/tests/stress/common
+  ydb/tests/stress/show_create/table unsupported Python PEERDIR: ydb/tests/stress/show_create/table/workload
+  ydb/tests/stress/show_create/view unsupported Python PEERDIR: ydb/tests/stress/show_create/view/workload
   ydb/tests/stress/simple_queue unsupported Python PEERDIR: ydb/tests/stress/simple_queue/workload
   ydb/tests/stress/sqs_topic unsupported Python PEERDIR: ydb/tests/stress/sqs_topic/workload
-  ydb/tests/stress/statistics_workload unsupported Python PEERDIR: ydb/tests/stress/common
+  ydb/tests/stress/statistics_workload unsupported Python PEERDIR: ydb/tests/stress/statistics_workload/workload
   ydb/tests/stress/streaming unsupported Python PEERDIR: ydb/tests/stress/streaming/workload
-  ydb/tests/stress/system_tablet_backup unsupported Python PEERDIR: ydb/tests/stress/common
-  ydb/tests/stress/testshard_workload unsupported Python PEERDIR: ydb/tests/stress/common
-  ydb/tests/stress/topic unsupported Python PEERDIR: ydb/public/sdk/python
-  ydb/tests/stress/topic_kafka unsupported Python PEERDIR: ydb/tests/stress/common
-  ydb/tests/stress/tpcc unsupported Python PEERDIR: ydb/tests/stress/common
+  ydb/tests/stress/system_tablet_backup unsupported Python PEERDIR: ydb/tests/stress/system_tablet_backup/workload
+  ydb/tests/stress/testshard_workload unsupported Python PEERDIR: ydb/tests/stress/testshard_workload/workload
+  ydb/tests/stress/topic unsupported Python PEERDIR: ydb/public/sdk/python/enable_v3_new_behavior
+  ydb/tests/stress/topic_kafka unsupported Python PEERDIR: ydb/tests/stress/topic_kafka/workload
+  ydb/tests/stress/tpcc unsupported Python PEERDIR: ydb/tests/stress/tpcc/workload
   ydb/tests/stress/transfer unsupported Python PEERDIR: ydb/tests/stress/transfer/workload
-  ydb/tests/stress/vector_workload unsupported Python PEERDIR: ydb/tests/stress/common
-  ydb/tests/stress/viewer unsupported Python PEERDIR: ydb/tests/stress/common
+  ydb/tests/stress/vector_workload unsupported Python PEERDIR: ydb/tests/stress/vector_workload/workload
   ydb/tests/supp unsupported Python PEERDIR: library/python/testing/recipe
   ydb/tests/tools/canondata_sync unsupported Python PEERDIR: ydb/tests/tools/canondata_sync/lib
-  ydb/tests/tools/datastreams_helpers unsupported Python PEERDIR: ydb/public/sdk/python
   ydb/tests/tools/fq_runner unsupported Python PEERDIR: library/python/port_manager
   ydb/tests/tools/kqprun/recipe unsupported Python PEERDIR: library/python/port_manager
   ydb/tests/tools/local_cluster unsupported Python PEERDIR: ydb/tests/library

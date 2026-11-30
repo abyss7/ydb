@@ -78,6 +78,8 @@ group("all") {
         "//ydb/tests/stability/icv2_load",
         "//ydb/tests/stress/kv_volume:workload_keyvalue_volume",
         "//ydb/tests/stress/topic_balancing:workload_topic_balancing",
+        "//ydb/tests/stress/viewer",
+        "//ydb/tests/tools/datastreams_helpers",
         "//ydb/tests/tools/idx_test",
         "//ydb/tests/tools/s3_bench:ydb_s3_bench",
         "//ydb/tools/blobsan",
