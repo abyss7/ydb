@@ -1,5 +1,4 @@
 python_library("charset-normalizer") {
-  library_name = ""
   sources = [
     "charset_normalizer/__init__.py",
     "charset_normalizer/__main__.py",

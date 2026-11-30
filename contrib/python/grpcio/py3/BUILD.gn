@@ -12,8 +12,7 @@ python_cython_extension("cygrpc") {
 }
 
 python_library("py3") {
-    library_name = ""
-    native_deps = [ ":cygrpc" ]
+    deps = [ ":cygrpc" ]
     library_deps = [ "//contrib/python/six" ]
     sources = [
         "grpc/__init__.py",

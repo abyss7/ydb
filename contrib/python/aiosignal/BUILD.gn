@@ -1,0 +1,14 @@
+python_library("aiosignal") {
+    sources = [ "aiosignal/__init__.py" ]
+    library_deps = [ "//contrib/python/frozenlist" ]
+    resource_files = [
+        {
+            prefix = "contrib/python/aiosignal/"
+            files = [
+                ".dist-info/METADATA",
+                ".dist-info/top_level.txt",
+                "aiosignal/py.typed",
+            ]
+        },
+    ]
+}

@@ -1,5 +1,4 @@
 python_library("tstool__modules") {
-  library_name = ""
   sources = [ "tstool.py" ]
   library_deps = [ "//ydb/core/protos:protos_py" ]
 }

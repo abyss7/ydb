@@ -1,5 +1,4 @@
 python_library("py3") {
-  library_name = ""
   sources = [
     "requests/__init__.py",
     "requests/__version__.py",

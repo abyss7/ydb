@@ -1,0 +1,35 @@
+python_cython_extension("_quoting_c") {
+    source = "yarl/_quoting_c.pyx"
+    module_name = "yarl._quoting_c"
+    cython_include_dirs = [ "." ]
+    cython_language = "c"
+}
+
+python_library("yarl") {
+    sources = [
+        "yarl/__init__.py",
+        "yarl/_parse.py",
+        "yarl/_path.py",
+        "yarl/_query.py",
+        "yarl/_quoters.py",
+        "yarl/_quoting.py",
+        "yarl/_quoting_py.py",
+        "yarl/_url.py",
+    ]
+    library_deps = [
+        "//contrib/python/idna",
+        "//contrib/python/multidict",
+        "//contrib/python/propcache",
+    ]
+    deps = [ ":_quoting_c" ]
+    resource_files = [
+        {
+            prefix = "contrib/python/yarl/"
+            files = [
+                ".dist-info/METADATA",
+                ".dist-info/top_level.txt",
+                "yarl/py.typed",
+            ]
+        },
+    ]
+}

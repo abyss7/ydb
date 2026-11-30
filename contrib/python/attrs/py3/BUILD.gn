@@ -1,0 +1,47 @@
+python_library("py3") {
+    sources = [
+        "attr/__init__.py",
+        "attr/_cmp.py",
+        "attr/_compat.py",
+        "attr/_config.py",
+        "attr/_funcs.py",
+        "attr/_make.py",
+        "attr/_next_gen.py",
+        "attr/_version_info.py",
+        "attr/converters.py",
+        "attr/exceptions.py",
+        "attr/filters.py",
+        "attr/setters.py",
+        "attr/validators.py",
+        "attrs/__init__.py",
+        "attrs/converters.py",
+        "attrs/exceptions.py",
+        "attrs/filters.py",
+        "attrs/setters.py",
+        "attrs/validators.py",
+    ]
+    stubs_root = "."
+    stubs = [
+        "attr/__init__.pyi",
+        "attr/_cmp.pyi",
+        "attr/_typing_compat.pyi",
+        "attr/_version_info.pyi",
+        "attr/converters.pyi",
+        "attr/exceptions.pyi",
+        "attr/filters.pyi",
+        "attr/setters.pyi",
+        "attr/validators.pyi",
+        "attrs/__init__.pyi",
+    ]
+    resource_files = [
+        {
+            prefix = "contrib/python/attrs/py3/"
+            files = [
+                ".dist-info/METADATA",
+                ".dist-info/top_level.txt",
+                "attr/py.typed",
+                "attrs/py.typed",
+            ]
+        },
+    ]
+}

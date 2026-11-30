@@ -27,7 +27,7 @@ skipped (non-trivial):
   ydb/library/yql/providers/generic/connector/tests/utils/scenario unsupported Python PEERDIR: contrib/python/clickhouse-connect
   ydb/library/yql/tools/solomon_emulator/bin unsupported or missing PY_SRCS: MAIN
   ydb/library/yql/tools/solomon_emulator/client unsupported Python PEERDIR: contrib/python/retry
-  ydb/library/yql/tools/solomon_emulator/lib unsupported Python PEERDIR: contrib/python/aiohttp
+  ydb/library/yql/tools/solomon_emulator/lib unsupported Python PEERDIR: library/python/monlib
   ydb/library/yql/tools/solomon_emulator/recipe unsupported Python PEERDIR: library/python/port_manager
   ydb/library/yql/tools/solomon_emulator/testing unsupported PY_SRCS namespace
   ydb/public/sdk/python unsupported Python PEERDIR: contrib/python/ydb/py3
@@ -134,7 +134,7 @@ skipped (non-trivial):
   ydb/tests/tools/ydb_serializable/replay unsupported Python PEERDIR: ydb/tests/tools/ydb_serializable/lib
   ydb/tools/cfg unsupported Python PEERDIR: contrib/python/PyYAML
   ydb/tools/cfg/bin unsupported Python PEERDIR: ydb/tools/cfg
-  ydb/tools/mnc/agent unsupported Python PEERDIR: contrib/python/aiohttp
+  ydb/tools/mnc/agent unsupported Python PEERDIR: contrib/python/PyYAML
   ydb/tools/mnc/cli unsupported Python PEERDIR: contrib/python/PyYAML
   ydb/tools/mnc/lib unsupported Python PEERDIR: contrib/python/PyYAML
   ydb/tools/mnc/viewer unsupported Python PEERDIR: contrib/python/PyYAML

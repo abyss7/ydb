@@ -1,0 +1,4 @@
+python_binary("smoke") {
+    main_source = "main.py"
+    deps = [ "//contrib/python/aiohttp" ]
+}

@@ -1,5 +1,4 @@
 python_library("py3") {
-  library_name = ""
   sources = [
     "urllib3/__init__.py",
     "urllib3/_collections.py",

@@ -1,0 +1,22 @@
+python_cython_extension("_frozenlist") {
+    source = "frozenlist/_frozenlist.pyx"
+    module_name = "frozenlist._frozenlist"
+    cython_include_dirs = [ "." ]
+}
+
+python_library("frozenlist") {
+    sources = [ "frozenlist/__init__.py" ]
+    stubs_root = "."
+    stubs = [ "frozenlist/__init__.pyi" ]
+    deps = [ ":_frozenlist" ]
+    resource_files = [
+        {
+            prefix = "contrib/python/frozenlist/"
+            files = [
+                ".dist-info/METADATA",
+                ".dist-info/top_level.txt",
+                "frozenlist/py.typed",
+            ]
+        },
+    ]
+}

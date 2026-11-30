@@ -1,5 +1,4 @@
 python_library("packaging") {
-    library_name = ""
     source_root = "py3"
 
     sources = [

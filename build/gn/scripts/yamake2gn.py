@@ -1570,7 +1570,9 @@ def python_spec(mod):
 def render_python_spec(spec, remap):
     program = spec.kind == "PY3_PROGRAM"
     lib = spec.name + "__modules" if program else spec.name
-    lines = ['python_library("%s") {' % lib, '  library_name = "%s"' % spec.py_namespace]
+    lines = ['python_library("%s") {' % lib]
+    if spec.py_namespace:
+        lines.append('  library_name = "%s"' % spec.py_namespace)
     peers = []
     for d in spec.deps:
         label = remap.get(d, d)
