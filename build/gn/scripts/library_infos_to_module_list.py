@@ -35,7 +35,7 @@ def parts_to_name(library: str, rel: str) -> tuple[str, bool]:
         is_pkg = True
     else:
         is_pkg = False
-    return ".".join([library] + pieces), is_pkg
+    return ".".join(([library] if library else []) + pieces), is_pkg
 
 
 def main() -> int:
@@ -87,6 +87,20 @@ def main() -> int:
             "package": False,
         })
 
+    # FrozenImporter needs a package entry for each ancestor; ya does not
+    # require __init__.py. Let an explicit package initializer win.
+    packages = {m["name"] for m in modules if m["package"]}
+    parents = set()
+    for m in modules:
+        name = m["name"]
+        while "." in name:
+            name = name.rsplit(".", 1)[0]
+            parents.add(name)
+    for name in sorted(parents - packages):
+        if name in seen:
+            raise SystemExit(f"module {name!r} also used as a package")
+        modules.append({"name": name, "package": True,
+                        "path": os.path.relpath(os.path.join(os.path.dirname(__file__), "empty_package.py"))})
     modules.sort(key=lambda m: m["name"])
     with open(args.output, "w") as f:
         json.dump(modules, f, indent=2)

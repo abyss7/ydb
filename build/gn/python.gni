@@ -269,10 +269,13 @@ template("python_freeze_modules") {
 #     runpy._run_module_as_main, with an isolated PyConfig (empty
 #     sys.path, site_import = 0, use_environment = 0).
 template("python_binary") {
-    assert(defined(invoker.main_source), "main_source is required")
+    assert(defined(invoker.main_source) != defined(invoker.entry_point),
+           "Specify main_source or an entry_point from the library deps")
 
     _main_module = "__binary_main__"
-    if (defined(invoker.main_module)) {
+    if (defined(invoker.entry_point)) {
+        _main_module = invoker.entry_point
+    } else if (defined(invoker.main_module)) {
         _main_module = invoker.main_module
     }
 
@@ -312,7 +315,7 @@ template("python_binary") {
     # 2. Translate library_infos + main_source into the freeze input.
     action(_labels.modules_json) {
         script = "//build/gn/scripts/library_infos_to_module_list.py"
-        inputs = [ _files.library_infos, invoker.main_source ]
+        inputs = [ _files.library_infos ]
         outputs = [ _files.modules_json ]
         deps = [ ":${_labels.library_infos}" ]
         if (defined(invoker.deps)) {
@@ -320,10 +323,13 @@ template("python_binary") {
         }
         args = [
             "--library-infos", rebase_path(_files.library_infos, root_build_dir),
-            "--main-source",   rebase_path(invoker.main_source, root_build_dir),
-            "--main-module",   _main_module,
             "--output",        rebase_path(_files.modules_json, root_build_dir),
         ]
+        if (defined(invoker.main_source)) {
+            inputs += [ invoker.main_source ]
+            args += [ "--main-source", rebase_path(invoker.main_source, root_build_dir),
+                      "--main-module", _main_module ]
+        }
     }
 
     # 3. Run the freezer against that list.

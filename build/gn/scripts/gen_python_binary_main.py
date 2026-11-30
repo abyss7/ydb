@@ -12,6 +12,7 @@ without any filesystem lookup.
 """
 
 import argparse
+import json
 
 
 TEMPLATE = """\
@@ -31,7 +32,12 @@ int main(int argc, char** argv) {{
      * into the stdlib table (the isolated config leaves only bootstrap on). */
     config.use_frozen_modules = 1;
 
-    PyStatus status = PyConfig_SetBytesArgv(&config, argc, argv);
+    /* FrozenImporter uses stdlib_dir for logical __file__ names. It is
+     * not a search path: module_search_paths above stays empty. */
+    PyStatus status = PyConfig_SetString(&config, &config.stdlib_dir, L"/__frozen__");
+    if (!PyStatus_Exception(status)) {{
+        status = PyConfig_SetBytesArgv(&config, argc, argv);
+    }}
     if (PyStatus_Exception(status)) {{
         PyConfig_Clear(&config);
         Py_ExitStatusException(status);
@@ -45,24 +51,12 @@ int main(int argc, char** argv) {{
 
     /* Run `<main_module>` as __main__, mirroring `python -m <main_module>`.
      * runpy sets up sys.argv, __name__, __file__ etc. for the target. */
-    PyObject* runpy = PyImport_ImportModule("runpy");
-    if (runpy == NULL) {{
-        PyErr_Print();
-        return 1;
-    }}
-    PyObject* result = PyObject_CallMethod(
-        runpy, "_run_module_as_main", "s", "{main_module}"
-    );
-    Py_DECREF(runpy);
+    {run_entry}
     if (result == NULL) {{
-        /* runpy already re-raises SystemExit's code; let Py_FinalizeEx
-         * surface that via the normal exit path. */
-        if (PyErr_ExceptionMatches(PyExc_SystemError)
-            || !PyErr_ExceptionMatches(PyExc_SystemExit)) {{
-            PyErr_Print();
-        }}
-        int rc = Py_FinalizeEx();
-        return rc < 0 ? 1 : 1;
+        /* PyErr_Print also implements CPython's SystemExit handling. */
+        PyErr_Print();
+        Py_FinalizeEx();
+        return 1;
     }}
     Py_DECREF(result);
     return Py_FinalizeEx() < 0 ? 1 : 0;
@@ -78,8 +72,21 @@ def main() -> int:
                         help="Path to write the generated main.c")
     args = parser.parse_args()
 
+    mod, sep, func = args.main_module.partition(":")
+    if sep:
+        run_entry = (
+            f"PyObject* mod = PyImport_ImportModule({json.dumps(mod)});\n"
+            f"    PyObject* result = mod ? PyObject_CallMethod(mod, {json.dumps(func)}, NULL) : NULL;\n"
+            "    Py_XDECREF(mod);"
+        )
+    else:
+        run_entry = (
+            'PyObject* mod = PyImport_ImportModule("runpy");\n'
+            f'    PyObject* result = mod ? PyObject_CallMethod(mod, "_run_module_as_main", "s", {json.dumps(mod)}) : NULL;\n'
+            "    Py_XDECREF(mod);"
+        )
     with open(args.output, "w") as f:
-        f.write(TEMPLATE.format(main_module=args.main_module))
+        f.write(TEMPLATE.format(run_entry=run_entry))
     return 0
 
 
