@@ -432,6 +432,62 @@ namespace NPchUpdate {
             }
         }
 
+        void TestBaselineStats() {
+            TTempDirGuard tmp("pch-stats-test-");
+            TPlanSnapshot plan;
+            auto& m = plan.Model;
+            m.Baseline = tmp.Path;
+            m.CompilerPath = JoinPath(tmp.Path, "cxx");
+            WriteFile(m.CompilerPath, "compiler identity");
+            m.ClassFlags = {{"-O2"}};
+            m.Units.resize(3);
+            m.Units[0].SourceBytes = 100; m.Units[1].SourceBytes = 15; m.Units[2].SourceBytes = 300;
+            plan.Layout.Groups.resize(3);
+            auto& groups = plan.Layout.Groups;
+            groups[0].Units = {0}; groups[0].ActualBytes = 100;
+            groups[1].Parent = 0; groups[1].Units = {0, 1}; groups[1].ActualBytes = 120;
+            groups[2].Units = {2}; groups[2].ActualBytes = 900;
+            ResolvePchPriors(m, plan.Config);
+            const auto& defaults = plan.Config;
+            Check(defaults.BaseBytePrior.Value == 4.85 && defaults.DeltaBytePrior.Value == 5.91,
+                  "new baseline uses independent built-in priors");
+            const std::string run = JoinPath(tmp.Path, "pch-report/run-test");
+            const std::string latest = JoinPath(tmp.Path, "pch-report/stats.json");
+            PublishRunStats(plan, run);
+            Check(ReadFile(latest) == ReadFile(JoinPath(run, "stats.json")), "baseline stores the last successful stats");
+            TWorkflowConfig next;
+            ResolvePchPriors(m, next);
+            auto params = MakeModelParams(next);
+            Check(params.BaseBytesPerSourceByte == 2.5 && params.DeltaBytesPerSourceByte == 8 &&
+                  next.DeltaBytePrior.Source == "stats:run-test", "byte-weighted history excludes parent closure");
+            TWorkflowConfig override;
+            override.BaseBytePrior = {7, "cli"};
+            ResolvePchPriors(m, override);
+            Check(override.BaseBytePrior.Value == 7 && override.DeltaBytePrior.Value == 8, "independent CLI override");
+            groups[1].ActualBytes = 0;
+            PublishRunStats(plan, JoinPath(tmp.Path, "pch-report/run-no-delta"));
+            ResolvePchPriors(m, next);
+            Check(next.DeltaBytePrior.Value == 8, "resume does not refresh priors from a newer run");
+            TWorkflowConfig partial;
+            ResolvePchPriors(m, partial);
+            Check(partial.BaseBytePrior.Value == 2.5 && partial.DeltaBytePrior.Value == 5.91,
+                  "empty delta sample falls back independently");
+            m.PchOnlyFlags.push_back("-O3");
+            ResolvePchPriors(m, override);
+            Check(override.BaseBytePrior.Value == 7 && override.DeltaBytePrior.Source == "default",
+                  "changed compiler flags discard inherited values but keep CLI overrides");
+            WriteFile(latest, "{bad json");
+            TWorkflowConfig bad;
+            ResolvePchPriors(m, bad);
+            Check(bad.BaseBytePrior.Source == "default" && bad.DeltaBytePrior.Value == 5.91, "invalid history is optional");
+            for (const char* val : {"0", "-1", "nan", "inf"}) {
+                bool rejected = false;
+                try { RunWorkflow({"--delta-bytes-per-source-byte", val}); }
+                catch (const TError& e) { rejected = std::string(e.what()).find("--delta-bytes-per-source-byte") != std::string::npos; }
+                Check(rejected, "invalid CLI prior is rejected before opening a baseline");
+            }
+        }
+
         void TestPersistenceAndTransactionalRecovery() {
             TTempDirGuard tmp("pch-persist-");
 
@@ -459,7 +515,7 @@ namespace NPchUpdate {
             cfg.MinRatio = 0.75;
             cfg.RatioDiskBytes = 8e9;
             cfg.BaseBytePrior = {2.75, "cli"};
-            cfg.DeltaBytePrior = {7.5, "cli"};
+            cfg.DeltaBytePrior = {7.5, "stats:run-test"};
             cfg.PriorsConfigKey = "compiler-config";
             cfg.Workers = 16;
             cfg.AnalysisJobs = 8;
@@ -641,6 +697,7 @@ namespace NPchUpdate {
     } // namespace
 
     int RunSelfTests() {
+        TestBaselineStats();
         TestGnParserAndPaths();
         TestRuntimeSymbolFilter();
         TestLinkGraphAndLayers();

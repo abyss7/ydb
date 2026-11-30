@@ -318,6 +318,8 @@ namespace NPchUpdate {
     std::string FormatExportFlags(const TAnalysisModel& model, int compilerClass);
     void CheckGnDeployment(const TPlanSnapshot& plan, const std::string& buildDir);
     void PublishPlanReports(const TPlanSnapshot& plan, const std::string& planDir);
+    void ResolvePchPriors(const TAnalysisModel& model, TWorkflowConfig& cfg);
+    void PublishRunStats(const TPlanSnapshot& plan, const std::string& reportDir);
     void ApplyAndValidatePlan(const TWorkflowConfig& cfg, const TPlanSnapshot& plan, const std::string& planDir);
 
 } // namespace NPchUpdate

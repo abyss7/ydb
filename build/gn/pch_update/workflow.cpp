@@ -35,8 +35,8 @@ namespace NPchUpdate {
             "  --predict               prepare/analyze baseline, greedily select & build real PCHs, check TUs\n"
             "  --apply                 export groups.gni, replace global PCH tree, validate and clean scratch\n"
             "  --min-ratio R           min net saved CPU-seconds per 1 MB of PCH (default: 0.5)\n"
-            "  --base-bytes-per-source-byte K   standalone PCH size prior (default: 4.85)\n"
-            "  --delta-bytes-per-source-byte K  child PCH size prior (default: 5.91)\n"
+            "  --base-bytes-per-source-byte K   standalone PCH size prior (baseline stats, fallback 4.85)\n"
+            "  --delta-bytes-per-source-byte K  child PCH size prior (baseline stats, fallback 5.91)\n"
             "  --disk SIZE             derive min ratio: compressible CPU-seconds / decimal MB (e.g. 12G);\n"
             "                          alternative to --min-ratio, 0 disables derivation; not a scratch size cap\n"
             "  --mode MODE             incremental or global (default: incremental)\n"
@@ -956,14 +956,15 @@ namespace NPchUpdate {
                         PrepareBaselineBuild(cfg);
                         model = ExtractAnalysisModel(cfg, cacheDir, planDir);
                     }
+                    ResolvePchPriors(model, cfg);
                     reportPriors();
                     if (cfg.RatioDiskBytes > 0.0) {
                         const double potential = TotalCompressibleCpuSec(model, cfg.Q);
                         cfg.MinRatio = MinRatioFromDisk(potential, cfg.RatioDiskBytes);
                         Report(Format("Derived min ratio: %.6g CPU-s / %.6g MB = %.6g CPU-s/MB",
                                       potential, cfg.RatioDiskBytes / 1e6, cfg.MinRatio));
-                        SaveWorkflowState(stateFile, cfg);
                     }
+                    SaveWorkflowState(stateFile, cfg);
                 }
                 TPlanSnapshot plan;
                 {

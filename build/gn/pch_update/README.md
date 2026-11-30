@@ -24,7 +24,7 @@ A positive `--disk` and explicit `--min-ratio` in the same command are an error.
 `ratio_disk_bytes` (zero for an explicit/default ratio).
 `pch_update --baseline B --apply` reuses the saved prediction and its effective ratio.
 
-### Initial PCH size estimates
+### Baseline-local statistics
 
 The driver resolves a separate initial disk-size estimate for each artifact type:
 
@@ -33,10 +33,23 @@ The driver resolves a separate initial disk-size estimate for each artifact type
 | `--base-bytes-per-source-byte K` | All header units in a standalone PCH (no parent) | 4.85 |
 | `--delta-bytes-per-source-byte K` | Only the units added to the parent PCH | 5.91 |
 
-Each override must be a positive finite number; otherwise omit it to use the
-fallback. The log and `summary.json` show both values. They are saved with
-the prediction for resume/apply. Measurements in the current run take
-precedence; byte corrections are separate for bases and deltas.
+For each type independently, a positive finite CLI value takes precedence over
+`B/pch-report/stats.json`, then the built-in fallback. For example,
+`pch_update --baseline B --base-bytes-per-source-byte 5 --predict` overrides
+only the base estimate. The log and `summary.json` identify the effective
+values and their source. They are saved with the prediction for resume/apply.
+Measurements in the current run take precedence over these initial estimates;
+unit byte corrections are kept separately for bases and deltas.
+
+After a successful apply, `pch-report/run-*/stats.json` records the run ID,
+compiler configuration key and a `pch` section. `pch.base` and `pch.delta`
+each contain `groups`, `pch_bytes`, `source_bytes` and `bytes_per_source_byte`.
+The last field is the ratio of the two sums over retained, measured artifacts,
+or `null` for an empty sample. The baseline's `pch-report/stats.json` is
+replaced atomically; prediction and failed validation leave it alone.
+History is reused only for the same baseline directory, compiler identity,
+GN args, PCH flags and compile-flag classes. A missing, incompatible or
+unreadable sample falls back without changing the final `--min-ratio`.
 
 ## Historical two-step workflow
 

@@ -577,6 +577,7 @@ namespace NPchUpdate {
                     plan.NetSavedCpuSec,
                     JsonStringLiteral(liveDir).c_str());
                 WriteFile(JoinPath(reportRoot, "final-result.json"), finalJson);
+                PublishRunStats(plan, reportRoot);
             } catch (const std::exception& e) {
                 Log("warning: final report write failed: " + std::string(e.what()));
             }
