@@ -950,6 +950,7 @@ def parse_yamake(path, directory, root):
     mod = Module(directory)
     mod.root = root
     expr_calls = []
+    dll_name = None
     for name, args, raw in scan_macros(text):
         if name == "PY23_LIBRARY":
             name = "PY3_LIBRARY"
@@ -963,6 +964,8 @@ def parse_yamake(path, directory, root):
             # JOIN_SRCS(<joined>.cpp src...): ya compiles the sources as one TU,
             # GN as plain SRCS (no join)
             name, args = "SRCS", args[1:]
+        elif name == "DLL" and (not args or (len(args) == 1 and _PROGRAM_NAME_RE.fullmatch(args[0]))):
+            dll_name = args[0] if args else os.path.basename(directory)
         elif name == "YQL_LIBRARY":
             # multimodule: a LIBRARY at the stable and at the current UDF ABI;
             # GN builds the stable one (as LIBRARY + YQL_LAST_ABI_VERSION)
@@ -1096,6 +1099,11 @@ def parse_yamake(path, directory, root):
         if mod.expr_nodes:
             mod.macros.remove(name)   # only this occurrence; other RUN_* remain non-trivial
     convert_resources(mod, root)
+    # A supported DLL is a GN library (shared by default). Keep other DLLs
+    # unclassified: the include/PEERDIR resolver must not invent a target.
+    if mod.kind is None and dll_name is not None and nontrivial_macros(mod) == ["DLL"]:
+        mod.kind, mod.name = "LIBRARY", dll_name
+        mod.macros[mod.macros.index("DLL")] = "LIBRARY"
     return mod
 
 
