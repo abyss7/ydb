@@ -57,6 +57,9 @@ nothing (else STOP idempotence: commit what it changed, any message, or fix
 the generator) and the build
 must pass; with --bench it then builds the starting point in the bench
 from scratch (warming the caches of the bench).
+--bootstrap-only checks the local GN tip even if the journal already has a bootstrap.
+It publishes the checked result without taking GN tracking updates or source commits.
+After a STOP, --run resumes the saved bootstrap-only run.
 
 Steps run without --bench leave the bench tree behind; the next measured step
 first moves it to the commit before its U (the warm-up then builds what it
@@ -84,6 +87,7 @@ branch (e.g. abyss7/gn/main). Conflicts leave the local checkpoint in place.
     build/gn/scripts/follow.py --branch stable-25.1          # the status of another branch
     build/gn/scripts/follow.py --max-commits 3               # the status, the 3 commits marked
     build/gn/scripts/follow.py --run --max-commits 3         # go on for 3 commits
+    build/gn/scripts/follow.py --run --bootstrap-only        # check the local starting point and stop
     build/gn/scripts/follow.py --run --finish-current        # finish the saved step, publish and stop
     build/gn/scripts/follow.py --run --abort-current --fetch # abandon the step, fast-forward GN and stop
     build/gn/scripts/follow.py --run --bench                 # go on, measuring every step
@@ -504,7 +508,7 @@ class FollowWork:
             base = self.git.ref(target)
             if not base:
                 raise Stop("conflict", "the GN branch has no starting commit")
-            tip = self.tracking_tip()
+            tip = None if args.max_commits == 0 else self.tracking_tip()
             gn_base = tip if tip and self.git.ancestor(base, tip) else base
             step = self.git.follow_step(gn_base)
             if step and not step[1]:
@@ -1499,18 +1503,18 @@ class Follower:
 
     # -- steps
 
-    def bootstrap(self):
+    def bootstrap(self, *, fresh=False):
         base = self.state.last_merged(self.git, self.args.upstream)
         name = "bootstrap-" + self.git.short(base)
         step = self.state.step_dir(name)
         rec = {"upstream": base, "status": "bootstrap", "seconds": {}, "env": self.args.env}
         self.say("bootstrap at %s (upstream %s)" % (self.git.short("HEAD"), self.git.short(base)))
-        stopped = self.state.stopped_at(name)
-        # an earlier run stopped past the check: what is in the work tree now is fixes
-        check = not (stopped - {"idempotence"})
+        # Only a stop in the current bootstrap permits fixes past the idempotence check.
+        stop = None if fresh else self.state.last_stop()
+        check = not (stop and stop["upstream"] == name and stop["stage"] != "idempotence")
 
         def run():
-            if not self.reuse_build(name, rec):
+            if fresh or not self.reuse_build(name, rec):
                 if check and self.git.dirty():
                     raise Stop("idempotence", "the work tree must be clean to check the generator:\n%s"
                                % "\n".join("  " + l for l in self.git.dirty()[:30]))
@@ -1523,6 +1527,9 @@ class Follower:
 
         self.guarded(name, rec, run)
         self.state.append(rec)
+        if os.path.exists(self.state.stopped):
+            os.remove(self.state.stopped)
+        return rec["result"]
 
     def step(self, u, merged, skip_bench=False):
         self.require_work_branch()
@@ -1719,6 +1726,11 @@ class Follower:
         if stop and stop["stage"] == "bench" and not (self.args.bench or skip):
             raise Stop("bench", "the previous bench did not finish; resume with --bench "
                        "or explicitly --skip-bench for an upstream step")
+        if self.args.max_commits == 0:
+            # Bootstrap may fold local fix commits into its result. Never fold a source merge.
+            if self.git.merge_head() or self.git.out("rev-list", "-1", "--merges", self.base + "..HEAD"):
+                raise Stop("conflict", "cannot bootstrap only: the work branch contains a new merge")
+            return self.bootstrap(fresh=not refresh_on_resume)
         incoming = not self.git.ancestor(self.base, self.published_base)
         if not self.state.bootstrapped() or (incoming and not self.state.verified_result(
                 self.git, self.base, require_check=True)):
@@ -1780,6 +1792,8 @@ def status(args, work):
                 running = True
     say("Run:        %s" % ("IN PROGRESS (another follow.py holds the lock)" if running else "none"))
     say("State:      %s (run.log, journal.jsonl, steps/)" % args.state)
+    if args.max_commits == 0:
+        say("Mode:       bootstrap only (local GN tip, no upstream commits)")
     if work.data:
         say("Published:  %s @ %s" % (work.target[len("refs/heads/"):], git.short(work.target)))
         if work.gn_base != work.data["base"]:
@@ -1964,8 +1978,10 @@ def validate(ap, args):
         args.max_commits = None
     if args.only_head and args.max_commits is not None:
         ap.error("--only-head goes to the head in one step: drop --max-commits")
-    if args.max_commits is not None and args.max_commits < 1:
-        ap.error("--max-commits must be positive")
+    if args.max_commits is not None and args.max_commits < 0:
+        ap.error("--max-commits must be non-negative")
+    if args.max_commits == 0 and args.skip_bench:
+        ap.error("--skip-bench applies to a source commit, not a bootstrap")
     if not args.run and (args.skip_bench or args.bench):
         ap.error("--skip-bench and --bench go with --run")
     if args.bench and not args.bench_root:
@@ -1999,6 +2015,8 @@ def require_ref(ap, root, ref):
 def load_run_settings(ap, args, git, git_dir, work):
     """Resolve one worktree's state and restore its run options before touching the journal."""
     saved = work.data
+    if args.max_commits == 0 and saved and saved.get("max_commits") != 0:
+        ap.error("cannot switch a saved run to bootstrap-only; finish or abort it first")
     if args.finish_current:
         if not args.run or not saved:
             ap.error("--finish-current needs --run and a saved run to finish")
@@ -2069,9 +2087,12 @@ def main():
                     help="with --run: abandon the saved step and fast-forward the GN branch without building")
     ap.add_argument("--only-head", action="store_true",
                     help="with --run: skip the intermediate commits, one step to the head of the branch")
-    ap.add_argument("--max-commits", type=lambda v: v if v == "all" else int(v), metavar="N|all",
-                    help="with --run: go on for at most N commits of the upstream (the one stopped at "
-                         "counts; default: all)")
+    limit = ap.add_mutually_exclusive_group()
+    limit.add_argument("--bootstrap-only", action="store_const", dest="max_commits", const=0,
+                       help="with --run: check and publish only the local GN starting point (same as --max-commits 0)")
+    limit.add_argument("--max-commits", type=lambda v: v if v == "all" else int(v), metavar="N|all",
+                       help="with --run: go on for at most N commits of the upstream (the one stopped at "
+                            "counts; 0: bootstrap only; default: all)")
     ap.add_argument("--show", default="10", metavar="N|all", help="pending commits in the status (default 10)")
     ap.add_argument("--bench", action="store_true",
                     help="with --run: measure the steps in the bench (--bench-root); off by default")

@@ -298,6 +298,39 @@ class FollowHistoryTest(unittest.TestCase):
             self.assertIsNone(f.state.restore(self.git, "upstream", persist=True))
         self.assertEqual(f.state.last_stop()["stage"], "build")
 
+    def test_bootstrap_only_checks_local_tip_even_with_previous_bootstrap(self):
+        self.track_gn(self.infrastructure_update())
+        f = self.follower(max_commits=0)
+        f.state.append({"status": "bootstrap", "upstream": self.base, "result": self.base, "verified": True})
+        f.bootstrap = types.MethodType(Follower.bootstrap, f)
+        f.work.publish(f.follow())
+        self.assertTrue(f.regen.call_args.kwargs["idempotence"])
+        f.build.assert_called_once()
+        self.assertTrue(f.bench.call_args.kwargs["full"])
+        self.assertEqual(self.git.head_ref(), "refs/heads/front")
+        # Neither the newer GN tracking tip nor the pending source commit was taken.
+        self.assertEqual(self.git.ref("front"), self.base)
+        self.assertEqual(f.state.records()[-1]["status"], "bootstrap")
+
+    def test_bootstrap_only_resumes_without_taking_a_source_commit(self):
+        f = self.follower(max_commits=0)
+        f.bootstrap = types.MethodType(Follower.bootstrap, f)
+        f.build.side_effect = Stop("build", "bootstrap failed")
+        with self.assertRaisesRegex(Stop, "bootstrap failed"):
+            f.follow()
+        follow.write_text(os.path.join(self.root, "fix.cpp"), "// bootstrap fix\n")
+        f.work = FollowWork(self.git, f.work.path)
+        f.args.max_commits = None  # plain --run
+        follow.load_run_settings(Mock(), f.args, self.git, os.path.join(self.root, ".git"), f.work)
+        f.build.reset_mock(side_effect=True)
+        f.work.publish(f.follow(refresh_on_resume=True))
+        f.build.assert_called_once()
+        self.assertEqual(self.git.out("log", "-1", "--format=%P", "front"), self.base)
+        self.assertEqual(self.git.out("show", "front:fix.cpp"), "// bootstrap fix")
+        self.assertEqual(f.state.records()[-1]["status"], "bootstrap")
+        self.assertFalse(os.path.exists(f.work.path))
+        self.assertFalse(os.path.exists(f.state.stopped))
+
     def test_restored_anchor_does_not_hide_a_newer_merge(self):
         self.merge()
         self.sync()
