@@ -1,0 +1,9 @@
+python_library("workload") {
+  library_name = "ydb.tests.stress.ctas.workload"
+  sources = [ "__init__.py" ]
+  imports = [
+    "//ydb/public/sdk/python",
+    "//ydb/public/sdk/python/enable_v3_new_behavior",
+    "//ydb/tests/stress/common",
+  ]
+}

@@ -13,6 +13,31 @@ def read(path):
 
 
 class PythonModulesTest(unittest.TestCase):
+    def test_py_srcs_main(self):
+        with tempfile.TemporaryDirectory() as root:
+            pkg = os.path.join(root, "pkg")
+            os.makedirs(os.path.join(pkg, "sub"))
+            for name in ("sub/cli.py", "helper.py", "__main__.py"):
+                open(os.path.join(pkg, name), "w").close()
+            path = os.path.join(pkg, "ya.make")
+
+            def spec(body):
+                with open(path, "w") as f:
+                    f.write("PY3_PROGRAM()\n" + body + "\nEND()\n")
+                return yamake2gn.python_spec(yamake2gn.parse_yamake(path, "pkg", root))
+
+            for prefix, module in (("", "pkg"), ("TOP_LEVEL", ""), ("NAMESPACE a.b", "a.b")):
+                target, why = spec(f"PY_SRCS({prefix} helper.py MAIN sub/cli.py)")
+                self.assertIsNone(why)
+                self.assertEqual(target.sources, ["helper.py", "sub/cli.py"])
+                self.assertEqual(target.py_entry, (module + "." if module else "") + "sub.cli:main")
+            for body in ("PY_SRCS(MAIN)", "PY_SRCS(MAIN helper.py MAIN sub/cli.py)",
+                         "PY_SRCS(MAIN helper.py)\nPY_MAIN(pkg.sub.cli)",
+                         "PY_SRCS(__main__.py)\nPY_SRCS(MAIN sub/cli.py)"):
+                target, why = spec(body)
+                self.assertIsNone(target)
+                self.assertRegex(why, "requires a .py file|conflicting Python entry points")
+
     def test_module_namespace_and_source_overrides(self):
         with tempfile.TemporaryDirectory() as root:
             pkg = os.path.join(root, "pkg")

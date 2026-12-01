@@ -1,0 +1,19 @@
+python_library("run") {
+  testonly = true
+
+  library_name = "ydb.library.yql.providers.generic.connector.tests.utils.run"
+  sources = [
+    "kqprun.py",
+    "parent.py",
+    "result.py",
+    "runners.py",
+  ]
+  imports = [
+    "//contrib/python/Jinja2",
+    "//contrib/python/PyYAML",
+    "//ydb/library/yql/providers/generic/connector/api/service/protos:protos_py",
+    "//ydb/library/yql/providers/generic/connector/tests/utils",
+    "//ydb/public/api/protos:protos_py",
+    "//yql/essentials/providers/common/proto:proto_py",
+  ]
+}

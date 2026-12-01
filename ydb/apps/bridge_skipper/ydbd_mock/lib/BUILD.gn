@@ -1,0 +1,36 @@
+python_library("lib") {
+  library_name = "ydb.apps.bridge_skipper.ydbd_mock.lib"
+  sources = [
+    "__init__.py",
+    "cluster.py",
+    "config_yaml.py",
+    "connectivity.py",
+    "control_api.py",
+    "control_ui.py",
+    "events.py",
+    "faults.py",
+    "followups.py",
+    "health.py",
+    "instance.py",
+    "lab.py",
+    "lifecycle.py",
+    "model.py",
+    "operations.py",
+    "peers.py",
+    "replica.py",
+    "services.py",
+    "supervisor.py",
+    "testkit.py",
+    "topology.py",
+    "validator.py",
+  ]
+  imports = [
+    "//contrib/python/PyYAML",
+    "//contrib/python/aiohttp",
+    "//contrib/python/grpcio",
+    "//contrib/python/protobuf",
+    "//ydb/public/api/grpc/draft:draft_py",
+    "//ydb/public/api/grpc:grpc_py",
+    "//ydb/public/api/protos:protos_py",
+  ]
+}

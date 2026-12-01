@@ -1,0 +1,8 @@
+python_library("workload") {
+  library_name = "ydb.tests.stress.show_create.table.workload"
+  sources = [ "__init__.py" ]
+  imports = [
+    "//ydb/public/sdk/python",
+    "//ydb/public/sdk/python/enable_v3_new_behavior",
+  ]
+}

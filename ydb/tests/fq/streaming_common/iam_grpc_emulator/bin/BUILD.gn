@@ -1,0 +1,15 @@
+python_library("iam_grpc_emulator__modules") {
+  library_name = "ydb.tests.fq.streaming_common.iam_grpc_emulator.bin"
+  sources = [ "main.py" ]
+  imports = [
+    "//contrib/python/grpcio",
+    "//ydb/public/api/client/yc_private/accessservice:accessservice_py",
+    "//ydb/public/api/client/yc_private/iam:iam_py",
+    "//ydb/public/api/client/yc_private/operation:operation_py",
+  ]
+}
+
+python_binary("iam_grpc_emulator") {
+  imports = [ ":iam_grpc_emulator__modules" ]
+  entry_point = "ydb.tests.fq.streaming_common.iam_grpc_emulator.bin.main:main"
+}

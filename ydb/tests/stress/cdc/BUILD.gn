@@ -1,0 +1,13 @@
+python_library("cdc__modules") {
+  library_name = "ydb.tests.stress.cdc"
+  sources = [ "__main__.py" ]
+  imports = [
+    "//ydb/tests/stress/cdc/workload",
+    "//ydb/tests/stress/common",
+  ]
+}
+
+python_binary("cdc") {
+  imports = [ ":cdc__modules" ]
+  entry_point = "ydb.tests.stress.cdc.__main__"
+}

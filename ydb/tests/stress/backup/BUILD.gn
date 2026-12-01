@@ -1,0 +1,13 @@
+python_library("backup_stress__modules") {
+  library_name = "ydb.tests.stress.backup"
+  sources = [ "__main__.py" ]
+  imports = [
+    "//ydb/tests/stress/backup/workload",
+    "//ydb/tests/stress/common",
+  ]
+}
+
+python_binary("backup_stress") {
+  imports = [ ":backup_stress__modules" ]
+  entry_point = "ydb.tests.stress.backup.__main__"
+}

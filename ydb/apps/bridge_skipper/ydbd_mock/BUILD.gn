@@ -1,0 +1,13 @@
+python_library("ydbd_mock__modules") {
+  library_name = "ydb.apps.bridge_skipper.ydbd_mock"
+  sources = [
+    "__init__.py",
+    "main.py",
+  ]
+  imports = [ "//ydb/apps/bridge_skipper/ydbd_mock/lib" ]
+}
+
+python_binary("ydbd_mock") {
+  imports = [ ":ydbd_mock__modules" ]
+  entry_point = "ydb.apps.bridge_skipper.ydbd_mock.main:entry"
+}

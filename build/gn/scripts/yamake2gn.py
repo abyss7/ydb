@@ -1546,6 +1546,7 @@ def python_spec(mod):
     spec.sources = []
     default_ns = mod.dir.replace("/", ".") if mod.py_namespace is None else mod.py_namespace
     spec.py_namespace = None
+    main_source = None
     for block in mod.py_srcs:
         ns = default_ns
         if block[:1] == ["TOP_LEVEL"]:
@@ -1556,14 +1557,34 @@ def python_spec(mod):
                 or spec.py_namespace not in (None, ns)):
             return None, "unsupported PY_SRCS namespace"
         spec.py_namespace = ns
-        for src in block:
+        sources = iter(block)
+        for src in sources:
+            if src == "MAIN":
+                if mod.kind != "PY3_PROGRAM":
+                    return None, "PY_SRCS MAIN requires a program"
+                if main_source is not None or mod.py_mains:
+                    return None, "conflicting Python entry points"
+                src = next(sources, None)
+                if src is None or src == "MAIN":
+                    return None, "PY_SRCS MAIN requires a .py file"
+                main_source = src
             if (not re.fullmatch(r"(?:[A-Za-z_]\w*/)*[A-Za-z_]\w*\.py", src)
                     or not os.path.isfile(os.path.join(mod.root, mod.dir, src))):
                 return None, "unsupported or missing PY_SRCS: " + src
             spec.sources.append(src)
     spec.py_namespace = default_ns if spec.py_namespace is None else spec.py_namespace
     if mod.kind == "PY3_PROGRAM":
-        if mod.py_mains:
+        if main_source is not None:
+            if any(os.path.basename(s) == "__main__.py" and s != main_source for s in spec.sources):
+                return None, "conflicting Python entry points"
+            parts = main_source[:-3].split("/")
+            if parts[-1] == "__init__":
+                parts.pop()  # the freezer registers __init__.py under the package name
+            module = ".".join(filter(None, [spec.py_namespace] + parts))
+            if module in ("", "__main__"):
+                return None, "unsupported top-level PY_SRCS MAIN: " + main_source
+            spec.py_entry = module + ":main"
+        elif mod.py_mains:
             if len(mod.py_mains) != 1 or len(mod.py_mains[0]) != 1:
                 return None, "invalid PY_MAIN"
             entry = mod.py_mains[0][0].replace("/", ".")

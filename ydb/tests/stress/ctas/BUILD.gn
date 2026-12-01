@@ -1,0 +1,13 @@
+python_library("ctas__modules") {
+  library_name = "ydb.tests.stress.ctas"
+  sources = [ "__main__.py" ]
+  imports = [
+    "//ydb/tests/stress/common",
+    "//ydb/tests/stress/ctas/workload",
+  ]
+}
+
+python_binary("ctas") {
+  imports = [ ":ctas__modules" ]
+  entry_point = "ydb.tests.stress.ctas.__main__"
+}
