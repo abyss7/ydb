@@ -1,8 +1,0 @@
-syntax = "proto3";
-package test.orders;
-
-import "sku-type.proto";
-
-message Order {
-  test.types.Sku sku = 1;
-}

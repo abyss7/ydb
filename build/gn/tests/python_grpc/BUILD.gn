@@ -1,9 +1,0 @@
-protobuf_library("echo") {
-  sources = [ "echo.proto" ]
-  generate_grpc_services = true
-}
-
-python_binary("smoke") {
-  main_source = "main.py"
-  imports = [ ":echo_py" ]
-}

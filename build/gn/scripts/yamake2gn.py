@@ -398,6 +398,7 @@ class Module:
         self.srcs = []
         self.srcdirs = []
         self.py_srcs = []
+        self.py_namespace = None  # module default; "" denotes PY_NAMESPACE(.)
         self.py3_native = False
         self.py_mains = []
         self.peerdirs = []
@@ -998,6 +999,11 @@ def parse_yamake(path, directory, root):
                 mod.macros.append("unsupported " + name + " arguments")
         elif name == "PY_SRCS":
             mod.py_srcs.append(args)
+        elif name == "PY_NAMESPACE":
+            if len(args) == 1 and (args[0] == "." or re.fullmatch(_PY_DOTTED, args[0])):
+                mod.py_namespace = "" if args[0] == "." else args[0]
+            else:
+                mod.macros.append("unsupported PY_NAMESPACE: " + " ".join(args))
         elif name == "PY_MAIN":
             mod.py_mains.append(args)
         elif name == "NO_BUILD_IF":
@@ -1526,7 +1532,7 @@ def python_spec(mod):
     allowed = {mod.kind, "END", "PY_SRCS", "PEERDIR", "RECURSE", "RECURSE_FOR_TESTS",
                "SUBSCRIBER", "STYLE_PYTHON", "LICENSE", "VERSION", "NO_LINT", "SUPPRESSIONS",
                "PEERDIR_FROM_POLICY",  # consumer restriction, not a build edge
-               "RESOURCE_FILES"}
+               "RESOURCE_FILES", "PY_NAMESPACE"}
     if mod.kind == "PY3_PROGRAM":
         allowed.add("PY_MAIN")
     unsupported = sorted(set(mod.macros) - allowed)
@@ -1538,7 +1544,7 @@ def python_spec(mod):
         spec.name = mod.name
     spec.has_srcs = True  # never turn a pure Python target into a RECURSE group
     spec.sources = []
-    default_ns = mod.dir.replace("/", ".")
+    default_ns = mod.dir.replace("/", ".") if mod.py_namespace is None else mod.py_namespace
     spec.py_namespace = None
     for block in mod.py_srcs:
         ns = default_ns

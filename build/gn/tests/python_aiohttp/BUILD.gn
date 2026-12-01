@@ -1,4 +1,0 @@
-python_binary("smoke") {
-    main_source = "main.py"
-    imports = [ "//contrib/python/aiohttp" ]
-}

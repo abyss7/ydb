@@ -1,9 +1,0 @@
-protobuf_library("orders") {
-  sources = [ "orders.proto" ]
-  public_deps = [ "types" ]
-}
-
-python_binary("smoke") {
-  main_source = "main.py"
-  imports = [ ":orders_py" ]
-}

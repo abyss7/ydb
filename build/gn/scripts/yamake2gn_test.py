@@ -13,6 +13,26 @@ def read(path):
 
 
 class PythonModulesTest(unittest.TestCase):
+    def test_module_namespace_and_source_overrides(self):
+        with tempfile.TemporaryDirectory() as root:
+            pkg = os.path.join(root, "pkg")
+            os.mkdir(pkg)
+            open(os.path.join(pkg, "api.py"), "w").close()
+            path = os.path.join(pkg, "ya.make")
+            for namespace, sources, expected in (
+                ("sdk.behavior", "api.py", "sdk.behavior"),
+                (".", "api.py", ""),
+                ("sdk.behavior", "TOP_LEVEL api.py", ""),
+                ("sdk.behavior", "NAMESPACE other.pkg api.py", "other.pkg"),
+            ):
+                with self.subTest(namespace=namespace, sources=sources):
+                    with open(path, "w") as f:
+                        f.write(f"PY23_LIBRARY()\nPY_NAMESPACE({namespace})\nPY_SRCS({sources})\nEND()\n")
+                    mod = yamake2gn.parse_yamake(path, "pkg", root)
+                    spec, reason = yamake2gn.python_spec(mod)
+                    self.assertIsNone(reason)
+                    self.assertEqual(spec.py_namespace, expected)
+
     def test_python_proto_peer_uses_remapped_owner(self):
         with tempfile.TemporaryDirectory() as root:
             path = os.path.join(root, "ya.make")
