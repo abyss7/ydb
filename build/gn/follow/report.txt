@@ -6,6 +6,7 @@ ERROR: programs and tests depending on a module of no GN target (the dep is comm
 
 skipped (non-trivial):
   library/cpp/digest/argonish/internal/proxies/avx2 SRC_C_AVX2
+  library/recipes/docker_compose unsupported Python PEERDIR: library/python/testing/recipe
   ydb/apps/bridge_skipper/acceptance/lib unsupported Python PEERDIR: library/python/port_manager
   ydb/apps/dstool RESOURCE, STRIP
   ydb/core/erasure/ut SET
