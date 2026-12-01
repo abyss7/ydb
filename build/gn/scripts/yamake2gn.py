@@ -2266,6 +2266,7 @@ class TargetSpec:
         self.link_plugins = set()               # `# gn: plugin` PEERDIRs: `plugins`, not deps
         self.test_for = mod.test_for            # UNITTEST_FOR(<dir>)
         self.test_depends = []                  # DEPENDS with a GN target: data_deps
+        self.test_program_candidates = []       # Python programs: resolved after gen_one
         self.test_depends_unbuilt = []          # ... without one (python, go, ...): the metadata
         self.test_data = []                     # DATA(arcadia/...): data, repo-relative ("dir/" for a dir)
         self.test_sbr = []                      # DATA(sbr://...): the metadata
@@ -3112,6 +3113,8 @@ def gen_spec(mod, resolver, graph, report, external):
                     or (dm is not None and dm.kind in KIND_MACROS and is_trivial(dm)
                         and not external.is_external(d))):
                 spec.test_depends.append(d)
+            elif dm is not None and dm.kind == "PY3_PROGRAM" and not external.is_external(d):
+                spec.test_program_candidates.append(d)
             else:
                 spec.test_depends_unbuilt.append(d)
                 report.test_depends_unbuilt[target_dir].add(d)
@@ -4777,9 +4780,32 @@ def walk_as_target(ap, args, root, mods, resolver, graph, external, gen_one, spe
             queue.append(dep)
         queue.extend(pd for _, pd in s.proto_plugins)   # extra_plugins
         queue.extend(s.test_depends)                    # data_deps of a test
+        queue.extend(s.test_program_candidates)
     if closure is not None:
         report.earlier = sorted(set(specs_by_dir) - closure)
     return as_target_roots, seen
+
+
+def resolve_test_programs(root, specs_by_dir, report, remap, existing_program=None):
+    """Turn a test DEPENDS into a build edge only if its python_binary exists."""
+    for spec in specs_by_dir.values():
+        for d in spec.test_program_candidates:
+            program = specs_by_dir.get(d)
+            if program is None and existing_program:
+                # A subtree-only run does not regenerate siblings. Recognize a
+                # still-convertible program already generated in its own file.
+                program, _ = existing_program(d, set())
+                if program is not None:
+                    blocks = target_blocks(read_text(os.path.join(root, d, "BUILD.gn")) or "")
+                    if not any(t == "python_binary" and n == program.name for t, n, _, _ in blocks):
+                        program = None
+                    elif program.name != os.path.basename(d):
+                        remap.setdefault(module_label(d), "//%s:%s" % (d, program.name))
+            if program is not None:
+                spec.test_depends.append(d)
+            else:
+                spec.test_depends_unbuilt.append(d)
+                report.test_depends_unbuilt[spec.dir].add(d)
 
 
 def moved_labels(root, specs, specs_by_dir, all_specs, external, remap):
@@ -5212,6 +5238,8 @@ def main():
     for s in specs:
         if s.dir not in absorbed and s.name != os.path.basename(s.dir):
             remap.setdefault(module_label(s.dir), "//%s:%s" % (s.dir, s.name))
+    resolve_test_programs(root, specs_by_dir, report, remap,
+                          python_target if args.paths and not args.as_target else None)
 
     # Generated leaf children whose collapsed target a keep/contrib parent
     # already provides: drop them and remap //child -> //parent:child. Decided

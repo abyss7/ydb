@@ -69,7 +69,11 @@ unittest_executable("datastreams") {
     "//yql/essentials/udfs/common/yson2",  # peerdir only
   ]
 
-  data_deps = [ "//ydb/apps/ydbd" ]
+  data_deps = [
+    "//ydb/apps/ydbd",
+    "//ydb/tests/fq/streaming_common/iam_grpc_emulator/bin:iam_grpc_emulator",
+    "//ydb/tests/fq/streaming_common/vm_metadata_emulator/bin:vm_metadata_emulator",
+  ]
 
   sources = [
     "common.cpp",
@@ -96,9 +100,7 @@ unittest_executable("datastreams") {
     "//ydb/library/yql/tools/solomon_emulator/bin",
     "//ydb/library/yql/tools/solomon_emulator/recipe",
     "//ydb/public/tools/ydb_recipe",
-    "//ydb/tests/fq/streaming_common/iam_grpc_emulator/bin",
     "//ydb/tests/fq/streaming_common/iam_grpc_emulator/recipe",
-    "//ydb/tests/fq/streaming_common/vm_metadata_emulator/bin",
     "//ydb/tests/fq/streaming_common/vm_metadata_emulator/recipe",
     "//ydb/tests/tools/s3_recipe",
   ]

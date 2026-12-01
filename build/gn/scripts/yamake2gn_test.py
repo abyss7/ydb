@@ -1,4 +1,6 @@
+import io
 import os
+import sys
 import tempfile
 import types
 import unittest
@@ -13,6 +15,40 @@ def read(path):
 
 
 class PythonModulesTest(unittest.TestCase):
+    def test_test_depends_builds_named_python_program(self):
+        with tempfile.TemporaryDirectory() as root:
+            for d, body in (
+                ("suite", "UNITTEST()\nSRCS(test.cpp)\nDEPENDS(tool/bin recipe)\nEND()"),
+                ("tool/bin", "PY3_PROGRAM(helper)\nPY_SRCS(MAIN cli.py)\nEND()"),
+                ("recipe", "PY3_PROGRAM()\nPY_SRCS(MAIN cli.py)\nPEERDIR(missing)\nEND()"),
+            ):
+                os.makedirs(os.path.join(root, d))
+                with open(os.path.join(root, d, "ya.make"), "w") as f:
+                    f.write(body + "\n")
+                open(os.path.join(root, d, "test.cpp" if d == "suite" else "cli.py"), "w").close()
+
+            def generate(*args):
+                argv = ["yamake2gn", "--root", root, "--dry-run", *args, os.path.join(root, "suite")]
+                with patch.object(sys, "argv", argv), patch("sys.stdout", new_callable=io.StringIO) as out, \
+                        patch("sys.stderr", new_callable=io.StringIO) as err:
+                    yamake2gn.main()
+                    return out.getvalue(), err.getvalue()
+
+            gn, report = generate("--as-target")
+            self.assertIn('python_binary("helper")', gn)
+            self.assertNotIn('python_binary("recipe")', gn)
+            self.assertRegex(gn, r'data_deps = \[\s*"//tool/bin:helper"')
+            self.assertRegex(gn, r'test_depends_unbuilt = \[\s*"//recipe"\s*,?\s*\]')
+            self.assertRegex(report, r'(?m)^  suite\s+recipe$')
+
+            # Regenerating only the consumer retains the same edge to the
+            # already-generated sibling, without rewriting that sibling.
+            with open(os.path.join(root, "tool/bin/BUILD.gn"), "w") as f:
+                f.write('python_binary("helper") {\n}\n')
+            gn, _ = generate()
+            self.assertRegex(gn, r'data_deps = \[\s*"//tool/bin:helper"')
+            self.assertNotIn("tool/bin/BUILD.gn", gn)
+
     def test_py_srcs_main(self):
         with tempfile.TemporaryDirectory() as root:
             pkg = os.path.join(root, "pkg")

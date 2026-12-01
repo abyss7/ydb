@@ -10,7 +10,10 @@ unittest_executable("federation_test") {
     "//ydb/tests/functional/kafka/test_common",
   ]
 
-  data_deps = [ "//ydb/apps/ydbd" ]
+  data_deps = [
+    "//ydb/apps/ydbd",
+    "//ydb/public/tools/federation_discovery_recipe/bin:federation_discovery",
+  ]
 
   sources = [
     "cluster_write_close_test.cpp",
@@ -21,7 +24,6 @@ unittest_executable("federation_test") {
 
   test_depends_unbuilt = [
     "//ydb/public/tools/federation_discovery_recipe",
-    "//ydb/public/tools/federation_discovery_recipe/bin",
     "//ydb/public/tools/federation_recipe",
     "//ydb/public/tools/federation_recipe/bin",
   ]
