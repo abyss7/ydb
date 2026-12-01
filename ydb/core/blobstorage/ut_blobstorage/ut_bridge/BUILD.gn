@@ -14,7 +14,6 @@ unittest_executable("ut_bridge") {
     "//ydb/core/protos",
     "//ydb/core/sys_view/common",
     "//ydb/core/tablet",
-    "//ydb/core/tx/scheme_cache",
   ]
 
   sources = [

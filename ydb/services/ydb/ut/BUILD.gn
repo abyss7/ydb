@@ -3,15 +3,13 @@ unittest_executable("ut") {
     "//contrib/libs/apache/arrow",
     "//contrib/libs/grpc",
     "//contrib/libs/protobuf",
-    "//library/cpp/getopt",  # peerdir only
     "//library/cpp/monlib/encode",
     "//library/cpp/monlib/encode/json",
-    "//library/cpp/regex/pcre",  # peerdir only
     "//library/cpp/string_utils/base64",
-    "//library/cpp/svnversion",  # peerdir only
     "//library/cpp/testing/unittest",
     "//library/cpp/threading/future",
     "//ydb/core/base",
+    "//ydb/core/client",  # peerdir only
     "//ydb/core/cms/console",
     "//ydb/core/driver_lib/cli_config_base",
     "//ydb/core/formats/arrow",
@@ -84,9 +82,7 @@ unittest_executable("ut") {
     "//ydb/services/keyvalue",
     "//ydb/services/ydb",
     "//yql/essentials/core/issue",
-    "//yql/essentials/minikql/dom",  # peerdir only
     "//yql/essentials/minikql/invoke_builtins",
-    "//yql/essentials/minikql/jsonpath",  # peerdir only
     "//yql/essentials/public/issue",
     "//yql/essentials/public/issue/protos",
     "//yql/essentials/public/udf",

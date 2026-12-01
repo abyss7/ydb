@@ -134,21 +134,6 @@ config("time_trace") {
     ]
 }
 
-# pch_mode = "per_target": as //build/gn/pch/global builds the shared ones --
-# reproducible, relocatable against the source root -- for the precompiled
-# header of a target and its files (the cc1 spelling: unused by a file)
-config("pch") {
-    cflags_cc = [
-        "-fpch-instantiate-templates",
-        "-Xclang",
-        "-relocatable-pch",
-        "-Xclang",
-        "-fno-pch-timestamp",
-        "-isysroot",
-        string_replace(string_replace(rebase_path("//.") + "/", "/./", "/"), "//", "/"),
-    ]
-}
-
 config("release") {
     cflags = [
         "-fomit-frame-pointer",
@@ -208,9 +193,7 @@ config("no_undefined") {
 
 # The main key of ydb/core/blobstorage/crypto/default.h, defined by the
 # program: see ydb_default_pdisk_sequence_weak.h. The private config of the
-# libraries that refer to it pulls this one in. The -include goes to cc1: the
-# PCH of a target (pch_mode = "per_target") is taken only from the first
-# -include the driver sees.
+# libraries that refer to it pulls this one in.
 config("ydb_default_pdisk_sequence_weak") {
     cflags = [
         "-Xclang",

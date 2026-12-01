@@ -9,6 +9,7 @@ library("storage") {
     # "//ydb/core/base",
     "//ydb/core/kqp/common/events",  # peerdir only
     "//ydb/core/sys_view/common",
+    "//ydb/core/sys_view/scan",
     # "//ydb/library/actors/interconnect",
     # "//ydb/library/yql/dq/actors/compute",
   ]

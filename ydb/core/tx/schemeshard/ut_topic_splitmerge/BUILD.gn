@@ -6,6 +6,7 @@ unittest_executable("ut_topic_splitmerge") {
     "//ydb/core/kqp/ut/common",  # peerdir only
     "//ydb/core/persqueue/writer",  # peerdir only
     "//ydb/core/persqueue/writer:partition_chooser",
+    "//ydb/core/protos/schemeshard",
     "//ydb/core/testlib/default",  # peerdir only
     "//ydb/core/tx",  # peerdir only
     "//ydb/core/tx/schemeshard",  # peerdir only

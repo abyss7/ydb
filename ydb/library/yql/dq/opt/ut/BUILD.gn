@@ -25,6 +25,7 @@ unittest_executable("ut") {
     "dq_opt_equal_nulls_ut.cpp",
     "dq_opt_hypergraph_ut.cpp",
     "dq_opt_interesting_orderings_ut.cpp",
+    "dq_opt_narrow_partitions_ut.cpp",
   ]
 
   include_dirs = [ "//ydb/library/yql/dq/opt" ]

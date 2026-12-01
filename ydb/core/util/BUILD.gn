@@ -10,7 +10,6 @@ library("util") {
     # "//library/cpp/containers/stack_vector",
     # "//library/cpp/deprecated/atomic",
     "//library/cpp/ipmath",
-    "//library/cpp/json",
     # "//library/cpp/monlib/dynamic_counters",
     # "//library/cpp/random_provider",
     "//ydb/core/base",
@@ -19,7 +18,6 @@ library("util") {
     # "//ydb/core/tablet_flat",
     "//ydb/library/actors/core",
     # "//ydb/library/actors/interconnect",
-    "//ydb/library/actors/protos",
     # "//ydb/library/actors/util",
     # "//ydb/library/actors/wilson",
     "//ydb/library/services",
@@ -29,6 +27,7 @@ library("util") {
 
   deps = [
     # "//library/cpp/html/escape",  # peerdir only
+    "//library/cpp/json",  # peerdir only
     # "//library/cpp/lwtrace",
     # "//library/cpp/monlib/service/pages",
   ]
@@ -54,7 +53,6 @@ library("util") {
     "page_map.cpp",
     "random.cpp",
     "source_location.cpp",
-    "stlog.cpp",
     "text.cpp",
     "ui64id.cpp",
     "ulid.cpp",

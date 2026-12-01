@@ -16,6 +16,7 @@ SRCS(
 
 PEERDIR(
     library/cpp/build_info
+    library/cpp/cgiparam
     library/cpp/malloc/api
     library/cpp/svnversion
     library/cpp/resource

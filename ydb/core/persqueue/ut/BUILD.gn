@@ -95,6 +95,7 @@ unittest_executable("ut") {
     "//library/cpp/digest/md5",
     "//library/cpp/getopt",  # peerdir only
     "//library/cpp/json",
+    "//library/cpp/monlib/dynamic_counters",
     "//library/cpp/regex/pcre",  # peerdir only
     "//library/cpp/svnversion",  # peerdir only
     "//library/cpp/testing/unittest",
@@ -116,6 +117,7 @@ unittest_executable("ut") {
     "//ydb/core/persqueue/writer",
     "//ydb/core/persqueue/writer:partition_chooser",
     "//ydb/core/quoter/public",
+    "//ydb/core/scheme",
     "//ydb/core/security",
     "//ydb/core/sys_view/service",
     "//ydb/core/tablet",
@@ -139,6 +141,7 @@ unittest_executable("ut") {
   sources = [
     "counters_ut.cpp",
     "events_ut.cpp",
+    "explicit_message_groups_ut.cpp",
     "inflight_limiter_ut.cpp",
     "internals_ut.cpp",
     "make_config.cpp",

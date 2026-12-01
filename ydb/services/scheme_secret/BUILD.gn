@@ -13,7 +13,6 @@ library("scheme_secret") {
   ]
 
   deps = [
-    # "//ydb/core/protos",  # peerdir only
     # "//ydb/core/tx/tx_proxy",  # peerdir only
     # "//ydb/services/metadata",
     "//ydb/services/metadata/secret",

@@ -8,7 +8,6 @@ library("chunk_keeper") {
 
   deps = [
     # "//ydb/core/blobstorage/pdisk",
-    # "//ydb/core/util",
     "//ydb/library/actors/core",  # peerdir only
     # "//ydb/library/yverify_stream",
   ]

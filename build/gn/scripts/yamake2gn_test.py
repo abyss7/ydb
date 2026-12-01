@@ -256,14 +256,11 @@ class GlobalPchPruneTest(unittest.TestCase):
         self.put("src/new/moved.h", "")
         original = '#pragma once\n#include "src/old.h"\n#include "src/moved.h"\n#include "src/current.h"\n'
         self.put(self.pch, original)
-        per_target = "build/gn/pch/per_target/src/src.h"
-        self.put(per_target, '#include "src/old.h"\n')
         changes, removed = self.plan()
         self.assertEqual(changes[self.pch], '#pragma once\n#include "src/current.h"\n')
         self.assertEqual(removed, [(self.pch, "src/old.h"), (self.pch, "src/moved.h")])
-        # Planning (also used by dry-run) never mutates either mode.
+        # Planning (also used by dry-run) never mutates the source.
         self.assertEqual(read(os.path.join(self.root, self.pch)), original)
-        self.assertEqual(read(os.path.join(self.root, per_target)), '#include "src/old.h"\n')
         for path, text in changes.items():
             yamake2gn.write_if_changed(os.path.join(self.root, path), text)
         self.assertEqual(self.plan(), ({}, []))

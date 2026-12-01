@@ -3,9 +3,13 @@ library("compilation") {
 
   deps = [
     # "//library/cpp/json",
+    # "//library/cpp/lwtrace",  # peerdir only
     "//ydb/core/kqp/common/simple",  # peerdir only
-    # "//ydb/core/kqp/query_data",  # peerdir only
+    # "//ydb/core/protos",  # peerdir only
     # "//ydb/core/util",
+    # "//ydb/library/aclib",  # peerdir only
+    # "//ydb/library/actors/core",  # peerdir only
+    # "//yql/essentials/ast",  # peerdir only
     "//yql/essentials/public/issue",  # peerdir only
   ]
 

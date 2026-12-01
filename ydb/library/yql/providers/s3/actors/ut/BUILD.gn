@@ -3,6 +3,7 @@ unittest_executable("ut") {
     "//contrib/libs/apache/arrow",
     "//contrib/libs/protobuf",
     "//library/cpp/testing/unittest",
+    "//ydb/core/fq/libs/events",
     "//ydb/library/actors/testlib",
     "//ydb/library/services",
     "//ydb/library/yql/dq/actors/common",
@@ -11,11 +12,13 @@ unittest_executable("ut") {
     "//ydb/library/yql/providers/common/http_gateway:mock",
     "//ydb/library/yql/providers/common/ut_helpers",
     "//ydb/library/yql/providers/s3/actors",
+    "//ydb/library/yql/providers/s3/actors_factory",
     "//ydb/library/yql/providers/s3/events",
     "//ydb/library/yql/providers/s3/proto",
     "//ydb/library/yql/udfs/common/clickhouse/client",
     "//yql/essentials/minikql",
     "//yql/essentials/minikql:alloc",
+    "//yql/essentials/providers/common/structured_token",
     "//yql/essentials/public/udf/arrow",
     "//yql/essentials/public/udf/service/stub",  # peerdir only
     "//yql/essentials/sql/pg_dummy",  # peerdir only
@@ -25,9 +28,11 @@ unittest_executable("ut") {
     "yql_arrow_column_converters_ut.cpp",
     "yql_arrow_push_down_ut.cpp",
     "yql_s3_actor_stats_ut.cpp",
+    "yql_s3_applicator_actor_ut.cpp",
     "yql_s3_read_actor_retry_ut.cpp",
     "yql_s3_read_actor_ut.cpp",
     "yql_s3_source_queue_ut.cpp",
+    "yql_s3_write_actor_ut.cpp",
   ]
 
   include_dirs = [ "//ydb/library/yql/providers/s3/actors" ]

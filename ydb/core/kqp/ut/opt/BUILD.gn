@@ -12,6 +12,7 @@ unittest_executable("opt") {
     "//ydb/core/tx/datashard",
     "//ydb/core/tx/schemeshard",
     "//ydb/core/tx/tx_proxy:public",
+    "//ydb/library/yql/dq/expr_nodes",
     "//ydb/public/lib/yson_value",
     "//ydb/public/sdk/cpp/src/client/proto",
     "//yql/essentials/ast",

@@ -2,10 +2,8 @@ unittest_executable("new_schemecache_ut") {
   deps = [
     "//contrib/libs/grpc",
     "//contrib/libs/protobuf",
-    "//library/cpp/getopt",  # peerdir only
     "//library/cpp/json",
     "//library/cpp/logger",
-    "//library/cpp/svnversion",  # peerdir only
     "//library/cpp/testing/unittest",
     "//ydb/core/base",
     "//ydb/core/mon",

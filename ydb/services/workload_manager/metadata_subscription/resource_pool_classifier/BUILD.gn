@@ -12,6 +12,7 @@ library("resource_pool_classifier") {
     "//ydb/core/grpc_services",  # peerdir only
     "//ydb/core/protos",
     "//ydb/library/query_actor",
+    # "//ydb/services/metadata",  # peerdir only
     # "//ydb/services/metadata/abstract:request_features",
     "//ydb/services/metadata/initializer",  # peerdir only
     "//ydb/services/workload_manager/actors",

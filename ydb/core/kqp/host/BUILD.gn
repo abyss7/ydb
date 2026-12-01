@@ -32,12 +32,15 @@ library("host") {
     "//ydb/core/kqp/opt/rbo",
     "//ydb/core/kqp/opt:helpers",
     "//ydb/core/kqp/query_compiler",
+    "//ydb/core/kqp/query_compiler/remote_embedder",
     "//ydb/core/kqp/query_data",  # peerdir only
+    # "//ydb/core/kqp/sql",  # peerdir only
     # "//ydb/core/local_indexes/bloom",
     "//ydb/core/path_aliasing",  # peerdir only
     "//ydb/core/protos",
     "//ydb/core/protos/schemeshard",
     # "//ydb/core/tablet_flat/base",
+    "//ydb/core/tx/columnshard/engines/scheme/defaults/common",
     # "//ydb/core/tx/columnshard/engines/storage/indexes/helper",
     # "//ydb/core/tx/columnshard/engines/storage/indexes/min_max/misc",
     "//ydb/core/tx/long_tx_service/public",  # peerdir only
@@ -77,11 +80,6 @@ library("host") {
     "//yql/essentials/providers/pg/provider",
     "//yql/essentials/providers/result/provider",
     # "//yql/essentials/sql",  # peerdir only
-    # "//yql/essentials/sql/v1/lexer/antlr4",  # peerdir only
-    # "//yql/essentials/sql/v1/lexer/antlr4_ansi",  # peerdir only
-    # "//yql/essentials/sql/v1/proto_parser/antlr4",  # peerdir only
-    # "//yql/essentials/sql/v1/proto_parser/antlr4_ansi",  # peerdir only
-    # "//yql/essentials/sql/v1/translation",  # peerdir only
     # "//yql/essentials/utils/log",
     # "//yt/yql/providers/yt/expr_nodes",
     # "//yt/yql/providers/yt/provider",

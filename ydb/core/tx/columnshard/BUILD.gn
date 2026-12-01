@@ -58,6 +58,7 @@ library("columnshard") {
     "//ydb/core/tx/columnshard/engines/reader/common_reader/constructor",
     "//ydb/core/tx/columnshard/engines/scheme",
     # "//ydb/core/tx/columnshard/engines/scheme/tiering",
+    # "//ydb/core/tx/columnshard/engines/storage/data_stats",
     "//ydb/core/tx/columnshard/engines/writer",
     "//ydb/core/tx/columnshard/export/protos",
     "//ydb/core/tx/columnshard/export:common",

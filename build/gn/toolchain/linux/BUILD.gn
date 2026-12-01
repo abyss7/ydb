@@ -74,7 +74,6 @@ template("clang_toolchain") {
 
     tool("cxx") {
       command_launcher = "python3 \"$_post_compile\" \"$_abs_root\" $_pch_launcher_args --time-trace=$time_trace $cc_wrapper --"
-      precompiled_header_type = "gcc"
       depfile = "{{output}}.d"
       command = "$cxx $sysroot -MD -MF $depfile {{defines}} {{include_dirs}} {{cflags}} {{cflags_cc}} -c {{source}} -o {{output}}"
       depsformat = "gcc"

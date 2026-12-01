@@ -5,6 +5,7 @@ library("common") {
     "//ydb/core/tx/columnshard/engines/scheme/defaults/protos",
     "//ydb/library/accessor",
     "//ydb/library/conclusion",
+    "//ydb/public/api/protos",
   ]
 
   deps = [
@@ -12,6 +13,13 @@ library("common") {
     "//ydb/library/actors/core",
     # "//ydb/library/formats/arrow",  # peerdir only
     "//ydb/library/formats/arrow/switch",
+    "//ydb/library/mkql_proto",
+    "//yql/essentials/minikql/dom",
+    # "//yql/essentials/public/decimal",
+    # "//yql/essentials/public/udf",
+    # "//yql/essentials/types/binary_json",
+    "//yql/essentials/types/dynumber",
+    # "//yql/essentials/utils",
   ]
 
   sources = [ "scalar.cpp" ]

@@ -8,11 +8,12 @@ library("compute_actor") {
     "//ydb/core/kqp/federated_query",
     "//ydb/core/kqp/rm_service",
     "//ydb/core/kqp/runtime",
+    # "//ydb/core/kqp/runtime/common",
     "//ydb/core/kqp/runtime/scheduler",
     "//ydb/core/kqp/tracing",
     "//ydb/core/protos",
     # "//ydb/core/scheme",
-    "//ydb/core/sys_view",
+    "//ydb/core/sys_view/scan_factory",
     "//ydb/core/tx/columnshard/hooks/abstract",
     "//ydb/core/tx/datashard",
     "//ydb/core/tx/datashard:range_ops",
@@ -36,6 +37,7 @@ library("compute_actor") {
 
   deps = [
     # "//library/cpp/string_utils/quote",
+    # "//library/cpp/threading/future",
     # "//ydb/core/actorlib_impl",
     # "//ydb/core/engine/minikql",
     "//ydb/core/grpc_services",
@@ -49,6 +51,7 @@ library("compute_actor") {
     "//ydb/library/formats/arrow/protos",
     # "//ydb/library/wilson_ids",
     # "//ydb/library/yql/dq/actors",
+    # "//ydb/library/yql/dq/actors/compute/events",
     "//ydb/library/yql/dq/actors/input_transforms",
     "//ydb/library/yql/dq/comp_nodes",
     "//ydb/library/yql/providers/generic/actors",
@@ -57,6 +60,8 @@ library("compute_actor") {
     # "//ydb/library/yql/providers/solomon/events",
     "//ydb/library/yql/providers/ydb_external/actors",
     "//ydb/library/yql/providers/yt/async_io",
+    # "//ydb/library/yql/public/udf",
+    # "//yql/essentials/minikql",
     # "//yql/essentials/minikql/computation",
   ]
 
@@ -68,6 +73,7 @@ library("compute_actor") {
     "kqp_compute_actor_helpers.cpp",
     "kqp_compute_state.cpp",
     "kqp_pure_compute_actor.cpp",
+    "kqp_remote_embedder_stage.cpp",
     "kqp_scan_common.cpp",
     "kqp_scan_compute_actor.cpp",
     "kqp_scan_compute_manager.cpp",

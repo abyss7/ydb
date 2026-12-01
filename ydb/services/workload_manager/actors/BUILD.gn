@@ -16,7 +16,11 @@ library("actors") {
     "//ydb/core/kqp/common/events",
     # "//ydb/core/kqp/common/simple",
     # "//ydb/core/kqp/runtime/scheduler",  # peerdir only
+    # "//ydb/core/protos/schemeshard",  # peerdir only
+    # "//ydb/core/tx/schemeshard",  # peerdir only
     # "//ydb/core/tx/tx_proxy",  # peerdir only
+    # "//ydb/library/query_actor",  # peerdir only
+    # "//ydb/library/table_creator",  # peerdir only
     "//ydb/services/workload_manager/common",
     "//ydb/services/workload_manager/tables",
   ]

@@ -27,7 +27,6 @@ library("persqueue_v0") {
     # "//ydb/core/tx/scheme_cache",
     # "//ydb/core/tx/tx_proxy",  # peerdir only
     # "//ydb/core/tx/tx_proxy:public",
-    # "//ydb/library/aclib",  # peerdir only
     # "//ydb/library/actors/interconnect",
     "//ydb/library/persqueue/deprecated/read_batch_converter",
     # "//ydb/library/persqueue/topic_parser",
@@ -42,7 +41,6 @@ library("persqueue_v0") {
     # "//ydb/services/lib/sharding",
     # "//ydb/services/metadata",
     # "//ydb/services/metadata/manager",
-    # "//ydb/services/persqueue_v1",  # link slot
     "//ydb/services/persqueue_v1/actors",
   ]
 

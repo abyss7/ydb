@@ -38,6 +38,7 @@ library("basics") {
     "//ydb/core/quoter",
     "//ydb/core/quoter/public",
     "//ydb/core/statistics/service",
+    "//ydb/core/sys_view",
     "//ydb/core/sys_view/service",
     # "//ydb/core/tx",
     "//ydb/core/tx/columnshard",

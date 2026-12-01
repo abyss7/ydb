@@ -49,14 +49,6 @@ common; the dirs of the groups gone are removed. Last, gn gen of the tree in
 a temporary dir: each C++ file of the baseline has the PCH of its group and
 the flags of its PCH.
 
-With --per-target, for pch_mode = "per_target" (a developer's incremental
-build: the builds from scratch are not counted, q = 0): each target its own
-PCH, the headers adding most to G in its files -- a commit changing one
-rebuilds all its files -- if it gains enough; the same checks, a group being
-a target; it writes pch_targets of targets.gni and a <dir>/<name>.h per
-target, removes the ones of the targets gone; gn gen with pch_mode =
-"per_target". The data of "global" stays as it is.
-
 Nothing is written if the checks leave a PCH to fewer than half the targets
 having one before them; //build/gn/pch is put back as it was if writing it
 or gn gen fails.
@@ -66,7 +58,7 @@ tree (HEAD and the changes, this script aside), main and options (--fresh:
 from the start); the checks of a group done before are taken as they went.
 The output also goes to <cache dir>/logs/<time>.log.
 
-Usage: pch_update.py --baseline <out> [--per-target] [--targets all tests]
+Usage: pch_update.py --baseline <out> [--targets all tests]
                      [--q 0] [--max-group-files 500]
                      [--max-missing-traces 0.01] [-j N] [--check-jobs N]
                      [--main-ref origin/main] [--cache-dir ~/.cache/pch_update]
@@ -106,7 +98,6 @@ _GEN = "<out>/gen/"
 _UTIL = "//util:util"
 _PCH_DIR = "build/gn/pch"
 _GLOBAL_DIR = os.path.join(_PCH_DIR, "global")          # pch_mode = "global": groups.gni, <name>/pch.h
-_PER_TARGET_DIR = os.path.join(_PCH_DIR, "per_target")  # pch_mode = "per_target": targets.gni, <dir>/<name>.h
 _INCLUDE_RE = re.compile(r'^\s*#\s*include\s*([<"])([^>"]+)[>"]')
 _TOP_HEADERS = 20
 _HISTORY_WEEKS = 4
@@ -1020,11 +1011,6 @@ _TOP_DIRS = 4
 _TOP_ROOTS = 3
 _REASONS = ("files without PCH", "changes often", "few files for the load cost", "includes such headers",
             "dropped by the checks")
-# --per-target: a developer's incremental build -- the builds from scratch
-# not counted -- and the least G a target's own PCH is written for
-_Q_PER_TARGET = 0.0
-_MIN_TARGET_G = 10**6           # us of G
-_TOP_TARGETS = 25               # rows of the report
 
 
 def strong_components(children):
@@ -1675,45 +1661,6 @@ def pool_model(m, targets, q):
     return sub
 
 
-def target_model(m, target):
-    """The model of the files of one target (--per-target)."""
-    return pool_model(m, [target], _Q_PER_TARGET)
-
-
-def target_selection(m, target, banned=None):
-    """The PCH of a target of its own, if it gains _MIN_TARGET_G: else None.
-    A target whose files would not gain it with all they parse in it and
-    nothing changing is not looked at."""
-    _, own_of, _ = by_file(m)
-    bound = sum(sum(own_of[t]) * m["ntotal"][t] for t in m["files_of"][target]) / max(m["ncommits"], 1)
-    if bound < _MIN_TARGET_G:
-        return None
-    sel = Selection(target_model(m, target), set([target]), banned)
-    return sel if sel.value >= _MIN_TARGET_G else None
-
-
-def per_target_groups(args, base):
-    """--per-target: a group of each target gaining from a PCH of its own."""
-    log("selecting the PCH of each target...")
-    target_of = base["target_of"]
-    m = build_model(base)
-    contrib, contrib_bans = no_util(base, m)
-    base.update(contrib=contrib, contrib_bans=contrib_bans, per_target=True)
-    banned = banned_units(m, set(m["comp"][h] for h in contrib_bans))
-    found, considered = [], 0
-    for n, class_objs in enumerate(base["classes"], 1):
-        for target in sorted(set(target_of[o] for o in class_objs if not target_of[o].endswith(_ENUM_OBJS))):
-            considered += 1
-            sel = target_selection(m, target, banned if target in contrib else None)
-            if sel is not None:
-                found.append((n, sel))
-    base.update(model=m, found=found)
-    print("%-18s%d of %d targets gain %s+ per build from a PCH of their own (q = %g)" % (
-        "per target:", len(found), considered, duration(_MIN_TARGET_G), _Q_PER_TARGET))
-    report_groups(base, "targets")
-    return True
-
-
 def selection_roots(base, m, sel):
     """The headers a PCH includes: of the units no selected unit includes,
     the headers compiling alone."""
@@ -1763,24 +1710,18 @@ def report_groups(base, title):
     print("  #   class targets   files headers   roots      pch    start commits     cold     warm        G")
     base["groups"] = []
     details = []
-    # --per-target: a group is a target, the ones of the most G shown
-    per_target = base.get("per_target")
-    shown = set(sorted(range(len(found)), key=lambda g: -found[g][1].value)[:_TOP_TARGETS]
-                if per_target else range(len(found)))
     for g, (n, sel) in enumerate(found, 1):
         hs = [h for h in range(len(names)) if sel.selected[comp[h]]]
         roots = selection_roots(base, m, sel)
         base["groups"].append({"class": n, "targets": sorted(sel.members), "headers": [names[h] for h in hs],
                                "roots": [names[h] for h in roots]})
-        if g - 1 not in shown:
-            continue
         value, cold, warm = sel.evaluate(sel.parse, sel.build, len(sel.hit), sel.hit_c,
                                          sel.nonhit_p, sel.nonhit_n, sel.ready)
         print("  %-3d %5d %7d %7d %7d %7d %8s %8s %7d %8s %8s %8s%s" % (
             g, n, len(sel.members), sel.n_cons, len(hs), len(roots), duration(sel.build),
             duration(sel.ready + sel.build), len(sel.hit), hours(cold), hours(warm), hours(value),
             "  contrib" if is_contrib(base, sel) else ""))
-        dirs = collections.Counter(t if per_target else "/".join(t.split(":")[0].split("/")[:4])
+        dirs = collections.Counter("/".join(t.split(":")[0].split("/")[:4])
                                    for t in sel.members)
         root_parse = []
         for h in roots:
@@ -1791,10 +1732,6 @@ def report_groups(base, title):
             g, ", ".join("%s %d" % kv for kv in dirs.most_common(_TOP_DIRS)),
             ", ..." if len(dirs) > _TOP_DIRS else "",
             ", ".join("%s %s" % (display(names[h]), hours(us)) for us, h in root_parse[:_TOP_ROOTS])))
-    if len(shown) < len(found):
-        print("  ... %d more, G %s down to %s" % (
-            len(found) - len(shown), hours(min(found[g][1].value for g in shown)),
-            hours(min(sel.value for _, sel in found))))
     print("%s: targets by dir; roots of the most parse:" % title)
     for line in details:
         print(line)
@@ -1805,15 +1742,6 @@ def report_groups(base, title):
     for h, us in residual.most_common(_TOP_RESIDUAL):
         print("  %-60s %8s %7d   %s" % (display(names[h]), hours(us), residual_files[h],
                                        residual_reason[h].most_common(1)[0][0]))
-
-    if per_target:
-        # the targets of their own PCH now
-        now = set(t for _, ts in gni_lists(os.path.join(_ROOT, _TARGETS_GNI), "pch_targets") for t in ts)
-        new = set(t for _, sel in found for t in sel.members)
-        print("current pch_targets: %d; kept %d, new %d, gone %d%s" % (
-            len(now), len(now & new), len(new - now), len(now - new),
-            (", e.g. " + ", ".join(sorted(now - new)[:3])) if now - new else ""))
-        return
 
     # the includes of the PCH of //build/gn/pch/global now
     print("current PCH (includes: in each group, in none):")
@@ -2290,8 +2218,7 @@ def check_round(args, base, groups, tmp):
     passed = base.setdefault("passed_with", {})     # file -> (probe key, headers) it passed with
     skipped = collections.Counter()                 # group -> files passed before
     executor = concurrent.futures.ProcessPoolExecutor(args.check_jobs)
-    # a few groups at a time, their files removed when their runs are done:
-    # a PCH per target, all of them at once, do not fit on the disk
+    # Bound probe disk usage by removing each finished batch.
     queue = collections.deque(sorted(g for g in probes if g not in hits))
     in_flight = collections.Counter()           # group -> runs not done
     window = 2 * args.check_jobs
@@ -2845,7 +2772,6 @@ def checks(args, base):
         return a >= b
 
     groups = dict(enumerate(base["found"]))     # id -> (class, selection)
-    per_target = base.get("per_target")         # a group is a target, its selection of its files
     # what the checks found stays with the targets: a group made again of
     # them has no PCH with the headers dropped for them or breaking them; the
     # targets moved for a -D go together
@@ -2913,12 +2839,7 @@ def checks(args, base):
                     examples.setdefault("failed", r["failed"])
                     fail_kinds[failure_kind(r["failed"])] += 1
                     failed.add(checked[g])
-                    if per_target:
-                        # a PCH of the target's own failing: no other to try
-                        no_pch |= sel.members
-                        no_pch_why[failure_kind(r["failed"])] += len(sel.members)
-                    else:
-                        leftovers[n] |= sel.members
+                    leftovers[n] |= sel.members
                     del groups[g]
                     continue
                 ban = set()
@@ -2992,15 +2913,9 @@ def checks(args, base):
             for g in sorted(changed):
                 n, sel = groups[g][:2]
                 members = groups[g][2] if len(groups[g]) > 2 else sel.members
-                if per_target and not members:
-                    leftovers[n] |= sel.members
-                    del groups[g]
-                    continue
-                # --per-target, --max-group-files: the model of the files of the group
-                own = target_model(m, next(iter(members))) if per_target else \
-                    pool_model(m, members, m["q"]) if m["max_group_files"] else m
+                own = pool_model(m, members, m["q"]) if m["max_group_files"] else m
                 new = shrunk(own, members, had[g], bans(m, group_bans(members)))
-                kept = new.members if new.value >= (_MIN_TARGET_G if per_target else _MIN_GROUP_G) else set()
+                kept = new.members if new.value >= _MIN_GROUP_G else set()
                 leftovers[n] |= sel.members - kept
                 if kept:
                     groups[g] = (n, new)
@@ -3028,10 +2943,7 @@ def checks(args, base):
                 for target in sorted(targets - no_pch):
                     parts[(frozenset(target_bans[target]), frozenset(moved_for[target]))].append(target)
                 for (hs, _), part in sorted(parts.items(), key=lambda kv: kv[1][0]):
-                    if per_target:
-                        sels = [sel for sel in (target_selection(m, t, bans(m, hs)) for t in part) if sel]
-                    else:
-                        sels = class_groups(m, part, bans(m, hs), contrib=set(part) <= contrib)
+                    sels = class_groups(m, part, bans(m, hs), contrib=set(part) <= contrib)
                     for sel in sels:
                         sig = signature(sel)
                         if sig in failed or sig in seen and sig not in clean:
@@ -3089,7 +3001,6 @@ def checks(args, base):
 
 _GROUPS_GNI = os.path.join(_GLOBAL_DIR, "groups.gni")
 _CONTRIB = "contrib"            # the name of the group of the targets without //util
-_TARGETS_GNI = os.path.join(_PER_TARGET_DIR, "targets.gni")
 _ENUM_EXCLUDE_GNI = os.path.join(_GLOBAL_DIR, "enum_serialization.gni")
 _WRITTEN = "written by build/gn/scripts/pch_update.py"
 _GNI_NAME_RE = re.compile(r'^\s*name = "([^"]*)"\s*$')
@@ -3377,70 +3288,6 @@ def write(args, base):
     return not problems
 
 
-_PCH_TARGETS_RE = re.compile(r"^pch_targets = \[.*?\]\n", re.M | re.S)   # labels have no ]
-
-
-def target_header(label):
-    """The PCH of a target of pch_targets: //build/gn/pch/per_target/<dir>/<name>.h."""
-    d, _, name = label[2:].partition(":")
-    return os.path.join(_PER_TARGET_DIR, d, name + ".h")
-
-
-def write_per_target(args, base):
-    """--per-target: writes pch_targets of //build/gn/pch/per_target/targets.gni and the
-    PCH of each, <dir>/<name>.h; removes the PCH of the targets gone. The
-    data of pch_mode = "global" stays."""
-    names = base["header_names"]
-    written, problems = {}, collections.defaultdict(list)
-    for n, sel in [g[:2] for g in base["found"]]:
-        if sel.value < _MIN_TARGET_G:
-            continue
-        target = next(iter(sel.members))
-        _, roots, _, _ = group_inputs(base, sel)
-        if not roots:
-            problems["targets with no header"].append(target)
-            continue
-        written[target] = roots
-    before = set(t for _, ts in gni_lists(os.path.join(_ROOT, _TARGETS_GNI), "pch_targets") for t in ts)
-
-    path = os.path.join(_ROOT, _TARGETS_GNI)
-    with open(path, encoding="utf-8") as f:
-        text = f.read()
-    listed = gn_list("pch_targets", sorted(written), 0)
-    if _PCH_TARGETS_RE.search(text):
-        text = _PCH_TARGETS_RE.sub(lambda _: listed, text, count=1)
-    else:
-        text = listed + "\n" + text
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(text)
-    for target, roots in sorted(written.items()):
-        header = os.path.join(_ROOT, target_header(target))
-        os.makedirs(os.path.dirname(header), exist_ok=True)
-        with open(header, "w", encoding="utf-8") as f:
-            f.write("// %s\n#pragma once\n\n" % _WRITTEN)
-            for h in roots:
-                f.write("#include %s\n" % spelling(base, names[h]))
-
-    # the PCH of the targets gone, and the dirs they leave empty
-    pch_dir = os.path.join(_ROOT, _PER_TARGET_DIR)
-    gone = sorted(before - set(written))
-    for target in gone:
-        header = os.path.join(_ROOT, target_header(target))
-        if os.path.exists(header):
-            os.remove(header)
-        d = os.path.dirname(header)
-        while d != pch_dir and os.path.isdir(d) and not os.listdir(d):
-            os.rmdir(d)
-            d = os.path.dirname(d)
-    base["written"] = dict((t, set([t])) for t in written)
-    print("write:            pch_targets %d of %d (G %s+), headers included %d; before %d: kept %d, new %d, removed %d" % (
-        len(written), len(base["found"]), duration(_MIN_TARGET_G), sum(len(r) for r in written.values()),
-        len(before), len(before & set(written)), len(set(written) - before), len(gone)))
-    for what, examples in sorted(problems.items()):
-        print("  %d %s, e.g. %s" % (len(examples), what, examples[0]))
-    return not problems
-
-
 # =============================================================================
 # gn gen
 # =============================================================================
@@ -3449,15 +3296,6 @@ _PCH_MODE_RE = re.compile(r"^\s*pch_mode\s*=")
 _OUTPUT_RE = re.compile(r"\s-o\s+(\S+)")
 _INCLUDE_PCH_RE = re.compile(r"-include-pch\s+\S*/pch_([^/\s]+)\.pch")
 _PCH_SOURCE_RE = re.compile(r"(?:^|/)%s/([^/]+)/pch\.cc$" % re.escape(_GLOBAL_DIR))
-# --per-target: the PCH a target compiles, obj/build/gn/pch/per_target/<dir>/<output
-# name>.<name>.h.h-cc.gch of //build/gn/pch/per_target/<dir>/<name>.h, a file includes
-# as .../<name>.h.h-cc
-_TARGET_PCH_BUILD_RE = re.compile(r"^build obj/%s/(\S+)/[^/\s]*\.([^./\s]+)\.h\.h-cc\.gch: " % re.escape(_PER_TARGET_DIR),
-                                  re.M)
-_TARGET_PCH_INCLUDE_RE = re.compile(r"-include\s+\S*?obj/%s/(\S+)/[^/\s]*\.([^./\s]+)\.h\.h-cc(?:\s|$)"
-                                    % re.escape(_PER_TARGET_DIR))
-# an -include of the driver: clang takes the PCH only of the first one
-_DRIVER_INCLUDE_RE = re.compile(r"(?<!-Xclang)\s-include\s+(\S+)")
 _PCH_FLAGS_GNI = os.path.join(_GLOBAL_DIR, "pch_flags.gni")
 _TOP_GN_ERROR = 10
 
@@ -3465,11 +3303,7 @@ _TOP_GN_ERROR = 10
 def gn_gen(args, base):
     """gn gen of this tree with the args of --baseline but pch_mode =
     "global" in a temporary dir: each C++ file of the baseline has the PCH of
-    the group written for its target, each PCH the flags of its files.
-    --per-target: pch_mode = "per_target", each C++ file has the PCH of its
-    target if one was written for it, each such target compiles its PCH."""
-    per_target = base.get("per_target")
-    mode = "per_target" if per_target else "global"
+    the group written for its target, each PCH the flags of its files."""
     build_dir = base["build_dir"]
     with open(os.path.join(build_dir, "build.ninja"), encoding="utf-8") as f:
         m = re.search(r"^rule gn\n\s*command = (.*)$", f.read(), re.M)
@@ -3481,7 +3315,7 @@ def gn_gen(args, base):
         with open(os.path.join(build_dir, "args.gn"), encoding="utf-8") as f:
             lines = [line for line in f if not _PCH_MODE_RE.match(line)]
         with open(os.path.join(out, "args.gn"), "w", encoding="utf-8") as f:
-            f.write("".join(lines) + 'pch_mode = "%s"\n' % mode)
+            f.write("".join(lines) + 'pch_mode = "global"\n')
         start = time.time()
         r = subprocess.run([gn, "--root=" + _ROOT, "-q"] + extra + ["gen", out], stdout=subprocess.PIPE,
                            stderr=subprocess.STDOUT, universal_newlines=True, errors="replace")
@@ -3493,14 +3327,6 @@ def gn_gen(args, base):
             return False
         with open(os.path.join(out, "compile_commands.json"), encoding="utf-8") as f:
             commands = json.load(f)
-        # --per-target: compile_commands.json has no compile of a PCH, the manifest has
-        compiled = set()
-        if per_target:
-            for d, _, fs in os.walk(out):
-                for name in fs:
-                    if name.endswith(".ninja"):
-                        with open(os.path.join(d, name), encoding="utf-8", errors="replace") as f:
-                            compiled.update("//%s:%s" % m.groups() for m in _TARGET_PCH_BUILD_RE.finditer(f.read()))
     finally:
         shutil.rmtree(out, ignore_errors=True)
 
@@ -3517,8 +3343,6 @@ def gn_gen(args, base):
     target_of, compiler = base["target_of"], base["compiler"]
     pch_flags, files = {}, {}                   # group -> (flags, -D); obj -> (pch, flags, -D)
     inputs_bad = {}                             # group -> what of groups.gni its PCH lacks
-    if per_target:
-        return target_pch_as_written(base, commands, compiled, took)
     pch_only = pch_only_flags()
     for c in commands:
         command = c["command"]
@@ -3583,54 +3407,6 @@ def gn_gen(args, base):
     for g, lack in sorted(inputs_bad.items()):
         print("  group %s: PCH lacks %d of the -D and include dirs the checks built it with, e.g. %s" % (g, len(lack), lack[0]))
     return not wrong and not flags_bad and not inputs_bad and set(pch_flags) >= set(base["written"])
-
-
-def target_pch_as_written(base, commands, compiled, took):
-    """--per-target, of gn_gen(): the files with the PCH of their target as
-    written, the targets of `compiled` compiling theirs."""
-    target_of, compiler = base["target_of"], base["compiler"]
-    files = {}                                  # obj -> target of its PCH
-    not_first = collections.defaultdict(list)   # target -> (file, the -include before its PCH)
-    for c in commands:
-        command = c["command"]
-        if compiler not in command:
-            continue
-        o = _OUTPUT_RE.search(command)
-        if o and o.group(1) in target_of:
-            p = _TARGET_PCH_INCLUDE_RE.search(command)
-            files[o.group(1)] = "//%s:%s" % p.groups() if p else None
-            first = p and _DRIVER_INCLUDE_RE.search(command, 0, p.start())
-            if first:
-                not_first[target_of[o.group(1)]].append((o.group(1), first.group(1)))
-    written = base["written"]
-    wrong = collections.defaultdict(list)       # target -> (file, predicted, got)
-    no_hook, elsewhere = set(), set()
-    for obj, target in target_of.items():
-        if obj not in files:
-            elsewhere.add(target)               # another toolchain
-            continue
-        want = target if target in written else None
-        if files[obj] is None and want is not None:
-            no_hook.add(target)                 # its template takes no PCH (static_library ...)
-        elif files[obj] != want:
-            wrong[target].append((obj, want, files[obj]))
-    targets = set(target_of.values())
-    print("gn gen:           ok in %s; PCH as predicted %d of %d targets (no PCH by template %d, "
-          "other toolchains %d); PCH compiled %d of %d targets written" % (
-              duration(took), len(targets) - len(wrong) - len(no_hook - set(wrong)), len(targets),
-              len(no_hook - set(wrong)), len(elsewhere - set(wrong) - no_hook),
-              len(compiled & set(written)), len(written)))
-    for target, bad in sorted(wrong.items())[:_TOP_GN_ERROR]:
-        obj, want, got = bad[0]
-        print("  %s: %s has PCH %s, predicted %s" % (target, display(obj), got, want))
-    for target in sorted(no_hook)[:_TOP_GN_ERROR]:
-        print("  %s: no PCH, its template takes none" % target)
-    for target in sorted(set(written) - compiled)[:_TOP_GN_ERROR]:
-        print("  %s: no compile of its PCH" % target)
-    for target, bad in sorted(not_first.items())[:_TOP_GN_ERROR]:
-        print("  %s: %d files -include %s before the PCH, clang takes no PCH, e.g. %s" % (
-              target, len(bad), bad[0][1], display(bad[0][0])))
-    return not wrong and not no_hook and not not_first and set(written) <= compiled
 
 
 # =============================================================================
@@ -3789,9 +3565,6 @@ def run_steps(args, base, steps):
     return True
 
 
-_PER_TARGET_STEP = "-per-target"
-
-
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--baseline", required=True, help='build dir with pch_mode = "none", time_trace = "json", "lz4" or "zstd"')
@@ -3803,11 +3576,8 @@ def main():
     ap.add_argument("--check-jobs", type=int, default=min(24, multiprocessing.cpu_count()),
                     help="compilers checking the PCH")
     ap.add_argument("--main-ref", default="origin/main", help="main, for the merge base of HEAD")
-    ap.add_argument("--per-target", action="store_true",
-                    help="a PCH of its own for each target gaining from one, for pch_mode = \"per_target\"")
     ap.add_argument("--q", type=float, default=0.0,
-                    help="share of the builds from scratch in G: 0 the incremental ones only, 0.1 a CI's (not "
-                         "--per-target, always 0)")
+                    help="share of the builds from scratch in G: 0 the incremental ones only, 0.1 a CI's")
     ap.add_argument("--max-group-files", type=int, default=500,
                     help="C++ files of a group at most: a header of its PCH changing rebuilds them; the targets "
                          "packed by their dirs into parts of that many files, groups formed in each; 0: no limit")
@@ -3821,16 +3591,16 @@ def main():
     if ok:
         base["state_key"] = state_key(args, base)
         sys.stdout.take()                       # of this run: not a report of the steps
-        # the steps from the groups on are saved for each mode and its options
-        args.mode = mode = _PER_TARGET_STEP if args.per_target else "-q%g-files%d" % (args.q, args.max_group_files)
+        # the steps from the groups on are saved for each combination of options
+        args.mode = mode = "-q%g-files%d" % (args.q, args.max_group_files)
         ok = False
         try:
             ok = run_steps(args, base, [
                 ("traces", traces, True), ("history", history, True), ("flag_classes", flag_classes, True),
                 ("header_facts", header_facts, True),
-                ("groups" + mode, per_target_groups if args.per_target else groups, True),
+                ("groups" + mode, groups, True),
                 ("checks" + mode, checks, False), ("copy_pch_dir", copy_pch_dir, False),
-                ("write" + mode, write_per_target if args.per_target else write, False),
+                ("write" + mode, write, False),
                 ("gn_gen" + mode, gn_gen, False)])
         finally:
             put_back_pch_dir(base, ok)

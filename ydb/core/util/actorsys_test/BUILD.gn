@@ -23,7 +23,6 @@ library("actorsys_test") {
     # "//ydb/core/driver_lib/version",  # peerdir only
     # "//ydb/core/grpc_services",
     "//ydb/core/tx/scheme_board",
-    "//ydb/core/util",
     # "//ydb/library/actors/wilson",  # peerdir only
     # "//ydb/library/yverify_stream",  # peerdir only
   ]

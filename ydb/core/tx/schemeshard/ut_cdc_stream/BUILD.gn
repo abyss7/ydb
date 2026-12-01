@@ -1,9 +1,10 @@
 unittest_executable("ut_cdc_stream") {
   deps = [
-    "//contrib/libs/protobuf",
     "//library/cpp/json",
     "//ydb/core/base",
     "//ydb/core/metering",
+    "//ydb/core/persqueue/events",
+    "//ydb/core/persqueue/writer",
     "//ydb/core/testlib/actors",
     "//ydb/core/testlib/default",  # peerdir only
     "//ydb/core/tx/schemeshard",

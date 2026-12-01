@@ -11,6 +11,7 @@ library("core") {
     "//library/cpp/monlib/service",
     "//library/cpp/monlib/service/pages",
     "//library/cpp/svnversion",
+    # "//library/cpp/threading/atomic_shared_ptr",
     # "//library/cpp/threading/chunk_queue",
     "//library/cpp/threading/future",
     "//library/cpp/time_provider",

@@ -12,12 +12,9 @@ library("service") {
   deps = [
     # "//ydb/core/base",
     # "//ydb/core/cms/console/events",
-    # "//ydb/core/kqp/common",  # peerdir only
-    # "//ydb/core/kqp/runtime",  # peerdir only
     # "//ydb/core/kqp/runtime/scheduler",
     "//ydb/core/mind:tenant_node_enumeration",
     "//ydb/core/protos",
-    # "//ydb/library/aclib",  # peerdir only
     # "//ydb/library/actors/interconnect",
     # "//ydb/services/metadata",
     "//ydb/services/workload_manager",

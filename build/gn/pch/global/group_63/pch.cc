@@ -38,7 +38,6 @@
 #include "ydb/core/tx/columnshard/engines/storage/granule/portion_interval_tree.h"
 #include "ydb/core/tx/columnshard/operations/manager.h"
 #include "ydb/core/tx/columnshard/splitter/blob_info.h"
-#include "ydb/core/tx/columnshard/counters/portion_index.h"
 #include "ydb/core/tx/columnshard/engines/storage/actualizer/counters/counters.h"
 #include "ydb/core/tx/columnshard/operations/write_task.h"
 #include "ydb/core/tx/columnshard/engines/snapshot_holders.h"

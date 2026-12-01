@@ -12,6 +12,7 @@ library("columns") {
     # "//ydb/core/formats/arrow/accessor/common",
     "//ydb/core/scheme",
     # "//ydb/core/tx/schemeshard",
+    # "//ydb/library/formats/arrow",
     "//yql/essentials/minikql",
   ]
 

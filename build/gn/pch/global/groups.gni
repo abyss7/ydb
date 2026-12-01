@@ -7306,7 +7306,6 @@ pch_groups = [
       "//ydb/public/lib/ut_helpers:ut_helpers",
       "//ydb/public/sdk/cpp/src/client/impl/internal/plain_status:plain_status",
       "//ydb/services/deprecated/persqueue_v0/api/grpc:grpc",
-      "//ydb/services/lib/actors:monitoring_settings",
     ]
     deps = [
       "//ydb/public/api/protos/annotations:annotations_codegen",

@@ -1,0 +1,11 @@
+library("remote_embedder") {
+  public_deps = [ "//yql/essentials/ast" ]
+
+  deps = [
+    "//yql/essentials/core",
+    "//yql/essentials/providers/common/structured_token",
+    "//yql/essentials/public/issue/protos",
+  ]
+
+  sources = [ "secrets.cpp" ]
+}

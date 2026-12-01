@@ -14,7 +14,6 @@ library("initializer") {
 
   deps = [
     "//ydb/core/grpc_services",  # peerdir only
-    # "//ydb/core/grpc_services/base",  # peerdir only
     "//ydb/core/grpc_services/local_rpc",
     # "//ydb/services/metadata",
   ]

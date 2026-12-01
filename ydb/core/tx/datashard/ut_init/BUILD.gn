@@ -8,6 +8,7 @@ unittest_executable("ut_init") {
     "//ydb/core/kqp/ut/common",  # peerdir only
     "//ydb/core/scheme",
     "//ydb/core/tablet",
+    "//ydb/core/tablet_flat",
     "//ydb/core/testlib",
     "//ydb/core/testlib/default",  # peerdir only
     "//ydb/core/tx",  # peerdir only

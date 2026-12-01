@@ -10,6 +10,7 @@ library("common") {
     # "//library/cpp/yson",
     # "//library/cpp/yson/node",
     # "//ydb/core/base",
+    # "//ydb/core/kqp/expr_nodes",
     # "//ydb/core/kqp/federated_query",
     "//ydb/core/testlib",
     "//ydb/core/tx/columnshard/test_helper",
@@ -25,6 +26,7 @@ library("common") {
     # "//ydb/public/sdk/cpp/src/client/scheme",
     # "//ydb/public/sdk/cpp/src/client/table",
     # "//ydb/public/sdk/cpp/src/client/types",
+    # "//yql/essentials/core",
     # "//yql/essentials/core/issue",
   ]
 
@@ -43,7 +45,6 @@ library("common") {
     "//ydb/library/yql/udfs/digest",  # peerdir only
     # "//ydb/public/sdk/cpp/src/client/proto",
     # "//ydb/public/sdk/cpp/src/client/topic",  # peerdir only
-    # "//yql/essentials/core",
     "//yql/essentials/minikql/invoke_builtins",
     # "//yql/essentials/parser/pg_wrapper",
     # "//yql/essentials/public/udf",

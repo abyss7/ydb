@@ -1,0 +1,33 @@
+unittest_executable("ut") {
+  deps = [
+    "//contrib/libs/apache/arrow",
+    "//library/cpp/testing/unittest",
+    "//ydb/core/formats/arrow/accessor/composite",
+    "//ydb/core/formats/arrow/accessor/dictionary",
+    "//ydb/core/tx/columnshard/counters",
+    "//ydb/core/tx/columnshard/engines",  # peerdir only
+    "//ydb/core/tx/columnshard/engines/changes/compaction:abstract",
+    "//ydb/core/tx/columnshard/engines/changes/compaction:dictionary",  # peerdir only
+    "//ydb/core/tx/columnshard/engines/portions",
+    "//ydb/core/tx/columnshard/test_helper",
+    "//yql/essentials/sql/pg_dummy",  # peerdir only
+    "//yql/essentials/udfs/common/json2",  # peerdir only
+  ]
+
+  sources = [ "merger_ut.cpp" ]
+
+  include_dirs =
+      [ "//ydb/core/tx/columnshard/engines/changes/compaction/dictionary" ]
+
+  link_select = [
+    "YqlServicePolicy=exception_policy",
+    "allocator=tcmalloc",
+    "minikql_codegen=llvm16",
+    "retro_spans=spans",
+    "topic_rpc=persqueue_v1",
+    "wasm=engine",
+    "yql_pg_runtime=pg_dummy",
+    "yql_pg_sql_translator=pg_dummy",
+    "yt_codegen=llvm16",
+  ]
+}

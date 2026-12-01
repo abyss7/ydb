@@ -17,6 +17,7 @@ unittest_executable("ut") {
     "//contrib/libs/zstd",
     "//library/cpp/digest/crc32c",
     "//library/cpp/json",
+    "//library/cpp/logger",
     "//library/cpp/monlib/service",
     "//library/cpp/protobuf/json",
     "//library/cpp/resource",

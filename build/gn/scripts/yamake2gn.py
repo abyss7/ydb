@@ -3551,12 +3551,8 @@ def mark_test_only(root, rendered, node_module, test_mods):
     return out, test, edge_only, conflicts
 
 
-PCH_DIR = "build/gn/pch"
-PCH_PER_TARGET_DIR = PCH_DIR + "/per_target"
-PCH_GLOBAL_DIR = PCH_DIR + "/global"
-PCH_TARGETS = PCH_PER_TARGET_DIR + "/targets.gni"   # pch_mode "per_target": the PCH of //<dir>:<name> is <dir>/<name>.h
+PCH_GLOBAL_DIR = "build/gn/pch/global"
 PCH_GROUPS = PCH_GLOBAL_DIR + "/groups.gni"         # pch_mode "global": the PCH of group <name> is <name>/pch.cc
-_PCH_LIST_RE = re.compile(r'\bpch_targets\s*=\s*\[([^\]]*)\]')
 _PCH_GROUP_RE = re.compile(r'\bname\s*=\s*"([^"]+)"\s*(?:parent\s*=\s*"[^"]+"\s*)?'
                            r'targets\s*=\s*\[([^\]]*)\]')
 _QUOTED_LABEL_RE = re.compile(r'"(//[^"]+)"')
@@ -3639,11 +3635,7 @@ def prune_global_pch(root, mods, generated, external):
 
 
 def stale_pch(root, rendered):
-    """[(mode, label or file, why)] of build/gn/pch, both PCH modes at once (the
-    mode is chosen per build dir, in args.gn): a target of pch_targets or an
-    exact target of a group there is no more (folded into another one,
-    renamed), a target with no header or a group with no source, or a file of
-    build/gn/pch no mode uses -- the PCH would silently not apply."""
+    """Report missing exact group targets, missing group sources and unassigned global PCH files."""
     out, wanted, files = [], set(), {}
 
     def missing_target(label):
@@ -3657,22 +3649,16 @@ def stale_pch(root, rendered):
         if not os.path.exists(os.path.join(root, rel)):
             out.append((mode, item, "no file " + rel))
 
-    m = _PCH_LIST_RE.search(read_text(os.path.join(root, PCH_TARGETS)) or "")
-    for label in _QUOTED_LABEL_RE.findall(m.group(1) if m else ""):
-        d, name = _label_node(label, "")
-        if missing_target(label):
-            out.append(("per_target", label, "no such target"))
-        need("per_target", label, os.path.join(PCH_PER_TARGET_DIR, d, name + ".h"))
     for group, targets in _PCH_GROUP_RE.findall(read_text(os.path.join(root, PCH_GROUPS)) or ""):
         need("global", "group " + group, os.path.join(PCH_GLOBAL_DIR, group, "pch.cc"))
         for label in _QUOTED_LABEL_RE.findall(targets):
             if "*" not in label and missing_target(label):
                 out.append(("global", label, "no such target (group %s)" % group))
-    for d, _, fs in os.walk(os.path.join(root, PCH_DIR)):
+    for d, _, fs in os.walk(os.path.join(root, PCH_GLOBAL_DIR)):
         for f in fs:
             rel = os.path.relpath(os.path.join(d, f), root)
             if f.endswith((".h", ".cc")) and rel not in wanted:
-                out.append(("unused", rel, "in no PCH mode"))
+                out.append(("unused", rel, "in no PCH group"))
     return out
 
 
@@ -4341,7 +4327,7 @@ class Report:
             for l in self.pruned:
                 print("  %s" % l, file=o)
         if self.pch_stale:
-            print("\nERROR: PCH of build/gn/pch that applies to nothing (%s, %s):" % (PCH_TARGETS, PCH_GROUPS), file=o)
+            print("\nERROR: PCH of build/gn/pch that applies to nothing (%s):" % PCH_GROUPS, file=o)
             for mode, x, why in self.pch_stale:
                 print("  %-10s %-58s %s" % (mode, x, why), file=o)
         if self.pch_pruned:

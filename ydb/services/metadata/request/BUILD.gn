@@ -34,8 +34,13 @@ library("request") {
     "//ydb/core/grpc_services",  # peerdir only
     "//ydb/core/grpc_services/base",  # peerdir only
     "//ydb/core/grpc_services/local_rpc",  # peerdir only
+    # "//ydb/core/protos",  # peerdir only
+    # "//ydb/library/accessor",  # peerdir only
+    # "//ydb/library/aclib",  # peerdir only
     "//ydb/library/actors/core",  # peerdir only
+    # "//ydb/library/conclusion",  # peerdir only
     "//ydb/public/api/protos",  # peerdir only
+    # "//yql/essentials/public/issue",  # peerdir only
   ]
 
   sources = [

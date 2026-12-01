@@ -5,11 +5,10 @@ library("metadata") {
   ]
 
   deps = [
-    "//library/cpp/openssl/crypto",
     # "//ydb/core/base",  # peerdir only
     # "//ydb/core/blobstorage/base",  # peerdir only
     # "//ydb/core/blobstorage/crypto",  # peerdir only
-    # "//ydb/core/blobstorage/nodewarden",  # peerdir only
+    "//ydb/core/blobstorage/nodewarden",
     # "//ydb/library/actors/core",
     "//ydb/library/keys",  # peerdir only
   ]

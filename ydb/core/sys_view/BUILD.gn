@@ -15,6 +15,7 @@ library("compile_cache") {
     # "//ydb/core/node_whiteboard",
     # "//ydb/core/sys_view/auth",
     "//ydb/core/sys_view/common",
+    "//ydb/core/sys_view/scan",
     # "//ydb/library/actors/interconnect",
     # "//ydb/library/ydb_issue",
     # "//ydb/library/yql/dq/actors/compute",
@@ -38,6 +39,7 @@ library("nodes") {
     "//ydb/core/mind:tenant_node_enumeration",  # peerdir only
     # "//ydb/core/node_whiteboard",
     "//ydb/core/sys_view/common",
+    # "//ydb/core/sys_view/scan",
     # "//ydb/library/actors/interconnect",
     # "//ydb/library/yql/dq/actors/compute",
   ]
@@ -56,6 +58,7 @@ library("query_stats") {
     # "//ydb/core/base",
     "//ydb/core/kqp/common/events",  # peerdir only
     "//ydb/core/sys_view/common",
+    "//ydb/core/sys_view/scan",
     # "//ydb/core/sys_view/service",
     # "//ydb/library/actors/interconnect",
     # "//ydb/library/yql/dq/actors/compute",
@@ -76,9 +79,10 @@ library("resource_pool_classifiers") {
 
   deps = [
     # "//ydb/core/base",  # peerdir only
-    "//ydb/core/kqp/runtime",  # peerdir only
+    "//ydb/core/kqp/common/events",  # peerdir only
     # "//ydb/core/node_whiteboard",
     "//ydb/core/sys_view/common",
+    "//ydb/core/sys_view/scan",
     # "//ydb/library/actors/interconnect",
     # "//ydb/library/yql/dq/actors/compute",
     "//ydb/services/metadata",
@@ -105,6 +109,7 @@ library("resource_pools") {
     "//ydb/core/kqp/common/events",  # peerdir only
     "//ydb/core/mind:tenant_node_enumeration",  # peerdir only
     "//ydb/core/sys_view/common",
+    # "//ydb/core/sys_view/scan",
     # "//ydb/library/actors/interconnect",
     "//ydb/library/table_creator",
     # "//ydb/library/yql/dq/actors/compute",
@@ -128,6 +133,7 @@ library("sessions") {
     "//ydb/core/mind:tenant_node_enumeration",  # peerdir only
     # "//ydb/core/node_whiteboard",
     "//ydb/core/sys_view/common",
+    # "//ydb/core/sys_view/scan",
     # "//ydb/library/actors/interconnect",
     # "//ydb/library/yql/dq/actors/compute",
   ]
@@ -150,6 +156,7 @@ library("streaming_queries") {
     "//ydb/core/kqp/gateway/behaviour/streaming_query/common",
     "//ydb/core/kqp/script_executions/common",
     "//ydb/core/sys_view/common",
+    "//ydb/core/sys_view/scan",
     "//ydb/library/query_actor",
     "//ydb/services/workload_manager/actors",
   ]
@@ -159,9 +166,7 @@ library("streaming_queries") {
 
 library("sys_view") {
   public_deps = [
-    "//ydb/core/kqp/runtime/common",
-    "//ydb/core/protos",
-    # "//ydb/library/actors/core",
+    # "//ydb/core/sys_view/scan_factory",
   ]
 
   deps = [
@@ -175,6 +180,7 @@ library("sys_view") {
     ":tablets",
     # "//ydb/core/base",  # peerdir only
     "//ydb/core/kqp/common/events",
+    "//ydb/core/kqp/runtime/common",  # peerdir only
     "//ydb/core/sys_view/auth",
     # "//ydb/core/sys_view/common",
     "//ydb/core/sys_view/partition_stats",
@@ -185,6 +191,7 @@ library("sys_view") {
     # "//ydb/core/tx/schemeshard",  # peerdir only
     # "//ydb/core/tx/tx_proxy",  # peerdir only
     # "//ydb/core/wrappers",  # peerdir only
+    # "//ydb/library/actors/core",
   ]
 
   sources = [ "scan.cpp" ]
@@ -200,8 +207,9 @@ library("tablets") {
   deps = [
     # "//ydb/core/base",
     "//ydb/core/kqp/common/events",  # peerdir only
-    # "//ydb/core/mind/hive",
+    "//ydb/core/mind/hive",
     "//ydb/core/sys_view/common",
+    # "//ydb/core/sys_view/scan",
     # "//ydb/library/yql/dq/actors/compute",
   ]
 

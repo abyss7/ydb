@@ -18,5 +18,6 @@ library("groupinfo") {
     "blobstorage_groupinfo.cpp",
     "blobstorage_groupinfo_blobmap.cpp",
     "blobstorage_groupinfo_partlayout.cpp",
+    "group_blob_cipher.cpp",
   ]
 }

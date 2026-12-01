@@ -93,6 +93,7 @@ library("persqueue") {
     "pqtablet/partition/sourceid.cpp",
     "pqtablet/partition/subscriber.cpp",
     "pqtablet/partition/user_info.cpp",
+    "pqtablet/partition/working_time_counter.cpp",
     "pqtablet/pq_impl.cpp",
     "pqtablet/pq_impl_app.cpp",
     "pqtablet/pq_impl_app_sendreadset.cpp",

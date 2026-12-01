@@ -14,7 +14,6 @@ import unittest
 from unittest import mock
 
 import build_time_report as report
-import pch_target_header
 import post_compile
 import compile_time_traces
 
@@ -174,7 +173,6 @@ class TraceTest(unittest.TestCase):
                 if expected_report is None:
                     expected_report = summary
                 self.assertEqual(summary, expected_report)
-                self.assertEqual(pch_target_header.headers(path, str(self.build)), {})
                 if NATIVE:
                     ok, native = self.native_summary(path)
                     self.assertTrue(ok)

@@ -34,6 +34,4 @@ Python PCH state and native trace/analysis cache versions are invalidated.
 Native summaries retain raw ExecuteCompiler/Frontend and the exact rational
 factor; stale-trace checks against Ninja use raw ExecuteCompiler.
 
-`pch_target_header.py` only extracts include topology and order. It has no
-duration-based decisions and uses the original clock to avoid rounding ties.
 Trace compression/lookup likewise operates on the original data.

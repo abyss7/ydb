@@ -4,6 +4,7 @@ unittest_executable("yql") {
     "//library/cpp/testing/unittest",
     "//ydb/core/kqp",  # peerdir only
     "//ydb/core/kqp/counters",
+    "//ydb/core/kqp/session_actor:worker_common",
     "//ydb/core/kqp/ut/common",
     "//ydb/core/tx/datashard",
     "//ydb/public/sdk/cpp/src/client/draft",
@@ -14,6 +15,7 @@ unittest_executable("yql") {
 
   sources = [
     "kqp_pragma_ut.cpp",
+    "kqp_response_ut.cpp",
     "kqp_scripting_ut.cpp",
     "kqp_yql_ut.cpp",
   ]

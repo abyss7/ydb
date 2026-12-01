@@ -13,7 +13,6 @@ library("balance") {
     # "//ydb/core/blobstorage/vdisk/ingress",
     # "//ydb/core/blobstorage/vdisk/repl",
     # "//ydb/core/blobstorage/vdisk/synclog",
-    "//ydb/core/util",
   ]
 
   sources = [

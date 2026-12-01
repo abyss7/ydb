@@ -23,8 +23,10 @@ PEERDIR(
     ydb/core/engine/minikql
     ydb/core/grpc_services
     ydb/core/protos
+    ydb/core/scheme
     ydb/core/tablet
     ydb/core/tablet_flat
+    ydb/core/tx
     ydb/library/aclib
     ydb/library/yql/public/ydb_issue
     ydb/library/actors/core
@@ -32,6 +34,8 @@ PEERDIR(
     ydb/services/metadata/request  # gn: :interface :config
     ydb/services/udf_store
     ydb/services/udf_store/compile_controller/protos
+    ydb/services/udf_store/metadata_subscription
+    ydb/services/udf_store/wasm
 )
 
 YQL_LAST_ABI_VERSION()

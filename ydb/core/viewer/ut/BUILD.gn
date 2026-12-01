@@ -21,6 +21,7 @@ unittest_executable("ut") {
     "//ydb/core/tablet",
     "//ydb/core/tablet_flat",
     "//ydb/core/testlib",
+    "//ydb/core/testlib/actors",
     "//ydb/core/testlib/default",  # peerdir only
     "//ydb/core/tx/schemeshard/ut_helpers",  # peerdir only
     "//ydb/core/viewer",

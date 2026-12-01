@@ -3,6 +3,7 @@ library("rdma") {
     "//contrib/libs/ibdrv",
     "//library/cpp/containers/absl",
     "//library/cpp/monlib/metrics",
+    # "//library/cpp/threading/bounded_queue",
     # "//library/cpp/threading/queue",
     "//library/cpp/time_provider",
     # "//ydb/library/actors/core",

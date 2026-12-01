@@ -8,6 +8,7 @@ library("udf_modules") {
   deps = [
     "//ydb/core/kqp/common/events",  # peerdir only
     "//ydb/core/sys_view/common",
+    "//ydb/core/sys_view/scan",
     "//ydb/library/query_actor",
   ]
 

@@ -9,7 +9,6 @@ library("test_shard") {
     "//ydb/core/grpc_services",
     # "//ydb/core/grpc_services/base",
     # "//ydb/core/jaeger_tracing",
-    # "//ydb/core/test_tablet",  # peerdir only
   ]
 
   sources = [ "grpc_service.cpp" ]

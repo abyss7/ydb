@@ -70,7 +70,6 @@ library("executer_actor") {
     # "//ydb/core/tx/schemeshard",
     # "//ydb/core/tx/schemeshard/olap/schema",
     # "//ydb/core/tx/tx_proxy:public",
-    # "//ydb/core/util",
     "//ydb/core/ydb_convert",
     "//ydb/library/actors/async",
     "//ydb/library/json_index",

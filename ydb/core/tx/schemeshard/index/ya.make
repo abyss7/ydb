@@ -34,6 +34,7 @@ SRCS(
     operation_move_index.cpp  # gn: into ydb/core/tx/schemeshard
     operation_move_table_index.cpp  # gn: into ydb/core/tx/schemeshard
     operation_prepare_index_validation.cpp  # gn: into ydb/core/tx/schemeshard
+    operation_prepare_vector_index.cpp  # gn: into ydb/core/tx/schemeshard
 )
 
 GENERATE_ENUM_SERIALIZATION(index_build_info.h)

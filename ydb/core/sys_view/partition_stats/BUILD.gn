@@ -2,6 +2,7 @@ library("partition_stats") {
   public_deps = [
     "//ydb/core/kqp/runtime/common",
     "//ydb/core/protos",
+    "//ydb/core/sys_view/partition_stats/collector",
     # "//ydb/library/actors/core",
   ]
 
@@ -10,6 +11,7 @@ library("partition_stats") {
     "//ydb/core/kqp/common/events",  # peerdir only
     "//ydb/core/mind:tenant_node_enumeration",  # peerdir only
     "//ydb/core/sys_view/common",
+    # "//ydb/core/sys_view/scan",
     # "//ydb/library/yql/dq/actors/compute",
   ]
 

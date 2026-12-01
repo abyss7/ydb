@@ -1,10 +1,9 @@
 library("network") {
-  public_deps = [
+  deps = [
     "//library/cpp/messagebus",
     # "//yql/essentials/utils",
+    "//yql/essentials/utils/log",
   ]
-
-  deps = [ "//yql/essentials/utils/log" ]
 
   sources = [ "bind_in_range.cpp" ]
 }

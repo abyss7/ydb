@@ -11,6 +11,8 @@ PEERDIR(
 
 SRCS(
     blobstorage_encryption_key.h
+    group_blob_cipher.cpp
+    group_blob_cipher.h
     blobstorage_groupinfo_blobmap.cpp
     blobstorage_groupinfo_blobmap.h
     blobstorage_groupinfo.cpp

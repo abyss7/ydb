@@ -4,8 +4,6 @@ unittest_executable("ut") {
     "//library/cpp/svnversion",  # peerdir only
     "//library/cpp/testing/unittest",
     "//library/cpp/threading/future",
-    "//ydb/core/base",
-    "//ydb/core/protos",
     "//ydb/core/util",
     "//ydb/library/actors/core",
   ]
@@ -42,7 +40,6 @@ unittest_executable("ut") {
     "//ydb/core/util/queue_oneone_inplace_ut.cpp",
     "//ydb/core/util/simple_cache_ut.cpp",
     "//ydb/core/util/spsc_circular_queue_ut.cpp",
-    "//ydb/core/util/stlog_ut.cpp",
     "//ydb/core/util/token_bucket_ut.cpp",
     "//ydb/core/util/ui64id_ut.cpp",
     "//ydb/core/util/ulid_ut.cpp",

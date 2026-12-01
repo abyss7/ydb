@@ -4,6 +4,7 @@ library("auth") {
     "//ydb/core/kqp/runtime/common",
     "//ydb/core/protos",
     "//ydb/core/sys_view/common",
+    "//ydb/core/sys_view/scan",
     # "//ydb/library/actors/core",
     "//ydb/library/login/protos",
   ]

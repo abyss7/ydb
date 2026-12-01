@@ -8,7 +8,6 @@ library("node_service") {
     # "//ydb/core/kqp/rm_service",
     # "//ydb/core/kqp/runtime/scheduler",
     "//ydb/core/protos",
-    # "//ydb/core/util",
     # "//ydb/library/accessor",
     # "//ydb/library/actors/core",
     # "//ydb/library/yql/dq/actors/compute",

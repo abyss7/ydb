@@ -1,0 +1,6 @@
+group("udf") {
+  public_deps = [
+    # "//library/cpp/threading/future",
+    # "//library/cpp/time_provider",
+  ]
+}

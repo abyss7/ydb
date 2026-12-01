@@ -44,9 +44,6 @@ library("mon") {
     "//library/cpp/json",
     # "//library/cpp/lwtrace",
     "//library/cpp/lwtrace/mon",
-    # "//library/cpp/monlib/encode",
-    "//library/cpp/monlib/encode/json",
-    "//library/cpp/monlib/encode/spack",
     "//library/cpp/protobuf/json",
     # "//library/cpp/string_utils/url",  # peerdir only
     "//ydb/core/grpc_services/base",
@@ -62,7 +59,6 @@ library("mon") {
   ]
 
   sources = [
-    "counters_memonly.cpp",
     "crossref.cpp",
     "mon.cpp",
   ]

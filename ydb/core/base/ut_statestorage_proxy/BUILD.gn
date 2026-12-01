@@ -2,7 +2,9 @@ unittest_executable("ut_statestorage_proxy") {
   deps = [
     "//library/cpp/testing/unittest",
     "//ydb/core/base",
+    "//ydb/core/protos",
     "//ydb/core/scheme",  # peerdir only
+    "//ydb/library/actors/interconnect",
     "//ydb/library/actors/testlib",
     "//ydb/library/services",
   ]

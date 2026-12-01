@@ -7,7 +7,6 @@ unittest_executable("ut_light") {
     "//ydb/core/persqueue/public:utils",
     "//ydb/core/testlib/basics",
     "//ydb/core/testlib/default",  # peerdir only
-    "//ydb/services/lib/actors:monitoring_settings",
   ]
 
   sources = [ "//ydb/core/persqueue/public/schema/validation_ut.cpp" ]

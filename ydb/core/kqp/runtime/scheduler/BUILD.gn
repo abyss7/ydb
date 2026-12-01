@@ -6,7 +6,6 @@ library("scheduler") {
     # "//ydb/core/resource_pools",
     "//ydb/library/actors/core",
     # "//ydb/library/yql/dq/actors/common",
-    # "//ydb/library/yql/dq/actors/compute",
   ]
 
   deps = [

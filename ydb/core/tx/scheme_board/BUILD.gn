@@ -13,6 +13,7 @@ library("scheme_board") {
   deps = [
     # "//contrib/libs/protobuf",
     # "//library/cpp/monlib/service/pages",
+    # "//ydb/core/formats/arrow",
     "//ydb/core/mon",
     # "//ydb/core/node_whiteboard",
     "//ydb/core/persqueue/public/partition_key_range",
@@ -20,6 +21,7 @@ library("scheme_board") {
     "//ydb/core/persqueue/writer:partition_chooser",  # peerdir only
     "//ydb/core/sys_view/common",
     # "//ydb/core/tx",
+    "//ydb/core/tx/columnshard/engines/scheme/defaults/common",
     # "//ydb/core/tx/locks",
     # "//ydb/core/tx/schemeshard",
     "//ydb/core/tx/sharding",

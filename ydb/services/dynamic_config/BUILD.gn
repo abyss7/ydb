@@ -5,14 +5,7 @@ library("dynamic_config") {
     "//ydb/public/api/grpc/draft",
   ]
 
-  deps = [
-    "//ydb/core/grpc_services",
-    # "//ydb/core/mind",  # peerdir only
-    # "//ydb/library/aclib",  # peerdir only
-    # "//ydb/public/api/grpc",  # peerdir only
-    "//ydb/public/sdk/cpp/src/client/resources",  # peerdir only
-    # "//ydb/public/sdk/cpp/src/library/operation_id",  # peerdir only
-  ]
+  deps = [ "//ydb/core/grpc_services" ]
 
   sources = [ "grpc_service.cpp" ]
 }

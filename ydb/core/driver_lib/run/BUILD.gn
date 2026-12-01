@@ -12,8 +12,9 @@ library("_self") {
     "//ydb/core/fq/libs/config/protos",
     # "//ydb/core/fq/libs/shared_resources/interface",
     "//ydb/core/http_proxy:auth_factory",
-    "//ydb/core/kqp/common",
+    # "//ydb/core/kqp/common/shutdown",
     "//ydb/core/memory_controller",
+    # "//ydb/core/mon",
     "//ydb/core/persqueue/common/proxy",
     "//ydb/core/protos",
     # "//ydb/core/scheme_types",
@@ -94,6 +95,7 @@ library("_self") {
     "//ydb/core/kesus/tablet",
     "//ydb/core/keyvalue",
     "//ydb/core/kqp",  # peerdir only
+    "//ydb/core/kqp/common",
     "//ydb/core/kqp/common/dynamic_function_registry",
     # "//ydb/core/kqp/common/simple",
     # "//ydb/core/kqp/common/warmup",
@@ -112,7 +114,6 @@ library("_self") {
     "//ydb/core/mind/bscontroller",
     "//ydb/core/mind/hive",  # peerdir only
     "//ydb/core/mind:tenant_node_enumeration",
-    # "//ydb/core/mon",
     "//ydb/core/mon_alloc",
     "//ydb/core/nbs/cloud/blockstore/bootstrap",
     "//ydb/core/nbs/cloud/blockstore/config/protos",
@@ -141,6 +142,7 @@ library("_self") {
     "//ydb/core/subsystems/actor_system_monitoring",
     "//ydb/core/subsystems/inmemory_metrics_monitoring",
     "//ydb/core/subsystems/inmemory_metrics_monitoring/metric_chart",
+    "//ydb/core/sys_view",
     "//ydb/core/sys_view/processor",
     "//ydb/core/sys_view/service",
     "//ydb/core/tablet_flat",
@@ -242,7 +244,6 @@ library("_self") {
     # "//yql/essentials/minikql:alloc",
     # "//yql/essentials/parser/pg_wrapper/interface",
     # "//yql/essentials/public/udf/service/exception_policy",  # link slot
-    # "//yt/yql/providers/yt/codec/codegen",  # peerdir only
     # "//yt/yql/providers/yt/comp_nodes/dq/llvm16",  # link slot
     # "//yt/yql/providers/yt/comp_nodes/llvm16",  # link slot
   ]
@@ -315,7 +316,6 @@ group("run") {
     # "//ydb/public/sdk/cpp/src/library/grpc/client",  # peerdir only
     # "//yql/essentials/minikql/comp_nodes/llvm16",  # link slot
     # "//yql/essentials/public/udf/service/exception_policy",  # link slot
-    # "//yt/yql/providers/yt/codec/codegen",  # peerdir only
     # "//yt/yql/providers/yt/comp_nodes/dq/llvm16",  # link slot
     # "//yt/yql/providers/yt/comp_nodes/llvm16",  # link slot
   ]

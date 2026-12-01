@@ -2,7 +2,6 @@ unittest_executable("ut") {
   deps = [
     "//library/cpp/getopt",  # peerdir only
     "//library/cpp/svnversion",  # peerdir only
-    "//library/cpp/testing/unittest",
     "//ydb/core/base",  # peerdir only
     "//ydb/core/blobstorage/vdisk/common",  # peerdir only
     "//ydb/core/blobstorage/vdisk/hulldb/barriers",

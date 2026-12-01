@@ -22,7 +22,6 @@ unittest_executable("ut") {
     "//ydb/public/sdk/cpp/src/client/query",
     "//ydb/public/sdk/cpp/src/client/topic/ut/ut_utils",  # peerdir only
     "//ydb/public/sdk/cpp/src/client/topic/ut/ut_utils:test_setup",
-    "//ydb/services/lib/actors:monitoring_settings",
   ]
 
   sources = [

@@ -20,9 +20,7 @@ namespace NPchUpdate {
     inline constexpr std::string_view ENUM_OBJS = "_enum_objs";
     inline constexpr std::string_view PCH_DIR = "build/gn/pch";
     inline constexpr std::string_view GLOBAL_DIR = "build/gn/pch/global";
-    inline constexpr std::string_view PER_TARGET_DIR = "build/gn/pch/per_target";
     inline constexpr std::string_view GROUPS_GNI = "build/gn/pch/global/groups.gni";
-    inline constexpr std::string_view TARGETS_GNI = "build/gn/pch/per_target/targets.gni";
     inline constexpr std::string_view PCH_FLAGS_GNI = "build/gn/pch/global/pch_flags.gni";
     inline constexpr std::string_view WRITTEN = "written by build/gn/pch_update";
 

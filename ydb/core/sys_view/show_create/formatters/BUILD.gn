@@ -13,22 +13,28 @@ library("formatters") {
   deps = [
     # "//contrib/libs/apache/arrow",
     # "//library/cpp/json",
+    "//library/cpp/protobuf/interop",
     # "//library/cpp/protobuf/json",
     # "//library/cpp/protobuf/util",
     # "//ydb/core/base",
     # "//ydb/core/engine",
     "//ydb/core/formats/arrow",
     # "//ydb/core/formats/arrow/accessor/common",
+    "//ydb/core/kqp/gateway/behaviour/streaming_query/common",
+    # "//ydb/core/scheme_types",  # peerdir only
+    "//ydb/core/tx/columnshard/engines/scheme/defaults/common",
     # "//ydb/core/tx/columnshard/engines/storage/indexes/helper",
     # "//ydb/core/tx/sequenceproxy",  # peerdir only
     "//ydb/core/ydb_convert",
     "//ydb/library/formats/arrow/protos",
+    "//ydb/library/yql/providers/pq/proto",
     # "//ydb/public/lib/json_value",  # peerdir only
     "//ydb/public/lib/ydb_cli/dump/util",
     # "//ydb/public/sdk/cpp/src/client/types",  # peerdir only
     "//yql/essentials/ast",
     "//yql/essentials/minikql",
     "//yql/essentials/parser/proto_ast/gen/v1_antlr4",
+    # "//yql/essentials/public/udf",  # peerdir only
     "//yql/essentials/sql/settings",
     "//yql/essentials/sql/v1/lexer/antlr4",
     "//yql/essentials/sql/v1/lexer/antlr4_ansi",
@@ -39,6 +45,7 @@ library("formatters") {
 
   sources = [
     "create_external_data_source_formatter.cpp",
+    "create_streaming_query_formatter.cpp",
     "create_table_formatter.cpp",
     "create_view_formatter.cpp",
     "formatters_common.cpp",

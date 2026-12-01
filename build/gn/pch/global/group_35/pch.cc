@@ -35,7 +35,6 @@
 #include "ydb/library/signals/states.h"
 #include "ydb/core/tx/columnshard/engines/storage/granule/loaded_key_ranges.h"
 #include "ydb/core/tx/columnshard/engines/changes/counters/changes.h"
-#include "ydb/core/tx/columnshard/counters/portion_index.h"
 #include "ydb/core/formats/arrow/size_calcer.h"
 #include "ydb/core/tx/columnshard/engines/scheme/versions/snapshot_scheme.h"
 #include "ydb/core/tx/columnshard/engines/portions/written.h"

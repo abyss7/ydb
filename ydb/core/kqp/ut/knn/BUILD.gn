@@ -8,6 +8,7 @@ unittest_executable("knn") {
     "//ydb/core/tx/datashard",
     "//ydb/library/yql/udfs/common/knn",  # peerdir only
     "//ydb/public/sdk/cpp/src/client/table",
+    "//ydb/public/sdk/cpp/tests/unit/client/oidc/helpers",
     "//yql/essentials/sql/pg_dummy",  # peerdir only
   ]
 

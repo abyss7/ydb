@@ -14,7 +14,6 @@ import("//build/gn/resources.gni")
 import("//build/gn/rodata.gni")
 import("//build/gn/pch/global/enum_serialization.gni")
 import("//build/gn/pch/global/groups.gni")
-import("//build/gn/pch/per_target/targets.gni")
 
 import("//build/gn/config/${host_os}/deps.gni")
 
@@ -47,11 +46,8 @@ declare_args() {
   time_trace_granularity = 500
 
   # precompiled headers:
-  #   "per_target" -- each target of pch_targets (//build/gn/pch/per_target/targets.gni)
-  #     has its own, //build/gn/pch/per_target/<dir>/<name>.h;
   #   "global" -- //build/gn/pch/global:pch_<name> for the C++ targets of each
-  #     group of pch_groups (//build/gn/pch/global/groups.gni, written by
-  #     build/gn/scripts/pch_update.py), none for the rest; the build tools
+  #     group of pch_groups (//build/gn/pch/global/groups.gni), none for the rest; the build tools
   #     have none, see tool_toolchain;
   #   "none"
   pch_mode = "none"
@@ -74,8 +70,8 @@ if (distclang) {
 
 assert(link_pool_size >= 1, "link_pool_size must be >= 1")
 
-assert(pch_mode == "none" || pch_mode == "per_target" || pch_mode == "global",
-       "unknown pch_mode specified: ${pch_mode}")
+assert(pch_mode == "none" || pch_mode == "global",
+       "unknown pch_mode: ${pch_mode} (expected none or global)")
 
 assert(build_type == "debug" || build_type == "relwithdebinfo" || build_type == "release",
        "unknown build_type specified: ${build_type}")

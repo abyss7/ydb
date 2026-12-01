@@ -2,6 +2,7 @@ unittest_executable("vector") {
   deps = [
     "//library/cpp/json",
     "//library/cpp/threading/local_executor",  # peerdir only
+    "//ydb/core/base",
     "//ydb/core/client/minikql_compile",
     "//ydb/core/cms/console",
     "//ydb/core/kqp",  # peerdir only
@@ -13,6 +14,7 @@ unittest_executable("vector") {
     "//ydb/core/kqp/ut/common",
     "//ydb/core/kqp/ut/indexes/common",
     "//ydb/core/protos/schemeshard",
+    "//ydb/core/testlib",
     "//ydb/core/testlib/actors",
     "//ydb/core/tx/datashard",
     "//ydb/core/tx/scheme_cache",

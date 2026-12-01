@@ -6,11 +6,7 @@ library("discovery") {
     "//ydb/public/api/grpc",
   ]
 
-  deps = [
-    "//ydb/core/grpc_services",
-    # "//ydb/core/mind",  # peerdir only
-    # "//ydb/public/sdk/cpp/src/library/operation_id",  # peerdir only
-  ]
+  deps = [ "//ydb/core/grpc_services" ]
 
   sources = [ "grpc_service.cpp" ]
 }

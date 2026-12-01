@@ -10,6 +10,7 @@
 #include <ydb/core/tx/columnshard/splitter/batch_slice.h>
 
 #include <ydb/library/actors/struct_log/log_stack.h>
+#include <ydb/library/formats/arrow/arrow_helpers.h>
 
 #define YDB_LOG_THIS_FILE_COMPONENT NKikimrServices::TX_COLUMNSHARD
 
@@ -23,6 +24,9 @@ std::vector<std::shared_ptr<IPortionDataChunk>> ActualizeColumnData(const std::v
     const auto& serializer = targetColumnFeatures.GetSerializer();
     const auto& accessorConstructor = targetColumnFeatures.GetDataAccessorConstructor();
     const ui32 columnId = targetColumnFeatures.GetColumnId();
+    const bool targetIsSparsed = loader->GetAccessorConstructor()->GetClassName() == NArrow::NAccessor::TGlobalConst::SparsedDataAccessorName;
+    const bool sparsedDefaultChanged = targetIsSparsed &&
+        !NArrow::ScalarIdenticalNullable(targetColumnFeatures.GetDefaultValue().GetValue(), sourceColumnFeatures.GetDefaultValue().GetValue());
     const auto checkNeedActualize = [&]() {
         if (!serializer.IsEqualTo(sourceColumnFeatures.GetSerializer())) {
             YDB_LOG_DEBUG_COMP(NKikimrServices::TX_COLUMNSHARD_ACTUALIZATION, "",
@@ -36,6 +40,12 @@ std::vector<std::shared_ptr<IPortionDataChunk>> ActualizeColumnData(const std::v
             YDB_LOG_DEBUG_COMP(NKikimrServices::TX_COLUMNSHARD_ACTUALIZATION, "",
                 {"event", "actualization"},
                 {"reason", "loader"});
+            return true;
+        }
+        if (sparsedDefaultChanged) {
+            YDB_LOG_DEBUG_COMP(NKikimrServices::TX_COLUMNSHARD_ACTUALIZATION, "",
+                {"event", "actualization"},
+                {"reason", "sparsed_default"});
             return true;
         }
         return false;
@@ -53,7 +63,7 @@ std::vector<std::shared_ptr<IPortionDataChunk>> ActualizeColumnData(const std::v
             additionalData = chunkPrep->GetRecord().GetMeta().GetAdditionalAccessorData();
         }
         const auto loadContext = loader->BuildAccessorContext(s->GetRecordsCountVerified(), std::nullopt, additionalData);
-        if (!accessorConstructor.IsEqualTo(sourceColumnFeatures.GetDataAccessorConstructor())) {
+        if (!accessorConstructor.IsEqualTo(sourceColumnFeatures.GetDataAccessorConstructor()) || sparsedDefaultChanged) {
             auto chunkedArray =
                 sourceColumnFeatures.GetLoader()->ApplyVerified(s->GetData(), s->GetRecordsCountVerified(), std::nullopt, additionalData);
             auto newArray = accessorConstructor->Construct(chunkedArray, loadContext).DetachResult();
@@ -199,6 +209,16 @@ std::optional<TWritePortionInfoWithBlobsResult> TReadPortionInfoWithBlobs::SyncP
             newChunks = ActualizeColumnData(
                 it->second, to->GetIndexInfo().GetColumnFeaturesVerified(i), from->GetIndexInfo().GetColumnFeaturesVerified(i));
             YDB_LOG_VERIFY(entityChunksNew.emplace(i, std::move(newChunks)).second);
+        } else {
+            const auto fromFill = ISnapshotSchema::GetAbsentColumnFill(*from, *to, i);
+            const auto toFill = ISnapshotSchema::GetAbsentColumnFill(*to, *to, i);
+            if (!NArrow::ScalarIdenticalNullable(fromFill, toFill)) {
+                auto constructed = ISnapshotSchema::BuildAbsentColumnPortionChunks(
+                    to->GetIndexInfo(), i, fromFill, source.PortionInfo.GetPortionInfo().GetRecordsCount());
+                YDB_LOG_VERIFY(constructed.IsSuccess(),
+                    {"reason", constructed.GetErrorMessage()});
+                YDB_LOG_VERIFY(entityChunksNew.emplace(i, constructed.DetachResult()).second);
+            }
         }
     }
 

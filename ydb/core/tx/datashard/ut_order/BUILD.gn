@@ -23,6 +23,7 @@ unittest_executable("ut_order") {
     "//ydb/public/lib/yson_value",  # peerdir only
     "//ydb/public/sdk/cpp/src/client/result",
     "//yql/essentials/minikql/invoke_builtins",
+    "//yql/essentials/public/issue",
     "//yql/essentials/public/udf/service/exception_policy",  # peerdir only
   ]
 

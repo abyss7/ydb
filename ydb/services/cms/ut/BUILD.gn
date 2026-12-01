@@ -3,9 +3,6 @@ unittest_executable("ut") {
     "//contrib/libs/apache/arrow",
     "//contrib/libs/grpc",
     "//contrib/libs/protobuf",
-    "//library/cpp/getopt",  # peerdir only
-    "//library/cpp/regex/pcre",  # peerdir only
-    "//library/cpp/svnversion",  # peerdir only
     "//library/cpp/testing/unittest",
     "//ydb/core/formats/arrow",
     "//ydb/core/protos",

@@ -1,13 +1,8 @@
 unittest_executable("ut") {
   deps = [
-    "//library/cpp/getopt",  # peerdir only
-    "//library/cpp/regex/pcre",  # peerdir only
-    "//library/cpp/svnversion",  # peerdir only
     "//library/cpp/testing/unittest",
     "//ydb/core/testlib",
     "//ydb/core/testlib/default",  # peerdir only
-    "//ydb/public/sdk/cpp/src/library/grpc/client",  # peerdir only
-    "//ydb/services/cms",  # peerdir only
     "//ydb/services/dynamic_config",  # peerdir only
   ]
 

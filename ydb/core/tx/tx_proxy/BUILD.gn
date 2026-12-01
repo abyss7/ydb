@@ -146,6 +146,7 @@ library("upload_rows") {
     "//ydb/core/io_formats/arrow/scheme",
     "//ydb/core/protos",
     "//ydb/core/scheme",
+    "//ydb/core/tx/columnshard/engines/scheme/defaults/protos",
     "//ydb/core/tx/columnshard/flow_control_manager",
     # "//ydb/core/tx/datashard",
     "//ydb/core/tx/long_tx_service/public",

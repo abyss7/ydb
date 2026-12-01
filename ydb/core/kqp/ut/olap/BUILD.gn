@@ -17,6 +17,7 @@ unittest_executable("olap") {
     "//library/cpp/lwtrace",
     "//library/cpp/testing/hook",
     "//ydb/core/base",
+    "//ydb/core/cms/console",
     "//ydb/core/grpc_services/local_rpc",
     "//ydb/core/kqp",  # peerdir only
     "//ydb/core/kqp/common/events",
@@ -41,6 +42,7 @@ unittest_executable("olap") {
     "//ydb/core/tx/columnshard/engines/changes/abstract",
     "//ydb/core/tx/columnshard/engines/reader/tracing",
     "//ydb/core/tx/columnshard/engines/scheme/abstract",
+    "//ydb/core/tx/columnshard/hooks/abstract",
     "//ydb/core/tx/columnshard/hooks/testing",
     "//ydb/core/tx/columnshard/test_helper",
     "//ydb/core/tx/datashard",
@@ -57,6 +59,7 @@ unittest_executable("olap") {
     "//ydb/public/sdk/cpp/src/client/result",
     "//ydb/public/sdk/cpp/src/client/ss_tasks",
     "//ydb/services/scheme_secret",
+    "//yql/essentials/core",
     "//yql/essentials/sql/pg_dummy",  # peerdir only
   ]
 
@@ -64,6 +67,7 @@ unittest_executable("olap") {
     "aggregations_ut.cpp",
     "blobs_sharing_ut.cpp",
     "clickbench_ut.cpp",
+    "column_defaults_ut.cpp",
     "kqp_olap_ut.cpp",
     "locks_ut.cpp",
     "optimizer_ut.cpp",

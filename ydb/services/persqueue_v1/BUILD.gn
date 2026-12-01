@@ -19,24 +19,12 @@ library("persqueue_v1") {
 
   deps = [
     # "//contrib/libs/protobuf",
-    # "//library/cpp/containers/disjoint_interval_tree",  # peerdir only
-    # "//library/cpp/json",  # peerdir only
     # "//ydb/core/base",
-    # "//ydb/core/kqp/common/events",  # peerdir only
-    # "//ydb/core/kqp/common/simple",  # peerdir only
     "//ydb/core/persqueue/deferred_publish",
-    # "//ydb/core/persqueue/events",  # peerdir only
-    # "//ydb/core/persqueue/public/codecs",  # peerdir only
-    # "//ydb/core/persqueue/writer",  # peerdir only
     "//ydb/core/protos",
     # "//ydb/core/tx/scheme_board",
-    # "//ydb/core/ydb_convert",  # peerdir only
     # "//ydb/library/aclib",
     # "//ydb/library/cloud_permissions",
-    # "//ydb/library/persqueue/topic_parser",  # peerdir only
-    # "//ydb/public/sdk/cpp/src/library/persqueue/obfuscate",  # peerdir only
-    # "//ydb/services/lib/actors",  # peerdir only
-    # "//ydb/services/lib/sharding",  # peerdir only
     "//ydb/services/persqueue_v1/actors/schema/pqv1",
   ]
 

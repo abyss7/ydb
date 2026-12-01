@@ -1,6 +1,6 @@
 library("dump") {
   public_deps = [
-    # "//library/cpp/regex/pcre",
+    "//library/cpp/regex/pcre",
     "//ydb/public/lib/ydb_cli/common",
     # "//ydb/public/sdk/cpp/src/client/cms",
     # "//ydb/public/sdk/cpp/src/client/coordination",

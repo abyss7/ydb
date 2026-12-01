@@ -11,6 +11,7 @@ linked_executable("ydbd") {
     "//ydb/core/protos",  # peerdir only
     "//ydb/core/security",
     "//ydb/core/security/token_manager",
+    "//ydb/core/sys_view",
     "//ydb/core/transfer",
     "//ydb/core/tx/schemeshard",
     "//ydb/core/ymq/actor",

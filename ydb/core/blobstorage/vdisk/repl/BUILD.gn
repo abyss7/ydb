@@ -8,7 +8,6 @@ library("repl") {
     "//ydb/core/blobstorage/vdisk/hulldb/bulksst_add",
     # "//ydb/core/blobstorage/vdisk/hulldb/generic",
     # "//ydb/core/blobstorage/vdisk:defs",
-    "//ydb/core/util",
   ]
 
   deps = [

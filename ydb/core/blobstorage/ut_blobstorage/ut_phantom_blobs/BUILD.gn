@@ -1,5 +1,9 @@
 unittest_executable("ut_phantom_blobs") {
-  deps = [ "//ydb/core/blobstorage/ut_blobstorage/lib" ]
+  deps = [
+    "//ydb/core/blobstorage/ut_blobstorage/lib",
+    "//ydb/core/blobstorage/vdisk/common",
+    "//ydb/core/blobstorage/vdisk/syncer",
+  ]
 
   sources = [ "//ydb/core/blobstorage/ut_blobstorage/phantom_blobs.cpp" ]
 

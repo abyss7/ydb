@@ -6,7 +6,9 @@ library("mock") {
     "//ydb/core/protos",
   ]
 
-  deps = [ "//ydb/core/util" ]
+  deps = [
+    # "//ydb/library/actors/core",
+  ]
 
   sources = [ "dsproxy_mock.cpp" ]
 }

@@ -1,0 +1,17 @@
+library("scan_factory") {
+  public_deps = [
+    # "//ydb/core/kqp/common/simple",
+    "//ydb/core/protos",
+    # "//ydb/core/scheme",
+    # "//ydb/library/aclib",
+    "//ydb/library/actors/core",
+  ]
+
+  deps = [
+    # "//ydb/core/base",
+    "//ydb/core/kqp/common/events",
+    # "//yql/essentials/public/issue",
+  ]
+
+  sources = [ "scan_factory.cpp" ]
+}

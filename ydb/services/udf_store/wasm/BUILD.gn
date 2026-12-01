@@ -13,7 +13,6 @@ library("wasm") {
     # "//library/cpp/json",
     "//library/cpp/yt/assert",
     "//ydb/library/wasm/engine",
-    # "//ydb/library/yql/dq/proto",  # peerdir only
     "//ydb/public/lib/udf/manifest",
     # "//ydb/services/udf_store",
     "//ydb/services/udf_store/metadata_subscription",

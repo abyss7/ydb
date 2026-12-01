@@ -10,6 +10,7 @@ unittest_executable("ut_orchestration") {
     "//ydb/core/testlib/default",  # peerdir only
     "//ydb/core/tx/scheme_cache",
     "//ydb/services/metadata/abstract",
+    "//ydb/services/metadata/request",  # peerdir only
     "//ydb/services/metadata/request:interface",
     "//ydb/services/udf_store",
     "//ydb/services/udf_store/compile_controller",
@@ -19,6 +20,7 @@ unittest_executable("ut_orchestration") {
     "//ydb/services/udf_store/wasm",
     "//yql/essentials/minikql",
     "//yql/essentials/minikql/invoke_builtins",
+    "//yql/essentials/minikql/invoke_builtins/llvm16",  # peerdir only
     "//yql/essentials/public/udf",
   ]
 

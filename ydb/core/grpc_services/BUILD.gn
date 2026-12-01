@@ -99,7 +99,7 @@ library("grpc_services") {
     # "//ydb/core/security/ldap_auth_provider",
     "//ydb/core/security/sasl",
     # "//ydb/core/statistics",
-    # "//ydb/core/sys_view",  # peerdir only
+    # "//ydb/core/sys_view/scan_factory",  # peerdir only
     # "//ydb/core/tx",
     # "//ydb/core/tx/columnshard/engines/storage/indexes/min_max/misc",
     # "//ydb/core/tx/data_events",  # peerdir only

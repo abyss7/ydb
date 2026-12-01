@@ -8,11 +8,7 @@ library("abstract") {
     "//ydb/library/services",
   ]
 
-  deps = [
-    # "//ydb/library/accessor",  # peerdir only
-    # "//ydb/public/api/protos",  # peerdir only
-    "//ydb/services/bg_tasks/protos",
-  ]
+  deps = [ "//ydb/services/bg_tasks/protos" ]
 
   sources = [ "interface.cpp" ]
 }

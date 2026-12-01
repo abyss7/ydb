@@ -33,6 +33,7 @@ library("blob_depot") {
     "assimilator.cpp",
     "blob_depot.cpp",
     "blocks.cpp",
+    "bridge_scan.cpp",
     "config.cpp",
     "cooling_index.cpp",
     "coro_tx.cpp",

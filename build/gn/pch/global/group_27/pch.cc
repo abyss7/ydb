@@ -131,7 +131,6 @@
 #include "ydb/public/lib/deprecated/client/msgbus_client.h"
 #include "ydb/core/tx/datashard/datashard_outreadset.h"
 #include "ydb/core/tx/scheme_cache/scheme_cache.h"
-#include "ydb/core/util/stlog.h"
 #include "ydb/core/tx/datashard/volatile_tx.h"
 #include "ydb/core/config/init/init.h"
 #include "ydb/core/kesus/tablet/events.h"

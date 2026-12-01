@@ -6,6 +6,7 @@ library("discovery") {
   ]
 
   deps = [
+    "//library/cpp/digest/md5",
     "//ydb/core/blobstorage/base",
     "//ydb/core/tx/scheme_cache",
     "//ydb/public/api/protos",

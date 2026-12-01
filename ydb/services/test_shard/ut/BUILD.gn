@@ -3,8 +3,6 @@ unittest_executable("ut") {
     "//contrib/libs/grpc",
     "//library/cpp/logger",
     "//library/cpp/testing/unittest",
-    "//ydb/core/protos",  # peerdir only
-    "//ydb/core/test_tablet",  # peerdir only
     "//ydb/core/testlib",
     "//ydb/core/testlib/basics",
     "//ydb/core/testlib/default",  # peerdir only

@@ -27,14 +27,17 @@ unittest_executable("ut") {
 
   deps = [
     ":ut_resources",
+    "//contrib/libs/grpc",
     "//contrib/libs/protobuf",
     "//library/cpp/string_utils/base64",
+    "//library/cpp/testing/common",
     "//library/cpp/threading/future",
     "//ydb/core/persqueue/events",
     "//ydb/core/persqueue/ut/common",
     "//ydb/core/persqueue/ut/common:pq_ut_common",
     "//ydb/core/persqueue/writer",
     "//ydb/library/persqueue",
+    "//ydb/public/api/grpc",
     "//ydb/public/api/protos",
     "//ydb/public/sdk/cpp/adapters/executor",
     "//ydb/public/sdk/cpp/src/client/driver",

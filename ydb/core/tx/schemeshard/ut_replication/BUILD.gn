@@ -1,5 +1,6 @@
 unittest_executable("ut_replication") {
   deps = [
+    "//ydb/core/persqueue/events",
     "//ydb/core/protos",
     "//ydb/core/protos/schemeshard",
     "//ydb/core/testlib/actors",

@@ -1,7 +1,6 @@
 unittest_executable("ut") {
   deps = [
     "//contrib/libs/grpc",
-    "//library/cpp/logger",  # peerdir only
     "//library/cpp/testing/unittest",
     "//ydb/core/blobstorage/base",
     "//ydb/core/formats",

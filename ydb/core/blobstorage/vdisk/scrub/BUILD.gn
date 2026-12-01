@@ -6,7 +6,6 @@ library("scrub") {
     "//ydb/core/blobstorage/vdisk/common",
     "//ydb/core/blobstorage/vdisk/hulldb",
     # "//ydb/core/blobstorage/vdisk:defs",
-    "//ydb/core/util",
     # "//ydb/library/actors/core",
   ]
 

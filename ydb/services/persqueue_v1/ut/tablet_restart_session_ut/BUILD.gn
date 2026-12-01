@@ -2,12 +2,14 @@ unittest_executable("tablet_restart_session_ut") {
   deps = [
     "//library/cpp/testing/unittest",
     "//library/cpp/threading/future",
+    "//ydb/core/base",  # peerdir only
     "//ydb/core/persqueue/events",
     "//ydb/core/tablet",
     "//ydb/core/testlib",
     "//ydb/core/testlib/actors",
     "//ydb/core/testlib/default",  # peerdir only
     "//ydb/core/tx/scheme_cache",
+    "//ydb/core/tx/tx_proxy",  # peerdir only
     "//ydb/core/tx/tx_proxy:public",
     "//ydb/public/api/grpc",
     "//ydb/public/sdk/cpp/src/client/persqueue_public",  # peerdir only

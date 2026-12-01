@@ -1,0 +1,11 @@
+library("collector") {
+  public_deps = [ "//ydb/library/actors/core" ]
+
+  deps = [
+    "//ydb/core/base",
+    # "//ydb/core/sys_view/common",
+    # "//ydb/core/util",
+  ]
+
+  sources = [ "collector.cpp" ]
+}

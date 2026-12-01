@@ -1,0 +1,9 @@
+library("mock_server") {
+  public_deps = [
+    # "//library/cpp/http/misc",
+    "//library/cpp/http/server",
+    # "//library/cpp/testing/unittest",
+  ]
+
+  sources = [ "server.cpp" ]
+}

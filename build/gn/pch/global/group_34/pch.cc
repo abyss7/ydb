@@ -13,7 +13,6 @@
 #include "ydb/core/tx/columnshard/engines/storage/granule/portions_index.h"
 #include "ydb/core/tx/columnshard/engines/reader/trivial_reader/duplicates/common.h"
 #include "ydb/core/tx/columnshard/splitter/blob_info.h"
-#include "ydb/core/tx/columnshard/counters/portion_index.h"
 #include "ydb/core/tx/columnshard/column_fetching/manager.h"
 #include "ydb/core/tx/columnshard/data_accessor/abstract/manager.h"
 #include "ydb/core/tx/columnshard/blobs_action/abstract/action.h"

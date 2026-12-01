@@ -31,7 +31,7 @@ library("quota_manager") {
 }
 
 library("ut_helpers") {
-  public_deps = [
+  deps = [
     "//ydb/core/fq/libs/quota_manager/events",
     # "//ydb/library/actors/core",
   ]

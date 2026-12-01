@@ -1,0 +1,15 @@
+library("api") {
+  testonly = true
+
+  deps = [
+    # "//library/cpp/monlib/dynamic_counters",  # peerdir only
+    # "//library/cpp/random_provider",  # peerdir only
+    # "//library/cpp/time_provider",  # peerdir only
+    "//ydb/core/kqp/runtime/scheduler",  # peerdir only
+    # "//ydb/core/kqp/runtime/scheduler/ut/simulator",
+    # "//yql/essentials/public/udf/service/exception_policy",  # link slot
+    # "//yql/essentials/sql/pg_dummy",  # link slot
+  ]
+
+  sources = [ "//ydb/core/kqp/runtime/scheduler/ut/simulator/api.cpp" ]
+}

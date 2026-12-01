@@ -1,6 +1,5 @@
 library("actors") {
   public_deps = [
-    ":monitoring_settings",
     "//ydb/core/grpc_services",
     "//ydb/core/persqueue/public/schema",
     "//ydb/core/persqueue/public:utils",
@@ -14,26 +13,9 @@ library("actors") {
   deps = [
     # "//library/cpp/json",  # peerdir only
     # "//ydb/core/grpc_services/base",  # peerdir only
-    # "//ydb/core/metering",  # peerdir only
-    # "//ydb/core/mind",  # peerdir only
     "//ydb/core/persqueue/public",
     "//ydb/core/protos",  # peerdir only
-    # "//ydb/core/util",  # peerdir only
-    # "//ydb/library/grpc/server",  # peerdir only
-    # "//ydb/public/api/grpc",  # peerdir only
-    # "//ydb/public/sdk/cpp/src/library/operation_id",  # peerdir only
   ]
 
   sources = [ "pq_schema_actor.cpp" ]
-}
-
-library("monitoring_settings") {
-  public_deps = [
-    "//ydb/core/protos",
-    "//ydb/public/api/protos",
-  ]
-
-  deps = [ "//library/cpp/json" ]
-
-  sources = [ "consumers_advanced_monitoring_settings.cpp" ]
 }

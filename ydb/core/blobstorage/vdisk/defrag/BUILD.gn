@@ -11,7 +11,6 @@ library("defrag") {
 
   deps = [
     # "//ydb/core/blobstorage/vdisk/scrub",
-    # "//ydb/core/util",
     # "//ydb/library/actors/core",
   ]
 

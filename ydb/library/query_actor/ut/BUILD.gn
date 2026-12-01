@@ -13,6 +13,7 @@ unittest_executable("ut") {
     "//ydb/core/testlib",
     "//ydb/core/testlib/actors",
     "//ydb/core/tx/datashard",
+    "//ydb/library/aclib",
     "//ydb/library/actors/core",
     "//ydb/library/query_actor",
     "//ydb/library/yql/dq/actors/compute",

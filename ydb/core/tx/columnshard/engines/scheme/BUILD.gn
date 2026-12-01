@@ -30,6 +30,7 @@ library("scheme") {
     "//ydb/core/formats/arrow/accessor/dictionary",  # peerdir only
     # "//ydb/core/formats/arrow/switch",
     # "//ydb/core/tx/columnshard/engines/scheme/defaults",  # peerdir only
+    "//ydb/core/tx/columnshard/engines/scheme/defaults/protos",
     # "//ydb/core/tx/columnshard/engines/scheme/indexes",  # peerdir only
     # "//ydb/core/tx/columnshard/engines/storage/optimizer/abstract:constructor",
     # "//ydb/library/actors/core",

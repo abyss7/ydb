@@ -2,11 +2,14 @@ unittest_executable("ut") {
   deps = [
     "//contrib/libs/grpc",
     "//contrib/libs/protobuf",
+    "//library/cpp/testing/common",
     "//library/cpp/testing/unittest",
     "//ydb/library/grpc/server",
+    "//ydb/public/api/grpc",
   ]
 
   sources = [
+    "grpc_request_ut.cpp",
     "grpc_response_ut.cpp",
     "stream_adaptor_ut.cpp",
   ]

@@ -16,6 +16,7 @@ library("dsproxy") {
     "//ydb/core/blobstorage/base",
     "//ydb/core/blobstorage/bridge",
     "//ydb/core/blobstorage/common",
+    # "//ydb/core/blobstorage/contracts",
     # "//ydb/core/blobstorage/crypto",
     "//ydb/core/blobstorage/groupinfo",
     "//ydb/core/blobstorage/lwtrace_probes",

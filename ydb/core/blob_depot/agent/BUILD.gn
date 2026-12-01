@@ -13,6 +13,7 @@ library("agent") {
 
   deps = [
     # "//ydb/core/blobstorage/base",
+    "//ydb/core/blobstorage/groupinfo",
     "//ydb/core/wrappers",
   ]
 
@@ -31,6 +32,7 @@ library("agent") {
     "resolved_value.cpp",
     "s3.cpp",
     "status.cpp",
+    "storage_assimilate.cpp",
     "storage_block.cpp",
     "storage_check_integrity.cpp",
     "storage_collect_garbage.cpp",

@@ -4,6 +4,7 @@ unittest_executable("ut") {
     "//library/cpp/logger",
     "//library/cpp/testing/unittest",
     "//library/cpp/threading/future",
+    "//ydb/core/base",  # peerdir only
     "//ydb/core/blobstorage/base",
     "//ydb/core/blobstorage/nodewarden",
     "//ydb/core/protos",
