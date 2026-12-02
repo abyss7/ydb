@@ -2,6 +2,7 @@ unittest_executable("ut_vector_search") {
   deps = [
     "//library/cpp/testing/unittest",
     "//ydb/core/base",
+    "//ydb/core/kqp/rm_service",  # peerdir only
     "//ydb/core/kqp/runtime",
     "//ydb/core/protos",
     "//ydb/core/scheme",

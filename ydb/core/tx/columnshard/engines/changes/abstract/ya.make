@@ -12,6 +12,7 @@ SRCS(
 PEERDIR(
     ydb/library/signals
     ydb/core/tx/columnshard/engines/changes/counters
+    ydb/core/tx/columnshard/engines/storage/data_stats
     ydb/core/tablet_flat
     yql/essentials/core/expr_nodes
     ydb/core/tx/columnshard/blobs_action

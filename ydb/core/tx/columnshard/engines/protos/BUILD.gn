@@ -5,6 +5,7 @@ protobuf_library("protos") {
   ]
 
   sources = [
+    "essential_stats.proto",
     "index.proto",
     "portion_info.proto",
   ]

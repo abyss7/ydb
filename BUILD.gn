@@ -627,6 +627,7 @@ group("tests") {
         "//ydb/core/tx/schemeshard/ut_continuous_backup",
         "//ydb/core/tx/schemeshard/ut_continuous_backup_reboots",
         "//ydb/core/tx/schemeshard/ut_database_freeze",
+        "//ydb/core/tx/schemeshard/ut_default_expr",
         "//ydb/core/tx/schemeshard/ut_export",
         "//ydb/core/tx/schemeshard/ut_export_reboots_s3",
         "//ydb/core/tx/schemeshard/ut_external_data_source",

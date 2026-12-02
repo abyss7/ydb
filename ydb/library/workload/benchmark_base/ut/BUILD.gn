@@ -1,10 +1,15 @@
 unittest_executable("ut") {
   deps = [
+    "//contrib/libs/apache/arrow",
     "//library/cpp/testing/unittest",
     "//ydb/library/workload/benchmark_base",
+    "//ydb/public/lib/ydb_cli/import",  # peerdir only
   ]
 
-  sources = [ "//ydb/library/workload/benchmark_base/state_ut.cpp" ]
+  sources = [
+    "//ydb/library/workload/benchmark_base/data_generator_ut.cpp",
+    "//ydb/library/workload/benchmark_base/state_ut.cpp",
+  ]
 
   include_dirs = [ "//ydb/library/workload/benchmark_base" ]
 

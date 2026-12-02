@@ -20,6 +20,7 @@ unittest_executable("ut") {
     "//ydb/core/testlib/basics",
     "//ydb/core/testlib/default",  # peerdir only
     "//ydb/core/tx/columnshard",
+    "//ydb/core/tx/columnshard/blobs_action/bs",
     "//ydb/core/tx/columnshard/blobs_reader",
     "//ydb/core/tx/columnshard/common",
     "//ydb/core/tx/columnshard/counters",
@@ -66,6 +67,7 @@ unittest_executable("ut") {
   sources = [
     "helper.cpp",
     "ut_actualizer.cpp",
+    "ut_blob_manager_deletion.cpp",
     "ut_bloom_ngram_size.cpp",
     "ut_cleanup_tables.cpp",
     "ut_index_blob_size_limit.cpp",
