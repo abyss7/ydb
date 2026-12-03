@@ -2,7 +2,6 @@ unittest_executable("ut") {
   deps = [
     "//library/cpp/testing/unittest",
     "//ydb/public/api/protos",  # peerdir only
-    "//ydb/tests/stress/kv_volume_tool",
   ]
 
   sources = [

@@ -1,15 +1,12 @@
 unittest_executable("ut") {
   deps = [
     "//library/cpp/testing/unittest",
-    "//ydb/public/lib/validation",  # peerdir only
     "//ydb/public/lib/validation/ut/protos",
   ]
 
   sources = [ "//ydb/public/lib/validation/ut.cpp" ]
 
-  include_dirs = [
-    "//ydb/public/lib/validation",  # peerdir only
-  ]
+  include_dirs = [ "//ydb/public/lib/validation" ]
 
   link_select = [ "allocator=tcmalloc" ]
 }

@@ -1,5 +1,6 @@
 slot_interface_group("codegen") {
   link_slot_interface = "yt_codegen"
+  link_slot_follows = "minikql_codegen"
 
   link_slot_headers = [ "yt_codec_cg.h" ]
 

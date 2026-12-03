@@ -1,6 +1,18 @@
 YQL_LIBRARY()
 
-SRCS()
+# gn: slot dq_codegen follows minikql_codegen
+
+SRCS(
+    dq_block_hash_join.h  # gn: slot dq_codegen
+    dq_hash_combine.h  # gn: slot dq_codegen
+    dq_hash_combine_layout.h  # gn: slot dq_codegen
+    dq_join_common.h  # gn: slot dq_codegen
+    dq_program_builder.h  # gn: slot dq_codegen
+    dq_scalar_hash_join.h  # gn: slot dq_codegen
+    dq_watermark_generator.h  # gn: slot dq_codegen
+    type_utils.h  # gn: slot dq_codegen
+    yql_common_dq_factory.h  # gn: slot dq_codegen
+)
 
 # TODO: Migrate all dependents to explicit llvm16/no_llvm and remove this peerdir
 PEERDIR(

@@ -31,6 +31,5 @@ linked_executable("etcd_proxy") {
     "wasm=wasm_default",
     "yql_pg_runtime=pg_wrapper",
     "yql_pg_sql_translator=pg_dummy",
-    "yt_codegen=no_llvm",
   ]
 }

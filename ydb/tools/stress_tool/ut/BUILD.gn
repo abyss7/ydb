@@ -13,7 +13,6 @@ unittest_executable("ut") {
     "//ydb/library/pdisk_io",
     "//ydb/tools/stress_tool/proto",
     "//ydb/tools/stress_tool:lib",
-    "//ydb/tools/stress_tool:ydb_stress_tool",
     "//yql/essentials/minikql/comp_nodes/llvm16",  # peerdir only
     "//yql/essentials/parser/pg_wrapper",  # peerdir only
     "//yql/essentials/sql/pg",  # peerdir only
@@ -34,7 +33,6 @@ unittest_executable("ut") {
     "wasm=wasm_default",
     "yql_pg_runtime=pg_wrapper",
     "yql_pg_sql_translator=pg",
-    "yt_codegen=llvm16",
   ]
 
   configs = [ ":ut_private_config" ]

@@ -166,6 +166,7 @@ PROVIDES_SLOTS = {
     "MINIKQL_COMPUTATION": "minikql_codegen",
     "MINIKQL_COMP_NODES": "minikql_codegen",
     "mkql_invoke_builtins": "minikql_codegen",
+    "YDB_DQ_COMP_NODES": "dq_codegen",
     "YT_CODEC_CODEGEN": "yt_codegen",
     "YT_COMP_NODES": "yt_codegen",
     "YT_COMP_NODES_DQ": "yt_codegen",
@@ -175,7 +176,6 @@ PROVIDES_SLOTS = {
 # link slot is reported as an error.
 PROVIDES_CHECK_ONLY = {
     "test_framework", "YqlUdfSdk", "YqlUdfSdkArrow", "YqlUdfSdkSupport", "YQL_PURECALC",
-    "YDB_DQ_COMP_NODES",   # llvm16 by a plain dep in GN
 }
 
 # Tests (//build/gn/testing.gni): module macro -> template; the main of the
@@ -183,6 +183,7 @@ PROVIDES_CHECK_ONLY = {
 GEN_TEST_TEMPLATES = {"UNITTEST": "unittest_executable", "UNITTEST_FOR": "unittest_executable",
                       "GTEST": "gtest_executable"}
 TEST_TEMPLATES = set(GEN_TEST_TEMPLATES.values())
+BINARY_TEMPLATES = {"executable", "linked_executable", "python_binary", "ya_test"} | TEST_TEMPLATES
 # what runs a test, not what builds it: ignored for now (TODO: metadata for a
 # runner) -- but DEPENDS (programs it runs: data_deps) and DATA (files it
 # reads: data, sbr:// resources to the metadata), see Module.test_depends
@@ -423,6 +424,7 @@ class Module:
         self.gn_peerdirs = []        # (own part or None, dir, its part or None), `# gn: [<part>] peerdir ...`
         self.provides = []           # PROVIDES() names
         self.slot_headers = defaultdict(list)  # slot -> its interface headers (as written), `# gn: slot ...`
+        self.slot_follows = {}                # slot -> leader for `# gn: slot <slot> follows <leader>`
         self.slot_self = set()       # slots the module calls the functions of itself, `# gn: slot <slot> self`
         self.anti_cycle_facade = False  # `# gn: anti-cycle facade`, see ANTI_CYCLE_FACADE
         self.move_into_parent = False   # `# gn: move into parent`, see MOVE_INTO_PARENT
@@ -720,6 +722,8 @@ def strip_yamake_comments(text):
 #     weak references to them, see link_slot_weak_refs in
 #     //build/gn/link_slots.gni. Like PROVIDES, a module is the interface of one
 #     slot at most.
+#     A standalone `# gn: slot <slot> follows <leader>` makes it select
+#     the leader's effective value only for executables reaching its interface.
 #
 #   SRCS(
 #       retro_span_deserialization.cpp
@@ -790,6 +794,8 @@ def _gn_directive_tokens(code, comment):
         return "GN_DIRECTIVES(@gn-move-into-parent)"
     if " ".join(words) == DEFAULT_PROVIDER and not code.strip():
         return "GN_DIRECTIVES(@gn-default-provider)"
+    if len(words) == 4 and words[0] == "slot" and words[2] == "follows" and not code.strip():
+        return "GN_DIRECTIVES(@gn-slot-follows:%s:%s)" % (words[1], words[3])
     if words == ["plugin"]:
         if not code.strip():
             return ""   # a trailing directive needs an entry on its line
@@ -1017,10 +1023,10 @@ def parse_yamake(path, directory, root):
             mod.kind = name
             mod.name = os.path.basename(directory)
             if name == "UNITTEST_FOR" and args:
-                # SRCDIR, ADDINCL and PEERDIR of the module under test
+                # SRCDIR and ADDINCL even for a program. Resolve the implicit
+                # PEERDIR after all module kinds are known (see below).
                 mod.test_for = _norm_dir(args[0])
                 mod.srcdirs.insert(0, mod.test_for)
-                mod.peerdirs.append(mod.test_for)
         elif name == "SRCS":
             mod.srcs.extend(a for a in args if a != "GLOBAL")
             mod.global_srcs |= "GLOBAL" in args or (mod.yql_udf and bool(args))
@@ -1224,6 +1230,10 @@ def _take_gn_directives(mod, macro, args):
                 mod.macros.append("GN<plugin not on a PEERDIR entry>")
             else:
                 mod.plugins.append(_norm_dir(last))
+        elif a.startswith("@gn-slot-follows:"):
+            slot, leader = a[len("@gn-slot-follows:"):].split(":")
+            if mod.slot_follows.setdefault(slot, leader) != leader:
+                mod.macros.append("GN<conflicting follows declarations for %s>" % slot)
         elif a == "@gn-public-dep":
             if last is None or macro != "PEERDIR":
                 mod.macros.append("GN<%s not on a PEERDIR entry>" % PUBLIC_DEP)
@@ -1295,6 +1305,8 @@ def _check_gn_parts(mod):
     # own or one of its parts (`# gn: <part> headers ...`)
     header_part = {h: p for p, hs in mod.part_headers.items() for h in hs}
     owners = defaultdict(set)
+    for slot in mod.slot_follows.keys() - mod.slot_headers.keys():
+        mod.macros.append("GN<slot %s follows without interface headers>" % slot)
     for slot, hs in mod.slot_headers.items():
         slot_owners = {header_part.get(h) for h in hs}
         if len(slot_owners) == 1:
@@ -1677,14 +1689,14 @@ class ExternalTargets:
 
     def __init__(self, root):
         self.root = root
-        self._cache = {}   # dir -> frozenset(target names) | None (not external)
+        self._cache = {}   # dir -> {target name: template} | None (not external)
 
     def _names(self, d):
         if d not in self._cache:
             path = os.path.join(self.root, d, "BUILD.gn")
             is_ext = (d == "contrib" or d.startswith("contrib/")
                       or buildgn_is_protected(path))
-            self._cache[d] = (frozenset(parse_existing_buildgn(path))
+            self._cache[d] = ({name: tmpl for tmpl, name, _, _ in target_blocks(read_text(path) or "")}
                               if is_ext else None)
         return self._cache[d]
 
@@ -1696,6 +1708,9 @@ class ExternalTargets:
     def declares(self, d, name):
         """True if the external file at dir `d` defines a target `name`."""
         return name in (self._names(d) or ())
+
+    def target_type(self, d, name):
+        return (self._names(d) or {}).get(name)
 
     def label(self, owner):
         """Label for a dependency on an external dir `owner`: //owner when its
@@ -1790,6 +1805,16 @@ class Resolver:
 
     def alias(self, d):
         return self.aliases.get(d, d)
+
+    def is_binary_label(self, label):
+        """Classify a Pass 1 label, not every target in a program's directory."""
+        d, name = _label_node(label, "")
+        if self.external and self.external.is_external(d):
+            return self.external.target_type(d, name) in BINARY_TEMPLATES
+        mod = self.mods.get(d)
+        if not mod or (mod.kind not in ("PROGRAM", "PY3_PROGRAM") and not is_gen_test(mod)):
+            return False
+        return label == module_label(d) or name == (mod.name or os.path.basename(d))
 
     def is_module(self, d):
         """True if d's ya.make module has a GN target: a buildable kind
@@ -2257,6 +2282,7 @@ class TargetSpec:
         self.always_public = set()              # public whatever the headers say (a facade's, split_self)
         self.slot_provides = sorted(set(mod.provides))  # PROVIDES() of the module
         self.slot_interface = None              # the link slot the module is the interface of, `# gn: slot ...`
+        self.slot_follows = None
         self.slot_headers = []                  # its headers, repo-relative
         self.slot_flags_from = None             # a source lending its flags to parsing them
         self.slot_codegen = []                  # protobuf libraries whose .pb.h they include, see slot_codegen
@@ -2345,6 +2371,8 @@ def _record(spec, rel, owner, target_dir, header_file, report, external, resolve
         if rel_part is None and owner in resolver.self_split:
             rel_part = SELF_PART
         label = module_part_label(owner, rel_part)
+        if not from_proto and resolver.is_binary_label(label):
+            return
         spec.deps.add(label)
         spec.local_consumed.add(rel)
         if header_file is not None:
@@ -2363,6 +2391,10 @@ def _record(spec, rel, owner, target_dir, header_file, report, external, resolve
     label = owner_label(owner, rel, resolver, external)
     if label == module_label(owner) and target_dir in resolver.self_split.get(owner, ()):
         label = module_part_label(owner, SELF_PART)   # see plan_self_split
+    # A header under a PROGRAM is usable without linking the executable.
+    # Explicit PEERDIRs are handled independently below, including errors.
+    if not from_proto and resolver.is_binary_label(label):
+        return
     if proto_provided(label, spec.grpc) and (from_proto or spec.kind == "PROTO_LIBRARY"):
         return  # protobuf_library template injects protobuf/grpc itself
     spec.deps.add(label)
@@ -2619,7 +2651,7 @@ def _prune_build_dir(cur, dirs):
 
 
 def _link_slot_index(root):
-    """({(slot, value): [provider label, ...]}, {slot: [interface label, ...]})
+    """(provider labels, interface labels, follows relationships)
     of the BUILD.gn files of the tree, as `gn gen` reads them
     (build/gn/scripts/link_slot_index.py); scanned once."""
     if root not in _slot_index:
@@ -2733,7 +2765,7 @@ def peerdir_reverse(mods, resolver, absorbed=True):
 
 
 def link_selects(mods, resolver, slots, interfaces, defaults, allocators, dirs, mains, report,
-                 derived_rev=None):
+                 derived_rev=None, followers=()):
     """{program or test dir: ["<slot>=<value>", ...]}: the providers of the link
     slots its PEERDIR closure has -- as ya picks them: PROVIDES() only checks
     one is there. The closure has the test framework's main of a test and the
@@ -2759,6 +2791,9 @@ def link_selects(mods, resolver, slots, interfaces, defaults, allocators, dirs, 
                         queue.append(d)
             out[key] = seen
         return out
+    # Followers are resolved after overrides, on the active GN link graph.
+    slots = {key: ds for key, ds in slots.items() if key[0] not in followers}
+    interfaces = {slot: ds for slot, ds in interfaces.items() if slot not in followers}
     ya_rev, gn_rev = peerdir_reverse(mods, resolver, absorbed=False), peerdir_reverse(mods, resolver)
     ya_reach, gn_reach = reach(ya_rev, slots), reach(gn_rev, slots)
     if derived_rev:
@@ -2897,6 +2932,7 @@ def gen_spec(mod, resolver, graph, report, external):
         owners = {mod.part_of(h) for h in paths}
         slot_spec = parts[owners.pop()] if len(owners) == 1 and None not in owners else spec
         slot_spec.slot_interface = slot
+        slot_spec.slot_follows = mod.slot_follows.get(slot)
         slot_spec.slot_headers = paths
         slot_spec.slot_self = slot in mod.slot_self
     # the module's code defines some functions its slot headers declare: every
@@ -3003,6 +3039,8 @@ def gen_spec(mod, resolver, graph, report, external):
         mod.kind == "PROGRAM" or is_gen_test(mod)) else (lambda d: False)
 
     def add_peerdir(t, label, owner):
+        if resolver.is_binary_label(label):
+            report.binary_peers.append((t, label))
         t.deps.add(label)
         t.peerdir_only.add(label)
         if slot_choice(owner):
@@ -3023,6 +3061,14 @@ def gen_spec(mod, resolver, graph, report, external):
     # `# gn: plugin`: linked by the executables, see Module.plugins
     plugins_of = lambda m: {resolver.alias(p) for p in m.plugins}
     plugins = plugins_of(mod)
+    # Some executable kinds (e.g. PY3_PROGRAM) are not C++ peerdir_owners
+    # at all. Still diagnose an explicit attempt to link their main target.
+    for owner in direct - plugins:
+        if not mod.peerdir_parts.get(owner):
+            label = (external.label(owner) or module_label(owner)
+                     if owner.startswith("contrib/") else module_label(owner))
+            if resolver.is_binary_label(label) and not resolver.is_module(owner):
+                report.binary_peers.append((spec, label))
     public_owners = {resolver.alias(p) for p in mod.public_peerdirs}   # PUBLIC_DEP
     for owner in peerdir_owners(mod, resolver):
         if owner in mod.absorbs:
@@ -3079,6 +3125,8 @@ def gen_spec(mod, resolver, graph, report, external):
         t = parts.get(own, spec)
         label = module_part_label(d, sub)
         t.explicit.add(label)
+        if resolver.is_binary_label(label):
+            report.binary_peers.append((t, label))
         if label not in t.deps:
             t.deps.add(label)
             t.peerdir_only.add(label)
@@ -3491,6 +3539,30 @@ def _label_node(label, host):
     return d, name or os.path.basename(d)
 
 
+def deps_on_binaries(root, rendered):
+    """Active deps/public_deps emitted for modules, after merging and remapping.
+    Look up the exact target, not its dir: a library can share a BUILD.gn with
+    a program. A test's runtime tools (data_deps) and the root build groups
+    are not module link dependencies."""
+    binaries = {}
+
+    def is_binary(host, name):
+        if host not in binaries:
+            binaries[host] = {n for tmpl, n, _, _ in target_blocks(buildgn_text(root, rendered, host))
+                              if tmpl in BINARY_TEMPLATES}
+        return name in binaries[host]
+
+    problems = set()
+    for host, text in rendered.items():
+        for _, name, body, _ in target_blocks(text):
+            for key in ("deps", "public_deps"):
+                for label in _list_uncommented(body, key):
+                    dest = _label_node(label, host)
+                    if is_binary(*dest):
+                        problems.add(("//%s:%s" % (host, name), key, "//%s:%s" % dest))
+    return sorted(problems)
+
+
 def mark_test_only(root, rendered, node_module, test_mods):
     """testonly = true for the rendered targets of test-only modules and for
     those depending on a test-only target by an edge left on (it links one).
@@ -3870,7 +3942,7 @@ def _render_scopes(lines, key, items):
 def _render_target(tmpl, name, public_deps, deps, sources,
                    serialize_enum_headers=(), commented=frozenset(),
                    resources=(), resource_files=(), notes=None, link_slot_provides=(),
-                   link_slot_interface=None, link_slot_headers=(), link_slot_flags_from=(),
+                   link_slot_interface=None, link_slot_follows=None, link_slot_headers=(), link_slot_flags_from=(),
                    link_slot_codegen=(), link_slot_self=False, link_slot_module_interfaces=(), link_plugins=(), yql_abi_version=None, configs=(), public_configs=(), extra_plugins=(),
                    include_dirs=(), data_deps=(), data=(), test_sbr=(),
                    test_depends_unbuilt=(), link_select=(), proto_transitive_headers=True,
@@ -3922,6 +3994,8 @@ def _render_target(tmpl, name, public_deps, deps, sources,
             lines.append("")
     if tmpl in ("library", "contrib_library", SLOT_INTERFACE_GROUP) and link_slot_interface:
         lines.append('    link_slot_interface = "%s"' % link_slot_interface)
+        if link_slot_follows:
+            lines.append('    link_slot_follows = "%s"' % link_slot_follows)
         lines.append("")
         block("link_slot_headers", link_slot_headers)
         block("link_slot_flags_from", link_slot_flags_from)
@@ -4142,6 +4216,7 @@ def render_spec(spec, host, remap, uncommented, private_configs=None, proto_labe
                               link_slot_provides=spec.slot_provides,
                               link_select=spec.link_select,
                               link_slot_interface=spec.slot_interface,
+                              link_slot_follows=spec.slot_follows,
                               link_slot_headers=[_slot_header(h, host) for h in spec.slot_headers],
                               link_slot_flags_from=slot_flags_from,
                               link_slot_codegen=spec.slot_codegen,
@@ -4250,6 +4325,8 @@ class Report:
         self.pch_pruned = []           # (global pch.cc, missing source header)
         self.pruned = []               # labels --prune-root-groups dropped from the root BUILD.gn
         self.sink_no_target = []       # (program or test, dep on a module of no GN target: commented)
+        self.binary_deps = []          # (module target, edge kind, executable target)
+        self.binary_peers = []         # explicit PEERDIR errors, even if rendering comments out the edge
 
     def dump(self, problems_only=False):
         """problems_only: only what needs a fix (in ya.make, a directive, the
@@ -4322,6 +4399,10 @@ class Report:
             print("\nERROR: programs and tests depending on a module of no GN target (the dep is commented, the link fails):", file=o)
             for d, l in self.sink_no_target:
                 print("  %-58s %s" % (d, l), file=o)
+        if self.binary_deps:
+            print("\nERROR: module deps/public_deps on executable targets:", file=o)
+            for target, key, binary in self.binary_deps:
+                print("  %s %s -> %s" % (target, key, binary), file=o)
         if self.pruned:
             print("\ndropped from the groups of the root BUILD.gn (--prune-root-groups):", file=o)
             for l in self.pruned:
@@ -5066,6 +5147,9 @@ def main():
 
     external = ExternalTargets(root)
     resolver = Resolver(root, mods, external)
+    for m in mods.values():
+        if m.test_for and not resolver.is_binary_label(module_label(m.test_for)):
+            m.peerdirs.insert(0, m.test_for)
     merge_aliases(mods, resolver)
     link_foreign_sources(mods, resolver)
     report = Report()
@@ -5204,8 +5288,13 @@ def main():
             for label in t.deps:
                 if label.startswith("//"):
                     derived_rev[label[2:].partition(":")[0]].add(d)
+    followers = {slot for m in mods.values() for slot in m.slot_follows}
+    # Include interfaces maintained in hand-written GN files. A regenerated
+    # interface takes its current declaration from ya.make, not the old output.
+    declared = {slot for m in mods.values() for slot in m.slot_headers}
+    followers.update(_link_slot_index(root)[2].keys() - declared)
     for d, sel in link_selects(mods, resolver, slots, interfaces, defaults, allocators, exes,
-                               mains, report, derived_rev).items():
+                               mains, report, derived_rev, followers).items():
         specs_by_dir[d].link_select = sel
 
     specs = list(specs_by_dir.values())
@@ -5309,6 +5398,17 @@ def main():
     node_module = {(host, t.name): t.dir for host, slist in host_specs.items() for t in slist}
     rendered, test_targets, report.test_only_by_edge, report.test_only_conflicts = mark_test_only(
         root, rendered, node_module, test_mods)
+    report.binary_deps = deps_on_binaries(root, rendered)
+    # An explicit bad PEERDIR on a library can be commented out by the usual
+    # dependency policy; report it as well, using the final, remapped labels.
+    emitted = {(src, dst) for src, _, dst in report.binary_deps}
+    for t, label in report.binary_peers:
+        src = "//%s:%s" % (t.host, t.name)
+        dst = "//%s:%s" % _label_node(remap.get(label, label), t.host)
+        if (src, dst) not in emitted:
+            report.binary_deps.append((src, "PEERDIR", dst))
+            emitted.add((src, dst))
+    report.binary_deps.sort()
     for d in sorted(set(specs_by_dir) & set(test_mods)):
         if mods[d].kind == "PROGRAM":
             path, x = [d], d

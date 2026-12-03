@@ -18,7 +18,9 @@ SRCS(
     ../defs.h
     ../device_test_tool.h
     ../device_test_tool_cli.cpp
+    ../device_test_tool_cli.h
     ../device_test_tool_ddisk_test.h
+    ../device_test_tool_pb_test.h
     ../device_test_tool_pdisk_test.h
 )
 

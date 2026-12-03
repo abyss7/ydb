@@ -14,9 +14,123 @@ def read(path):
         return f.read()
 
 
+class DqCodegenTest(unittest.TestCase):
+    def test_follows_annotation_round_trip(self):
+        with tempfile.TemporaryDirectory() as root:
+            os.mkdir(os.path.join(root, "codec"))
+            path = os.path.join(root, "codec", "ya.make")
+            with open(path, "w") as f:
+                f.write("LIBRARY()\n# gn: slot codec follows mode\n"
+                        "SRCS(api.h  # gn: slot codec\n)\nEND()\n")
+            mod = yamake2gn.parse_yamake(path, "codec", root)
+            self.assertEqual(mod.slot_follows, {"codec": "mode"})
+            text = yamake2gn._render_target("slot_interface_group", "codec", [], [], [],
+                                            link_slot_interface="codec",
+                                            link_slot_follows=mod.slot_follows["codec"])
+            self.assertIn('link_slot_follows = "mode"', text)
+
+    def test_leave_dq_selection_to_the_final_link_graph(self):
+        # A GN-derived dep can bring DQ into a test whose ya closure picks a
+        # different MiniKQL variant than the legacy DQ facade's PEERDIR.
+        mods = {}
+        def module(d, *deps):
+            mods[d] = yamake2gn.Module(d)
+            mods[d].peerdirs = list(deps)
+        module("dq", "dq/llvm16")
+        for value in ("llvm16", "no_llvm"):
+            module("mkql/" + value)
+            module("dq/" + value, "mkql/" + value)
+        module("with_llvm", "dq")
+        module("without_llvm", "mkql/no_llvm")
+        module("only_mkql", "mkql/no_llvm")
+        slots = {(slot, value): {d + "/" + value}
+                 for slot, d in (("minikql_codegen", "mkql"), ("dq_codegen", "dq"))
+                 for value in ("llvm16", "no_llvm")}
+        report = yamake2gn.Report()
+        selected = yamake2gn.link_selects(
+            mods, types.SimpleNamespace(alias=lambda d: d, absorbed={}), slots,
+            {"minikql_codegen": {"mkql"}, "dq_codegen": {"dq"}}, {}, {},
+            ["with_llvm", "without_llvm", "only_mkql"], {}, report,
+            {"dq": {"without_llvm"}}, followers={"dq_codegen"})
+        self.assertEqual(selected, {
+            "with_llvm": ["minikql_codegen=llvm16"],
+            "without_llvm": ["minikql_codegen=no_llvm"],
+            "only_mkql": ["minikql_codegen=no_llvm"],
+        })
+        self.assertFalse(report.link_select_missing or report.link_select_conflicts)
+
+
+class BinaryDepsTest(unittest.TestCase):
+    def test_program_headers_and_unittest_for_are_not_link_deps(self):
+        with tempfile.TemporaryDirectory() as root:
+            files = {
+                "build/gn/testing.gni": 'template("unittest_executable") { ya_test(target_name) { main = "//framework" } }',
+                "tool/ya.make": "PROGRAM(tool_bin)\nSRCS(main.cpp)\nEND()",
+                "tool/main.cpp": "",
+                "tool/api.h": "#pragma once",
+                "tool/suite.cpp": '#include "api.h"',
+                "tool/ut/ya.make": "UNITTEST_FOR(tool)\nSRCS(suite.cpp)\nDEPENDS(tool)\nEND()",
+            }
+            for path, body in files.items():
+                filename = os.path.join(root, path)
+                os.makedirs(os.path.dirname(filename), exist_ok=True)
+                with open(filename, "w") as f:
+                    f.write(body + "\n")
+
+            def generate():
+                argv = ["yamake2gn", "--root", root, "--as-target", "--dry-run", os.path.join(root, "tool/ut")]
+                with patch.object(sys, "argv", argv), patch("sys.stdout", new_callable=io.StringIO) as out, \
+                        patch("sys.stderr", new_callable=io.StringIO) as err:
+                    yamake2gn.main()
+                body = next(b for tmpl, _, b, _ in yamake2gn.target_blocks(out.getvalue())
+                            if tmpl == "unittest_executable")
+                return body, err.getvalue()
+
+            body, report = generate()
+            self.assertNotIn("//tool:tool_bin", yamake2gn._list_uncommented(body, "deps"))
+            self.assertIn("//tool:tool_bin", yamake2gn._list_uncommented(body, "data_deps"))
+            self.assertIn("//tool/suite.cpp", yamake2gn._list_uncommented(body, "sources"))
+            self.assertIn("//tool", yamake2gn._list_uncommented(body, "include_dirs"))
+            self.assertNotIn("ERROR: module deps/public_deps on executable targets", report)
+            for directive in ("PEERDIR(tool)", "# gn: peerdir tool"):
+                with open(os.path.join(root, "tool/ut/ya.make"), "w") as f:
+                    f.write(files["tool/ut/ya.make"].replace("END()", directive + "\nEND()\n"))
+                _, report = generate()
+                self.assertIn("//tool/ut:ut deps -> //tool:tool_bin", report)
+
+    def test_check_link_edges_against_exact_rendered_and_existing_targets(self):
+        with tempfile.TemporaryDirectory() as root:
+            os.makedirs(os.path.join(root, "tools"))
+            with open(os.path.join(root, "tools/BUILD.gn"), "w") as f:
+                f.write('library("lib") {}\nlinked_executable("tools") {}\npython_binary("helper") {}\n')
+            rendered = {"suite": '''unittest_executable("suite") {
+  deps = [
+    "//tools:lib",
+    ":local",
+    # "//tools:helper",
+  ]
+  public_deps = [ "//tools" ]
+  data_deps = [ "//tools:helper" ]
+}
+executable("local") {}
+'''}
+            report = yamake2gn.Report()
+            report.binary_deps = yamake2gn.deps_on_binaries(root, rendered)
+            self.assertEqual(report.binary_deps, [
+                ("//suite:suite", "deps", "//suite:local"),
+                ("//suite:suite", "public_deps", "//tools:tools"),
+            ])
+            out = io.StringIO()
+            report._dump(out, problems_only=True)
+            self.assertIn("ERROR: module deps/public_deps on executable targets:", out.getvalue())
+
+
 class PythonModulesTest(unittest.TestCase):
     def test_test_depends_builds_named_python_program(self):
         with tempfile.TemporaryDirectory() as root:
+            os.makedirs(os.path.join(root, "build/gn"))
+            with open(os.path.join(root, "build/gn/testing.gni"), "w") as f:
+                f.write('template("unittest_executable") { ya_test(target_name) { main = "//test/main" } }\n')
             for d, body in (
                 ("suite", "UNITTEST()\nSRCS(test.cpp)\nDEPENDS(tool/bin recipe)\nEND()"),
                 ("tool/bin", "PY3_PROGRAM(helper)\nPY_SRCS(MAIN cli.py)\nEND()"),

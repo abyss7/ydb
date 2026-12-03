@@ -6,6 +6,60 @@ import unittest
 import link_plugin_index as lpi
 
 
+class FollowsTest(unittest.TestCase):
+    def setUp(self):
+        self.interfaces = {"codec": ["//codec"], "mode": ["//mode"], "reader": ["//reader"]}
+        self.follows = {"reader": "codec", "codec": "mode"}
+        self.providers = {(slot, value): ["//%s:%s" % (slot, value)]
+                          for slot in self.interfaces for value in ("fast", "small")}
+
+    def links(self, selects, overrides=(), deps=None, plugins=None):
+        return lpi.executable_links({"//app:x": ["//codec:codec"]} if deps is None else deps,
+                                    plugins or {}, selects, self.providers, self.interfaces,
+                                    self.follows, overrides)
+
+    def test_transitive_deps_and_plugins_with_effective_override(self):
+        deps = {"//app:x": ["//lib:runtime"], "//lib:runtime": ["//codec:codec"],
+                "//app:y": ["//lib:base"]}
+        plugins = {"//lib:base": ["//codec:codec"], "//codec:small": ["//reader:reader"]}
+        selects = {app: ["mode=fast"] for app in ("//app:x", "//app:y", "//app:z")}
+        links = self.links(selects, ["//app:y|mode=small"], deps, plugins)
+        self.assertEqual(links, {"//app:x": ([], ["codec=fast"]),
+                                 "//app:y": (["//codec", "//reader"], ["codec=small", "reader=small"])})
+
+    def test_no_choice_for_leader(self):
+        with self.assertRaisesRegex(SystemExit, "//app:x.*leader mode"):
+            self.links({"//app:x": []})
+
+    def test_direct_provider_selects_all_parts_without_interface_edge(self):
+        self.providers["codec", "fast"].append("//extra:part")
+        links = self.links({"//app:x": ["mode=fast"]}, deps={"//app:x": ["//codec:fast"]},
+                           plugins={"//extra:part": ["//dep:plugin"]})
+        self.assertEqual(links, {"//app:x": (["//dep:plugin"], ["codec=fast"])})
+
+    def test_direct_provider_conflicts_with_effective_leader(self):
+        # Even an explicitly selected follower must check other linked providers.
+        with self.assertRaisesRegex(SystemExit, "//app:x links //codec:fast providing codec=fast, but mode=small"):
+            self.links({"//app:x": ["mode=fast", "codec=small"]}, ["//app:x|mode=small"],
+                       deps={"//app:x": ["//codec:fast"]})
+
+    def test_absent_matching_provider(self):
+        with self.assertRaisesRegex(SystemExit, "//app:x.*codec=other"):
+            self.links({"//app:x": ["mode=other"]})
+
+    def test_conflicting_choice_or_override(self):
+        for select, overrides in [(["mode=fast", "codec=small"], []),
+                                  (["mode=fast"], ["//app:x|codec=small"])]:
+            with self.assertRaisesRegex(SystemExit, "//app:x: codec=small conflicts with mode=fast"):
+                self.links({"//app:x": select}, overrides)
+
+    def test_invalid_follows_graph(self):
+        with self.assertRaisesRegex(SystemExit, "unknown slot absent"):
+            lpi.lsi.validate_follows({"reader": "absent"}, self.interfaces)
+        with self.assertRaisesRegex(SystemExit, "codec -> reader -> codec"):
+            lpi.lsi.validate_follows({"codec": "reader", "reader": "codec"}, self.interfaces)
+
+
 class CacheTest(unittest.TestCase):
     """The per-file parse kept in <build dir>/link_plugin_index.cache.json."""
 

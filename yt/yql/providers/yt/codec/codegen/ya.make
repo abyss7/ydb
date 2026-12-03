@@ -1,5 +1,7 @@
 LIBRARY()
 
+# gn: slot yt_codegen follows minikql_codegen
+
 SRCS(
     yt_codec_cg.h  # gn: slot yt_codegen
 )

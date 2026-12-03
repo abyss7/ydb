@@ -8,7 +8,7 @@ library("utils") {
     # "//yql/essentials/minikql",
     "//yql/essentials/minikql/comp_nodes",
     # "//yql/essentials/minikql/computation",
-    # "//yql/essentials/minikql/invoke_builtins",
+    "//yql/essentials/minikql/invoke_builtins",
     # "//yql/essentials/minikql/runtime_settings",
     # "//yql/essentials/minikql:terminator",
   ]

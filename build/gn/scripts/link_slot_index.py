@@ -44,6 +44,7 @@ import sys
 
 KEY = "link_slot_provides"
 INTERFACE_KEY = "link_slot_interface"
+FOLLOWS_KEY = "link_slot_follows"
 BUILD_FILE = "BUILD.gn"
 
 
@@ -75,7 +76,7 @@ def build_files(root, build_dir=None):
         path = os.path.join(d, BUILD_FILE)
         with open(path, "rb") as f:
             text = f.read()
-            if KEY.encode() in text or INTERFACE_KEY.encode() in text:
+            if any(k.encode() in text for k in (KEY, INTERFACE_KEY, FOLLOWS_KEY)):
                 out.append(os.path.relpath(path, root))
     return out
 
@@ -159,15 +160,33 @@ def label(file, name):
     return "//%s" % d if name == os.path.basename(d) else "//%s:%s" % (d, name)
 
 
+def validate_follows(follows, interfaces):
+    for follower in follows:
+        path = [follower]
+        while path[-1] in follows:
+            leader = follows[path[-1]]
+            if leader not in interfaces:
+                sys.exit("link_slot_index: %s follows unknown slot %s" % (path[-1], leader))
+            if leader in path:
+                sys.exit("link_slot_index: follows cycle: " + " -> ".join(path + [leader]))
+            path.append(leader)
+
+
 def index(root, gn, build_dir=None):
-    """({(slot, value): [provider label, ...]}, {slot: [interface label, ...]})
-    of the BUILD.gn files under root."""
-    providers, interfaces = {}, {}
+    """Return provider labels, interface labels and {follower: leader}."""
+    providers, interfaces, follows = {}, {}, {}
     for file, tree in dump_trees(root, gn, build_files(root, build_dir)):
         for name, block in _targets(tree):
             try:
                 provides = _assigned(block, KEY)
                 interface = _assigned(block, INTERFACE_KEY)
+                leaders = _assigned(block, FOLLOWS_KEY)
+                if leaders:
+                    if len(interface) != 1 or len(leaders) != 1 or not leaders[0]:
+                        raise ValueError("link_slot_follows needs one interface and one leader")
+                    previous = follows.setdefault(interface[0], leaders[0])
+                    if previous != leaders[0]:
+                        raise ValueError("%s follows both %s and %s" % (interface[0], previous, leaders[0]))
             except ValueError as e:
                 sys.exit("link_slot_index: %s, target %r: %s" % (file, name, e))
             for entry in provides:
@@ -175,7 +194,8 @@ def index(root, gn, build_dir=None):
                 providers.setdefault((slot, value or name), []).append(label(file, name))
             for slot in interface:
                 interfaces.setdefault(slot, []).append(label(file, name))
-    return providers, interfaces
+    validate_follows(follows, interfaces)
+    return providers, interfaces, follows
 
 
 def scan(root, gn):
@@ -190,7 +210,7 @@ def _gn_string(s):
 def main():
     root, gn = sys.argv[1], sys.argv[2]
     build_dir = sys.argv[3] if len(sys.argv) > 3 else None
-    providers, interfaces = index(root, gn, build_dir)
+    providers, interfaces, _ = index(root, gn, build_dir)
     orphans = sorted({slot for slot, _ in providers} - set(interfaces))
     if orphans:
         sys.exit("link_slot_index: link slots with providers and no interface (a target with "

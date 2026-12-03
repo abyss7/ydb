@@ -33,6 +33,5 @@ unittest_executable("pushdown") {
     "wasm=engine",
     "yql_pg_runtime=pg_dummy",
     "yql_pg_sql_translator=pg_dummy",
-    "yt_codegen=llvm16",
   ]
 }

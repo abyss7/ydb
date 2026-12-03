@@ -31,6 +31,5 @@ gtest_executable("ut") {
     "wasm=wasm_default",
     "yql_pg_runtime=pg_dummy",
     "yql_pg_sql_translator=pg_dummy",
-    "yt_codegen=no_llvm",
   ]
 }

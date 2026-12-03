@@ -21,11 +21,14 @@ written literally in the target's block; a label with $-expansions, a target
 created by a template with a computed name and the deps a template adds on
 its own (the default ones) are not seen.
 
-Usage: link_plugin_index.py <source root> <gn binary> [<build dir>]
+For each reachable link_slot_follows interface, the same walk adds the
+provider matching its leader's effective selection (including overrides).
+
+Usage: link_plugin_index.py <source root> <gn binary> [<build dir> [<slot override> ...]]
 (a build dir inside the source root is not scanned)
 Prints a gn scope (for exec_script(..., "scope")):
 
-    executables = [ { label = "//dir:name"  plugins = [ ... ] }, ... ]
+    executables = [ { label = "//dir:name"  plugins = [ ... ]  link_select = [ ... ] }, ... ]
 
 The per-file parse is cached in <build dir>/link_plugin_index.cache.json and
 reused until the file's stat or the gn binary changes: parsing the tree is
@@ -205,7 +208,7 @@ def save_cache(path, stamp, stats, targets):
             pass
 
 
-def index(root, gn, build_dir=None):
+def index(root, gn, build_dir=None, overrides=()):
     # Parsing the tree (`gn format --dump-tree`) is the slow part, ~10 s of a
     # `gn gen`. The facts of one BUILD.gn do not depend on the others, so they
     # are kept in the build dir, keyed by their stat: a regen that rewrites a
@@ -218,7 +221,8 @@ def index(root, gn, build_dir=None):
     stamp = gn_stamp(gn) if cache else None
     stats = file_stats(root, files) if stamp else {}
     targets = load_cache(cache, stamp, stats) if stamp else {}
-    if not targets and not mentions_plugins(root, files):
+    providers, interfaces, follows = lsi.index(root, gn, build_dir)
+    if not targets and not follows and not mentions_plugins(root, files):
         return {}
     todo = [f for f in files if f not in targets]
     if todo:
@@ -233,27 +237,78 @@ def index(root, gn, build_dir=None):
                 plugins[me] = p
             if func in exes:
                 selects[me] = s
-    providers = lsi.index(root, gn, build_dir)[0]
+    return executable_links(deps, plugins, selects, providers, interfaces, follows, overrides)
 
+
+def executable_links(deps, plugins, selects, providers, interfaces, follows, overrides):
+    # A dep can name a provider directly, without a visible edge to its
+    # interface (e.g. that edge is added inside a GN template).
+    followers_at = {}
+    for slot in follows:
+        for label in interfaces[slot]:
+            followers_at.setdefault(full(label), []).append((slot, None))
+    for (slot, value), labels in providers.items():
+        if slot in follows:
+            for label in labels:
+                followers_at.setdefault(full(label), []).append((slot, value))
+    by_exe = {}
+    for override in overrides:
+        exe, _, selection = override.partition("|")
+        slot, _, value = selection.partition("=")
+        by_exe.setdefault(exe, {})[slot] = value
     out = {}
     for exe, select in selects.items():
+        choices = dict(s.split("=", 1) for s in select)
+        overrides_here = by_exe.get(exe, {})
+        for slot, value in overrides_here.items():
+            if slot in choices:
+                choices[slot] = value
         queue = list(deps.get(exe, []))
-        for entry in select:
-            slot, _, value = entry.partition("=")
-            queue += [full(l) for l in providers.get((slot, value), [])]
-        seen, found = set(), []
+        seen, found, inferred = set(), [], []
+
+        def effective(slot):
+            # validate_follows has already rejected cycles. Resolving a
+            # chain does not add its intermediate interfaces as dependencies.
+            if slot not in follows:
+                if slot not in choices:
+                    sys.exit("%s: no selection for leader %s" % (exe, slot))
+                return choices[slot]
+            leader = follows[slot]
+            value = effective(leader)
+            explicit = overrides_here.get(slot, choices.get(slot))
+            if explicit is not None and explicit != value:
+                sys.exit("%s: %s=%s conflicts with %s=%s" % (exe, slot, explicit, leader, value))
+            return value
+
+        def add_provider(slot, value):
+            labels = providers.get((slot, value), [])
+            if slot in follows and not labels:
+                sys.exit("%s: no provider %s=%s (follows %s)" % (exe, slot, value, follows[slot]))
+            queue.extend(full(l) for l in labels)
+
+        for slot in choices:
+            add_provider(slot, effective(slot))
         while queue:
             t = queue.pop()
             if t in seen:
                 continue
             seen.add(t)
             queue += deps.get(t, [])
+            for slot, linked_value in followers_at.get(t, ()):
+                value = effective(slot)
+                if linked_value is not None and linked_value != value:
+                    sys.exit("%s links %s providing %s=%s, but %s=%s" %
+                             (exe, t, slot, linked_value, follows[slot], value))
+                if slot not in choices:
+                    choices[slot] = value
+                    inferred.append("%s=%s" % (slot, value))
+                    add_provider(slot, value)
             for p in plugins.get(t, []):
                 if p not in found:
                     found.append(p)
                 queue.append(p)
-        if found:
-            out[exe] = sorted(short(p) for p in found)
+        if found or inferred:
+            out[exe] = (sorted(short(p) for p in found), sorted(inferred))
     return out
 
 
@@ -261,9 +316,10 @@ def main():
     root, gn = sys.argv[1], sys.argv[2]
     build_dir = sys.argv[3] if len(sys.argv) > 3 else None
     print("executables = [")
-    for exe, found in sorted(index(root, gn, build_dir).items()):
-        print("  {\n    label = %s\n    plugins = [ %s ]\n  }," % (
-            lsi._gn_string(exe), ", ".join(map(lsi._gn_string, found))))
+    for exe, (found, inferred) in sorted(index(root, gn, build_dir, sys.argv[4:]).items()):
+        print("  {\n    label = %s\n    plugins = [ %s ]\n    link_select = [ %s ]\n  }," % (
+            lsi._gn_string(exe), ", ".join(map(lsi._gn_string, found)),
+            ", ".join(map(lsi._gn_string, inferred))))
     print("]")
 
 

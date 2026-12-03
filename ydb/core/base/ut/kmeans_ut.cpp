@@ -475,6 +475,34 @@ Y_UNIT_TEST_SUITE(NKMeans) {
         UNIT_ASSERT(!centroid[4]);
     }
 
+    Y_UNIT_TEST(FindClustersReadsStoredCentroids) {
+        using TSettings = Ydb::Table::VectorIndexSettings;
+        // Exercise both short and heap-backed serialized strings in the std::string build.
+        for (ui32 dim : {2u, 256u}) {
+            TString error;
+            auto settings = MakeCosineSettings(TSettings::VECTOR_TYPE_UINT8, dim);
+            settings.set_metric(TSettings::DISTANCE_MANHATTAN);
+            auto clusters = CreateClusters(settings, 0, error, EClustersMode::AssignOnly);
+            UNIT_ASSERT_C(clusters, error);
+
+            auto centroid = [&](ui8 first) {
+                TString row = clusters->GetEmptyRow();
+                row[0] = first;
+                return row;
+            };
+            UNIT_ASSERT(clusters->SetClusters({centroid(1), centroid(9), centroid(5)}));
+            std::vector<std::pair<ui32, double>> nearest;
+            clusters->FindClusters(centroid(8), nearest, 3, 0);
+            UNIT_ASSERT_VALUES_EQUAL(nearest.size(), 3u);
+            UNIT_ASSERT_VALUES_EQUAL(nearest[0].first, 1u);
+            UNIT_ASSERT_VALUES_EQUAL(nearest[0].second, 1.);
+            UNIT_ASSERT_VALUES_EQUAL(nearest[1].first, 2u);
+            UNIT_ASSERT_VALUES_EQUAL(nearest[1].second, 3.);
+            UNIT_ASSERT_VALUES_EQUAL(nearest[2].first, 0u);
+            UNIT_ASSERT_VALUES_EQUAL(nearest[2].second, 7.);
+        }
+    }
+
     Y_UNIT_TEST(FindClustersPrefersLowerClusterNumberOnEqualDistance) {
         TString error;
         auto clusters = CreateClusters(

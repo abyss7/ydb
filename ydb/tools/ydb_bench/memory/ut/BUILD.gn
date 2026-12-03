@@ -1,8 +1,5 @@
 gtest_executable("ut") {
-  deps = [
-    "//library/cpp/testing/gtest",
-    "//ydb/tools/ydb_bench/memory:memory_benchmark",
-  ]
+  deps = [ "//library/cpp/testing/gtest" ]
 
   sources = [
     "//ydb/tools/ydb_bench/memory/main_ut.cpp",

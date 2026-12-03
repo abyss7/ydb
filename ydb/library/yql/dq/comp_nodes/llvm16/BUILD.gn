@@ -30,6 +30,8 @@ config("_includes") {
 }
 
 library("llvm16") {
+  link_slot_provides = [ "dq_codegen" ]
+
   sources = [
     "../dq_block_hash_join.cpp",
     "../dq_hash_combine.cpp",

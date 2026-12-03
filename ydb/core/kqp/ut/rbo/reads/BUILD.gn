@@ -51,6 +51,5 @@ unittest_executable("reads") {
     "wasm=engine",
     "yql_pg_runtime=pg_wrapper",
     "yql_pg_sql_translator=pg",
-    "yt_codegen=llvm16",
   ]
 }

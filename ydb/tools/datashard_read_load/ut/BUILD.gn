@@ -4,7 +4,6 @@ gtest_executable("ut") {
     "//library/cpp/histogram/hdr",  # peerdir only
     "//library/cpp/json",  # peerdir only
     "//library/cpp/testing/gtest",
-    "//ydb/tools/datashard_read_load",
   ]
 
   sources = [

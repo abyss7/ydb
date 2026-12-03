@@ -30,6 +30,5 @@ unittest_executable("ut_incremental_restore") {
     "wasm=engine",
     "yql_pg_runtime=pg_wrapper",
     "yql_pg_sql_translator=pg",
-    "yt_codegen=llvm16",
   ]
 }

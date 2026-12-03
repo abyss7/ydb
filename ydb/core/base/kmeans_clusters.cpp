@@ -13,6 +13,7 @@
 #include <algorithm>
 #include <cmath>
 #include <span>
+#include <type_traits>
 #include <util/stream/str.h>
 #include <util/generic/size_literals.h>
 
@@ -372,8 +373,11 @@ public:
         return false;
     }
 
-    void FindClustersImpl(ui32 clusterCount, std::function<TStringBuf(ui32)> getCentroid,
+    void FindClustersImpl(ui32 clusterCount, auto getCentroid,
         const TStringBuf embedding, std::vector<std::pair<ui32, double>>& clusters, size_t n, double skipRatio) {
+        // Check the accessor itself: an implicit TString -> TStringBuf conversion
+        // at the callback boundary can return a view into a destroyed temporary.
+        static_assert(std::is_same_v<decltype(getCentroid(ui32{})), TStringBuf>);
         clusters.clear();
         if (!IsExpectedFormat(embedding)) {
             return;
@@ -405,7 +409,7 @@ public:
     }
 
     void FindClusters(const TStringBuf embedding, std::vector<std::pair<ui32, double>>& clusters, size_t n, double skipRatio) override {
-        FindClustersImpl((ui32)Clusters.size(), [&](ui32 n) { return Clusters.at(n); }, embedding, clusters, n, skipRatio);
+        FindClustersImpl((ui32)Clusters.size(), [this](ui32 n) -> TStringBuf { return Clusters.at(n); }, embedding, clusters, n, skipRatio);
     }
 
     void FindClusters(TConstArrayRef<TStringBuf> centroids, const TStringBuf embedding, std::vector<std::pair<ui32, double>>& clusters, size_t n, double skipRatio) override {

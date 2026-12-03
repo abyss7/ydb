@@ -28,6 +28,7 @@ template("contrib_library") {
         }
     }
     _slot_weak = defined(invoker.link_slot_interface)
+    not_needed(invoker, [ "link_slot_follows" ])  # consumed by link_slot_index
     if (_slot_weak) {
         link_slot_weak_refs(target_name) {
             slot = invoker.link_slot_interface
@@ -79,7 +80,7 @@ template("contrib_library") {
     not_needed(invoker, [ "plugins" ])
 
     target(_type, target_name) {
-        forward_variables_from(invoker, "*", [ "configs", "deps", "link_slot_provides", "link_slot_interface", "link_slot_headers", "link_slot_flags_from", "link_slot_codegen", "plugins", "static" ])
+        forward_variables_from(invoker, "*", [ "configs", "deps", "link_slot_provides", "link_slot_interface", "link_slot_follows", "link_slot_headers", "link_slot_flags_from", "link_slot_codegen", "plugins", "static" ])
 
         if (!_static) {
             _unique_name = exec_script("//build/gn/scripts/unique_name.py", [ rebase_path(".", "//") ], "trim string")

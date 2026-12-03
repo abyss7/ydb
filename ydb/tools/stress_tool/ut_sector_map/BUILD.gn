@@ -6,7 +6,6 @@ unittest_executable("ut_sector_map") {
     "//ydb/core/driver_lib/version",  # peerdir only
     "//ydb/library/pdisk_io",  # peerdir only
     "//ydb/tools/stress_tool:lib",
-    "//ydb/tools/stress_tool:ydb_stress_tool",
   ]
 
   sources = [
@@ -25,6 +24,5 @@ unittest_executable("ut_sector_map") {
     "wasm=wasm_default",
     "yql_pg_runtime=pg_dummy",
     "yql_pg_sql_translator=pg_dummy",
-    "yt_codegen=no_llvm",
   ]
 }

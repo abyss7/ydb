@@ -25,6 +25,9 @@
 #   build, not a call at run time.
 # * `link_slot_overrides` in args.gn replaces a selection for one executable:
 #   "<executable label>|<slot>=<value>".
+# * An interface with `link_slot_follows = "<leader>"` uses the leader's
+#   effective selection when reached. Selecting the leader alone adds no
+#   follower. link_plugin_index walks the inferred provider's deps and plugins.
 #
 # Every provider is built once, as a regular library; `ninja all` links each
 # executable with its own selection.
@@ -56,7 +59,7 @@ link_plugin_index = exec_script("//build/gn/scripts/link_plugin_index.py",
                                   rebase_path("//"),
                                   link_slot_gn,
                                   rebase_path(root_build_dir),
-                                ],
+                                ] + link_slot_overrides,
                                 "scope",
                                 [ "//build/gn/testing.gni" ])
 
@@ -69,6 +72,12 @@ template("linked_executable") {
   _exe = target_name
   _label = get_label_info(":$_exe", "label_no_toolchain")
   _slot_deps = []
+  foreach(_exe_plugins, link_plugin_index.executables) {
+    if (_exe_plugins.label == _label) {
+      _slot_deps += _exe_plugins.plugins
+      _select += _exe_plugins.link_select
+    }
+  }
   _selected = []
   foreach(_entry, _select) {
     _kv = []
@@ -111,13 +120,6 @@ template("linked_executable") {
     assert(_provider_found,
            "$_label: no provider \"$_choice\" for link slot \"$_name\", " +
                "there are: $_values")
-  }
-
-  # the plugins of what it links (see above)
-  foreach(_exe_plugins, link_plugin_index.executables) {
-    if (_exe_plugins.label == _label) {
-      _slot_deps += _exe_plugins.plugins
-    }
   }
 
   # every link slot interface among the dependencies has a provider selected
@@ -415,6 +417,7 @@ template("link_slot_weak_refs") {
 # the headers' include dirs, e.g. by the slot's providers), see
 # link_slot_weak_refs.
 template("slot_interface_group") {
+  not_needed(invoker, [ "link_slot_follows" ])  # consumed by link_slot_index
   link_slot_weak_refs(target_name) {
     slot = invoker.link_slot_interface
     headers = invoker.link_slot_headers
@@ -431,6 +434,7 @@ template("slot_interface_group") {
                            "*",
                            [
                              "link_slot_interface",
+                             "link_slot_follows",
                              "link_slot_headers",
                              "link_slot_flags_from",
                              "link_slot_codegen",
