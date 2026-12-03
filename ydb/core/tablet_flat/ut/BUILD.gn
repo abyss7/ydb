@@ -42,6 +42,7 @@ unittest_executable("ut") {
     "//ydb/core/util",
     "//ydb/library/actors/core",
     "//ydb/library/actors/testlib",
+    "//ydb/library/actors/util",
     "//ydb/library/mkql_proto/protos",
     "//ydb/library/yverify_stream",
     "//yql/essentials/public/udf/service/exception_policy",  # peerdir only
@@ -50,6 +51,7 @@ unittest_executable("ut") {
   ]
 
   sources = [
+    "//ydb/core/tablet_flat/cache_accounting_ut.cpp",
     "//ydb/core/tablet_flat/flat_cxx_database_ut.cpp",
     "//ydb/core/tablet_flat/flat_executor_alter_ut.cpp",
     "//ydb/core/tablet_flat/flat_executor_database_ut.cpp",

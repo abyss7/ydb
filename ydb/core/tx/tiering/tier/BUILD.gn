@@ -1,7 +1,6 @@
 library("tier") {
   public_deps = [
     "//library/cpp/json",
-    "//library/cpp/uri",
     # "//ydb/core/base",
     "//ydb/core/protos",
     # "//ydb/library/accessor",
@@ -12,11 +11,12 @@ library("tier") {
   deps = [
     # "//contrib/restricted/aws/aws-crt-cpp",  # peerdir only
     "//library/cpp/protobuf/json",
+    "//library/cpp/uri",
+    # "//ydb/core/util/s3_uri",
   ]
 
   sources = [
     "identifier.cpp",
     "object.cpp",
-    "s3_uri.cpp",
   ]
 }

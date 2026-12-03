@@ -25,6 +25,7 @@ unittest_executable("tx") {
     "//ydb/core/tx/columnshard/hooks/testing",
     "//ydb/core/tx/data_events",
     "//ydb/core/tx/datashard",
+    "//ydb/core/tx/long_tx_service/public",
     "//ydb/core/tx/schemeshard",
     "//ydb/core/tx/tx_proxy:public",
     "//ydb/library/actors/core",

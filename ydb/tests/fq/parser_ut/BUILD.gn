@@ -1,0 +1,39 @@
+unittest_executable("parser_ut") {
+  deps = [
+    "//library/cpp/random_provider",
+    "//library/cpp/string_utils/base64",
+    "//library/cpp/testing/unittest",
+    "//library/cpp/time_provider",
+    "//ydb/library/actors/core",  # peerdir only
+    "//ydb/library/yql/providers/dq/mkql",
+    "//ydb/library/yql/udfs/common/clickhouse/client",  # peerdir only
+    "//yql/essentials/minikql",
+    "//yql/essentials/minikql/comp_nodes",
+    "//yql/essentials/minikql/comp_nodes/llvm16",  # peerdir only
+    "//yql/essentials/minikql/computation",
+    "//yql/essentials/minikql/invoke_builtins",
+    "//yql/essentials/providers/common/mkql",
+    "//yql/essentials/public/udf",
+    "//yql/essentials/public/udf/service/exception_policy",  # peerdir only
+    "//yql/essentials/sql",  # peerdir only
+    "//yql/essentials/sql/pg_dummy",  # peerdir only
+    "//yql/essentials/udfs/common/compress_base",  # peerdir only
+    "//yql/essentials/udfs/common/yson2",  # peerdir only
+    "//yql/essentials/utils/backtrace",  # peerdir only
+  ]
+
+  sources = [ "parser_ut.cpp" ]
+
+  include_dirs = [ "//ydb/library/yql/providers/dq/mkql" ]
+
+  link_select = [
+    "YqlServicePolicy=exception_policy",
+    "allocator=tcmalloc",
+    "minikql_codegen=llvm16",
+    "retro_spans=spans",
+    "topic_rpc=persqueue_v1",
+    "wasm=wasm_default",
+    "yql_pg_runtime=pg_dummy",
+    "yql_pg_sql_translator=pg_dummy",
+  ]
+}

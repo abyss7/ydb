@@ -1,0 +1,10 @@
+library("s3_uri") {
+  public_deps = [
+    "//library/cpp/uri",
+    "//ydb/core/protos",
+    # "//ydb/library/accessor",
+    # "//ydb/library/conclusion",
+  ]
+
+  sources = [ "s3_uri.cpp" ]
+}

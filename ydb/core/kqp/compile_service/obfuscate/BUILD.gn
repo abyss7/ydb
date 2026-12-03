@@ -9,7 +9,7 @@ library("obfuscate") {
     # "//library/cpp/protobuf/util",
     "//library/cpp/string_utils/base64",
     "//yql/essentials/core/sql_types",
-    # "//yql/essentials/parser/proto_ast/gen/v1_proto_split_antlr4",
+    "//yql/essentials/parser/proto_ast/gen/v1_proto_split_antlr4",
     "//yql/essentials/sql/settings",
     # "//yql/essentials/sql/v1/lexer",
     "//yql/essentials/sql/v1/proto_parser",

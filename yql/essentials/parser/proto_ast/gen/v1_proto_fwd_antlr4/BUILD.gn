@@ -1,0 +1,11 @@
+# yamake2gn: keep
+
+action("v1_proto_fwd_antlr4") {
+  script = "../proto_fwd.py"
+  _producer = "//yql/essentials/parser/proto_ast/gen/v1_proto_split_antlr4:antlr4_proto"
+  _schema = get_label_info(_producer, "target_gen_dir") + "/SQLv1Antlr4Parser.proto"
+  inputs = [ _schema ]
+  outputs = [ "$target_gen_dir/SQLv1Antlr4Parser.pb.fwd.h" ]
+  args = rebase_path(inputs + outputs, root_build_dir)
+  deps = [ _producer ]
+}

@@ -75,6 +75,8 @@ library("persqueue") {
     "pqtablet/partition/autopartitioning_manager.cpp",
     "pqtablet/partition/consumer_offset_tracker.cpp",
     "pqtablet/partition/deduplication_write_queue.cpp",
+    "pqtablet/partition/key_range_autopartitioning_manager.cpp",
+    "pqtablet/partition/key_range_partition_key.cpp",
     "pqtablet/partition/message_id_deduplicator.cpp",
     "pqtablet/partition/offload_actor.cpp",
     "pqtablet/partition/ownerinfo.cpp",

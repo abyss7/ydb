@@ -1,12 +1,15 @@
 unittest_executable("ut") {
   deps = [
+    "//library/cpp/logger",
     "//library/cpp/retry",
     "//library/cpp/testing/unittest",
     "//library/cpp/unified_agent_client",  # peerdir only
+    "//ydb/core/security/certificate_check/test_utils",
     "//ydb/core/testlib",
     "//ydb/core/testlib/default",  # peerdir only
     "//ydb/library/actors/core",
     "//ydb/library/folder_service",
+    "//ydb/library/grpc/actor_client",
     "//ydb/library/grpc/server",
     "//ydb/library/testlib/service_mocks",
     "//ydb/library/ycloud/impl",

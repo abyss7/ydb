@@ -18,6 +18,7 @@ linked_executable("kqprun") {
     "//ydb/library/yql/providers/pq/gateway/dummy",
     "//ydb/tests/tools/kqprun/runlib",
     "//ydb/tests/tools/kqprun/src",
+    "//yql/essentials/core/file_storage/impl",
     "//yql/essentials/minikql",
     "//yql/essentials/parser/pg_wrapper",  # peerdir only
     "//yql/essentials/sql/pg",  # peerdir only

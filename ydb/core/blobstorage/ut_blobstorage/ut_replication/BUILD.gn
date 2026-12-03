@@ -17,6 +17,7 @@ unittest_executable("ut_replication") {
     "//ydb/core/blobstorage/ut_blobstorage/replication.cpp",
     "//ydb/core/blobstorage/ut_blobstorage/replication_generation.cpp",
     "//ydb/core/blobstorage/ut_blobstorage/replication_huge.cpp",
+    "//ydb/core/blobstorage/ut_blobstorage/rolling_wipe.cpp",
   ]
 
   include_dirs = [ "//ydb/core/blobstorage/ut_blobstorage" ]

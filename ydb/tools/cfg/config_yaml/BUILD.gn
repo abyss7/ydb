@@ -1,0 +1,5 @@
+python_library("config_yaml") {
+  library_name = "ydb.tools.cfg.config_yaml"
+  sources = [ "__init__.py" ]
+  imports = [ "//contrib/python/PyYAML" ]
+}

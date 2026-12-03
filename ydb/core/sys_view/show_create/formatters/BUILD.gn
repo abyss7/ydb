@@ -33,7 +33,7 @@ library("formatters") {
     # "//ydb/public/sdk/cpp/src/client/types",  # peerdir only
     "//yql/essentials/ast",
     "//yql/essentials/minikql",
-    "//yql/essentials/parser/proto_ast/gen/v1_antlr4",
+    # "//yql/essentials/parser/proto_ast/gen/v1_proto_split_antlr4",
     # "//yql/essentials/public/udf",  # peerdir only
     "//yql/essentials/sql/settings",
     "//yql/essentials/sql/v1/lexer/antlr4",

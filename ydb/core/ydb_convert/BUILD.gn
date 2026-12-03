@@ -13,6 +13,7 @@ library("ydb_convert") {
 
   deps = [
     # "//contrib/libs/protobuf",
+    "//contrib/libs/zstd",
     "//library/cpp/json",
     "//library/cpp/protobuf/json",
     # "//ydb/core/engine",

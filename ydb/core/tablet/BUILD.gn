@@ -26,6 +26,7 @@ library("tablet") {
 
   deps = [
     # "//library/cpp/blockcodecs",  # peerdir only
+    # "//library/cpp/containers/absl",
     # "//library/cpp/random_provider",
     "//library/cpp/svnversion",
     # "//library/cpp/time_provider",

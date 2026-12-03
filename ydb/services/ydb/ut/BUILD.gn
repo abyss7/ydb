@@ -29,10 +29,12 @@ unittest_executable("ut") {
     "//ydb/core/security/certificate_check/test_utils",
     "//ydb/core/security/ldap_auth_provider:test_utils",
     "//ydb/core/testlib",
+    "//ydb/core/testlib/actors",
     "//ydb/core/testlib/pg",  # peerdir only
     "//ydb/core/tx/datashard",
     "//ydb/core/tx/datashard/ut_common",
     "//ydb/core/tx/scheme_cache",
+    "//ydb/core/tx/schemeshard",
     "//ydb/core/tx/tx_proxy:public",
     "//ydb/library/actors/core",
     "//ydb/library/actors/interconnect",

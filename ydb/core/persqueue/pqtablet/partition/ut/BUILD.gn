@@ -1,8 +1,11 @@
 gtest_executable("ut") {
   deps = [
     "//library/cpp/testing/gtest",
+    "//library/cpp/time_provider",
+    "//ydb/core/base",
     "//ydb/core/persqueue",
     "//ydb/core/persqueue/common",
+    "//ydb/core/persqueue/public/partition_key_range",
     "//ydb/core/protos",
     "//yql/essentials/public/udf/service/exception_policy",  # peerdir only
     "//yql/essentials/sql/pg_dummy",  # peerdir only
@@ -10,6 +13,7 @@ gtest_executable("ut") {
 
   sources = [
     "consumer_offset_tracker_ut.cpp",
+    "key_range_autopartitioning_manager_ut.cpp",
     "message_id_deduplicator_ut.cpp",
   ]
 

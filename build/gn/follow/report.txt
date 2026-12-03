@@ -65,10 +65,11 @@ skipped (non-trivial):
   ydb/tests/library/logbroker_federation unsupported Python PEERDIR: library/python/port_manager
   ydb/tests/library/sqs unsupported Python PEERDIR: ydb/tests/oss/ydb_sdk_import
   ydb/tests/library/sqs_topic unsupported Python PEERDIR: contrib/python/boto3
-  ydb/tests/library/stability unsupported Python PEERDIR: ydb/tests/library/stability/utils
+  ydb/tests/library/stability unsupported Python PEERDIR: ydb/tests/library
   ydb/tests/olap/common unsupported Python PEERDIR: contrib/python/boto3
   ydb/tests/olap/docs/generator unsupported Python PEERDIR: ydb/tests/olap/scenario/helpers
   ydb/tests/olap/lib unsupported Python PEERDIR: contrib/python/allure-pytest
+  ydb/tests/olap/load/fill_tables unsupported Python PEERDIR: ydb/tests/olap/lib
   ydb/tests/oss/canonical unsupported Python PEERDIR: library/python/testing/yatest_common
   ydb/tests/oss/launch FILES
   ydb/tests/oss/ydb_sdk_import unsupported Python PEERDIR: contrib/python/PyJWT

@@ -7,10 +7,12 @@ library("json") {
     "//library/cpp/monlib/encode/buffered",
     "//library/cpp/monlib/exception",
     "//library/cpp/monlib/metrics",
+    # "//library/cpp/sse",
   ]
 
   sources = [
     "json_decoder.cpp",
+    "json_decoder_helpers.cpp",
     "json_encoder.cpp",
   ]
 }

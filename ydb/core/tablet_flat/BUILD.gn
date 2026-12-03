@@ -53,6 +53,7 @@ library("tablet_flat") {
   sources = [
     "//ydb/core/tablet/simple_tablet.cpp",
     "//ydb/core/tablet/simple_tablet.h",
+    "cache_accounting.cpp",
     "defs.cpp",
     "flat_backup.cpp",
     "flat_bio_actor.cpp",

@@ -20,7 +20,6 @@ unittest_executable("ut_change_exchange") {
     "//ydb/core/testlib/actors",
     "//ydb/core/testlib/pg",  # peerdir only
     "//ydb/core/tx",  # peerdir only
-    "//ydb/core/tx/cdc_aggregator/public",
     "//ydb/core/tx/datashard",
     "//ydb/core/tx/datashard/ut_common",
     "//ydb/core/tx/scheme_board",

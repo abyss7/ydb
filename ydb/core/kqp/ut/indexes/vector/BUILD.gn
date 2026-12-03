@@ -12,7 +12,7 @@ unittest_executable("vector") {
     "//ydb/core/kqp/host",
     "//ydb/core/kqp/provider",
     "//ydb/core/kqp/ut/common",
-    "//ydb/core/kqp/ut/indexes/common",
+    "//ydb/core/kqp/ut/indexes/common",  # peerdir only
     "//ydb/core/protos/schemeshard",
     "//ydb/core/testlib",
     "//ydb/core/testlib/actors",

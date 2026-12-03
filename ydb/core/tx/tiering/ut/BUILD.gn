@@ -18,6 +18,7 @@ unittest_executable("ut") {
     "//ydb/core/tx/tiering",
     "//ydb/core/tx/tiering/tier",
     "//ydb/core/tx/tx_proxy:public",
+    "//ydb/core/util/s3_uri",
     "//ydb/core/wrappers",
     "//ydb/core/wrappers:ut_helpers",
     "//ydb/library/accessor",

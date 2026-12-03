@@ -4,6 +4,7 @@ unittest_executable("ut") {
     "//ydb/core/base",
     "//ydb/core/formats/arrow",
     "//ydb/core/kqp/common",
+    "//ydb/core/kqp/common/buffer",
     "//ydb/core/kqp/compute_actor",
     "//ydb/core/kqp/runtime",
     "//ydb/core/kqp/ut/common",  # peerdir only
@@ -16,6 +17,7 @@ unittest_executable("ut") {
     "//ydb/core/tx/data_events",
     "//ydb/core/tx/datashard",
     "//ydb/core/tx/scheme_cache",
+    "//ydb/core/tx/tx_proxy:public",
     "//ydb/library/accessor",
     "//ydb/public/lib/scheme_types",
     "//yql/essentials/ast",  # peerdir only

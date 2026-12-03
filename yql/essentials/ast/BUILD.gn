@@ -20,7 +20,6 @@ library("ast") {
     # "//library/cpp/colorizer",  # peerdir only
     # "//yql/essentials/core/issue",
     "//yql/essentials/parser/pg_catalog",
-    # "//yql/essentials/utils/fetch",
     "//yql/essentials/utils/log",
   ]
 

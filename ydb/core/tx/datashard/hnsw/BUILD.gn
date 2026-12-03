@@ -1,0 +1,13 @@
+library("hnsw") {
+  public_deps = [
+    "//library/cpp/digest/crc32c",
+    # "//ydb/core/base",
+    "//ydb/core/tx/datashard/hnsw/protos",
+    # "//ydb/library/nmslib/snapshot_io",
+  ]
+
+  sources = [
+    "journal.cpp",
+    "serialization.cpp",
+  ]
+}

@@ -15,14 +15,12 @@ unittest_executable("ut") {
     "//contrib/libs/apache/arrow",
     "//library/cpp/dwarf_backtrace",  # peerdir only
     "//library/cpp/dwarf_backtrace/registry",  # peerdir only
-    "//ydb/library/yql/dq/comp_nodes/hash_join_utils",
     "//ydb/library/yql/dq/comp_nodes/ut/join_perf",  # peerdir only
     "//ydb/library/yql/dq/comp_nodes/ut/utils",  # peerdir only
     "//ydb/library/yql/dq/runtime/streaming",
     "//yql/essentials/core/sql_types",
     "//yql/essentials/minikql/udf_value_test_support",
     "//yql/essentials/minikql:alloc",
-    "//yql/essentials/public/udf",
     "//yql/essentials/public/udf/service/exception_policy",  # peerdir only
     "//yql/essentials/sql/pg_dummy",  # peerdir only
     "//yql/essentials/utils",

@@ -2,6 +2,7 @@ unittest_executable("ut_table_writer") {
   deps = [
     "//library/cpp/string_utils/base64",
     "//library/cpp/testing/unittest",
+    "//ydb/core/change_exchange",
     "//ydb/core/tx/datashard/ut_common",
     "//ydb/core/tx/replication/service",
     "//ydb/core/tx/replication/ut_helpers",

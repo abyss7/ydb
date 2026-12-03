@@ -19,6 +19,7 @@ library("file") {
     # "//yql/essentials/core/dqs_expr_nodes",
     # "//yql/essentials/core/expr_nodes",
     # "//yql/essentials/core/file_storage/http_download",  # peerdir only
+    "//yql/essentials/core/file_storage/impl",
     # "//yql/essentials/core/issue",
     # "//yql/essentials/core/type_ann",
     "//yql/essentials/minikql/comp_nodes",

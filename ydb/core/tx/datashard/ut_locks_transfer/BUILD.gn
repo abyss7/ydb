@@ -7,11 +7,14 @@ unittest_executable("ut_locks_transfer") {
     "//ydb/core/grpc_services/local_rpc",
     "//ydb/core/kqp/ut/common",  # peerdir only
     "//ydb/core/protos",
+    "//ydb/core/tablet_flat",
+    "//ydb/core/testlib",
     "//ydb/core/testlib/actors",
     "//ydb/core/testlib/default",  # peerdir only
     "//ydb/core/tx",  # peerdir only
-    "//ydb/core/tx/datashard",  # peerdir only
+    "//ydb/core/tx/datashard",
     "//ydb/core/tx/datashard/ut_common",
+    "//ydb/core/tx/long_tx_service/public",
     "//ydb/library/ut",
     "//ydb/public/lib/yson_value",  # peerdir only
     "//ydb/public/sdk/cpp/src/client/result",
@@ -20,9 +23,7 @@ unittest_executable("ut_locks_transfer") {
 
   sources = [ "//ydb/core/tx/datashard/datashard_ut_locks_transfer.cpp" ]
 
-  include_dirs = [
-    "//ydb/core/tx/datashard",  # peerdir only
-  ]
+  include_dirs = [ "//ydb/core/tx/datashard" ]
 
   link_select = [
     "YqlServicePolicy=exception_policy",

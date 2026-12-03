@@ -1,0 +1,10 @@
+library("impl") {
+  public_deps = [ "//yql/essentials/core/layers" ]
+
+  deps = [
+    # "//library/cpp/json",
+    "//yql/essentials/utils/fetch",
+  ]
+
+  sources = [ "layers.cpp" ]
+}

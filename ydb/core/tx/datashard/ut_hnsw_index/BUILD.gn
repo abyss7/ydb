@@ -2,6 +2,7 @@ unittest_executable("ut_hnsw_index") {
   deps = [
     "//library/cpp/testing/unittest",
     "//ydb/core/base",
+    "//ydb/core/tx/datashard/hnsw",
     "//ydb/core/tx/datashard/hnsw_index",
     "//ydb/library/nmslib",
     "//ydb/library/yql/udfs/common/knn",

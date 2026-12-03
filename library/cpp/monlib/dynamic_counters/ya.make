@@ -10,6 +10,7 @@ SRCS(
 )
 
 PEERDIR(
+    library/cpp/cgiparam
     library/cpp/containers/stack_vector
     library/cpp/html/escape
     library/cpp/monlib/encode/json

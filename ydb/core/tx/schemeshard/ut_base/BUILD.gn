@@ -9,9 +9,11 @@ unittest_executable("ut_base") {
     "//ydb/core/kqp/ut/common",  # peerdir only
     "//ydb/core/protos",
     "//ydb/core/protos/schemeshard",
+    "//ydb/core/scheme",
     "//ydb/core/testlib/actors",
     "//ydb/core/testlib/pg",  # peerdir only
-    "//ydb/core/tx",  # peerdir only
+    "//ydb/core/tx",
+    "//ydb/core/tx/datashard",
     "//ydb/core/tx/schemeshard",
     "//ydb/core/tx/schemeshard/ut_helpers",
     "//ydb/library/aclib",
@@ -24,11 +26,13 @@ unittest_executable("ut_base") {
     "ut_base.cpp",
     "ut_commit_redo_limit.cpp",
     "ut_counters.cpp",
+    "ut_database_schema_version.cpp",
     "ut_db_ref_map.cpp",
     "ut_info_types.cpp",
     "ut_move_tablet_to_storage_pool.cpp",
     "ut_operation_registry.cpp",
     "ut_table_decimal_types.cpp",
+    "ut_table_describe_parts.cpp",
     "ut_table_info.cpp",
     "ut_table_pg_types.cpp",
   ]

@@ -65,6 +65,7 @@ library("host") {
     # "//yql/essentials/core",
     # "//yql/essentials/core/expr_nodes",
     # "//yql/essentials/core/expr_nodes_gen",
+    "//yql/essentials/core/layers/impl",
     # "//yql/essentials/core/peephole_opt",
     "//yql/essentials/core/services",
     "//yql/essentials/core/services:pipeline",

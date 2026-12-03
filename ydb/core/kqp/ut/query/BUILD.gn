@@ -1,6 +1,7 @@
 unittest_executable("query") {
   deps = [
     "//contrib/libs/fmt",
+    "//contrib/libs/protobuf",
     "//library/cpp/iterator",
     "//library/cpp/json",
     "//library/cpp/testing/unittest",
@@ -17,6 +18,7 @@ unittest_executable("query") {
     "//ydb/core/kqp/query_data",
     "//ydb/core/kqp/ut/common",
     "//ydb/core/path_aliasing",
+    "//ydb/core/protos",
     "//ydb/core/statistics/aggregator",
     "//ydb/core/statistics:ut_common",
     "//ydb/core/tablet",

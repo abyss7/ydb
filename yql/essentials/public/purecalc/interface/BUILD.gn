@@ -1,0 +1,20 @@
+library("interface") {
+  public_deps = [
+    # "//library/cpp/logger",
+    # "//library/cpp/yson/node",
+    # "//yql/essentials/core/user_data",
+    # "//yql/essentials/public/issue",
+    # "//yql/essentials/public/langver",
+    "//yql/essentials/public/udf",
+    # "//yql/essentials/utils",
+  ]
+
+  sources = [
+    "arrow.cpp",
+    "fwd.cpp",
+    "interface.cpp",
+    "wrappers.cpp",
+  ]
+
+  serialize_enum_headers = [ "interface.h" ]
+}

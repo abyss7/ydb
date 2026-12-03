@@ -22,6 +22,7 @@ library("yql_facade_run") {
     # "//library/cpp/resource",
     # "//library/cpp/yson/node",
     # "//yql/essentials/ast",
+    # "//yql/essentials/core/file_storage/impl",
     "//yql/essentials/core/file_storage/proto",
     # "//yql/essentials/core/langver",  # peerdir only
     # "//yql/essentials/core/peephole_opt",

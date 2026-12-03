@@ -41,6 +41,7 @@ library("portion") {
     "leaked_blobs.cpp",
     "normalizer.cpp",
     "portion.cpp",
+    "prepare_deferred_portion_loading.cpp",
     "restore_appearance_snapshot.cpp",
     "restore_v1_chunks.cpp",
     "restore_v2_chunks.cpp",
