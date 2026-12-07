@@ -4426,7 +4426,6 @@ pch_groups = [
       "//ydb/core/tx/columnshard/engines/reader/trivial_reader/iterator/sys_view/abstract:abstract",
       "//ydb/core/tx/columnshard/engines/scheme:scheme",
       "//ydb/core/tx/columnshard/engines/storage/actualizer:abstract",
-      "//ydb/core/tx/columnshard/engines/storage/actualizer:counters",
       "//ydb/core/tx/columnshard/engines/storage/indexes/min_max:min_max",
       "//ydb/core/tx/columnshard/engines/storage/optimizer/lcbuckets/planner/selector:selector",
       "//ydb/core/tx/columnshard/engines/storage/optimizer/tiling/tiling_pp:tiling_pp",

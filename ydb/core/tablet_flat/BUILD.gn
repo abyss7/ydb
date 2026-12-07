@@ -64,6 +64,8 @@ library("tablet_flat") {
     "flat_comp_gen.cpp",
     "flat_compaction_context.cpp",
     "flat_compaction_keyspace.cpp",
+    "flat_compaction_prepare.cpp",
+    "flat_compaction_router.cpp",
     "flat_database.cpp",
     "flat_dbase_apply.cpp",
     "flat_dbase_scheme.cpp",

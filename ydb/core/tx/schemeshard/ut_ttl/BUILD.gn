@@ -1,6 +1,7 @@
 unittest_executable("ut_ttl") {
   deps = [
     "//library/cpp/testing/unittest",
+    "//ydb/core/base",
     "//ydb/core/kqp/ut/common",
     "//ydb/core/testlib",
     "//ydb/core/testlib/actors",
@@ -8,7 +9,9 @@ unittest_executable("ut_ttl") {
     "//ydb/core/tx/schemeshard",
     "//ydb/core/tx/schemeshard/common",
     "//ydb/core/tx/schemeshard/ut_helpers",
+    "//ydb/core/tx/sequenceproxy:public",
     "//ydb/public/api/protos",
+    "//ydb/public/lib/value",
     "//yql/essentials/parser/pg_wrapper",  # peerdir only
     "//yql/essentials/sql/pg",  # peerdir only
   ]

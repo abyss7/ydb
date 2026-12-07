@@ -13,6 +13,7 @@ library("lookup_actor") {
     # "//ydb/library/aclib/protos",  # peerdir only
     # "//ydb/library/actors/core",
     # "//ydb/library/mkql_proto",
+    "//ydb/library/sql_identifier",
     # "//ydb/library/yql/dq/actors",
     # "//ydb/library/yql/dq/runtime",
     # "//ydb/library/yverify_stream",

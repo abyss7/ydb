@@ -4,9 +4,8 @@ unittest_executable("ut") {
     "//library/cpp/threading/future",
     "//ydb/core/kqp/runtime",
     "//ydb/core/kqp/runtime/common",
-    "//ydb/core/kqp/runtime/streaming",
+    "//ydb/core/kqp/runtime/streaming",  # peerdir only
     "//ydb/core/testlib/basics:pg",  # peerdir only
-    "//yql/essentials/ast",
     "//yql/essentials/minikql",
     "//yql/essentials/minikql/comp_nodes",
     "//yql/essentials/minikql/comp_nodes/llvm16",  # peerdir only
@@ -15,14 +14,14 @@ unittest_executable("ut") {
     "//yql/essentials/minikql/runtime_settings",
     "//yql/essentials/minikql:terminator",
     "//yql/essentials/public/udf/service/exception_policy",  # peerdir only
-    "//yql/essentials/sql/v1/lexer/antlr4",
-    "//yql/essentials/sql/v1/lexer/antlr4_ansi",
   ]
 
   sources =
       [ "//ydb/core/kqp/runtime/streaming/kqp_streaming_aggregation_ut.cpp" ]
 
-  include_dirs = [ "//ydb/core/kqp/runtime/streaming" ]
+  include_dirs = [
+    "//ydb/core/kqp/runtime/streaming",  # peerdir only
+  ]
 
   link_select = [
     "YqlServicePolicy=exception_policy",

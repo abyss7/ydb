@@ -31,6 +31,7 @@ library("purecalc_no_pg_wrapper") {
     "//yql/essentials/providers/common/mkql",
     "//yql/essentials/providers/common/provider",
     "//yql/essentials/providers/common/schema/expr",
+    "//yql/essentials/providers/common/schema/mkql",
     "//yql/essentials/providers/common/udf_resolve",
     "//yql/essentials/providers/config",
     # "//yql/essentials/public/langver",  # peerdir only

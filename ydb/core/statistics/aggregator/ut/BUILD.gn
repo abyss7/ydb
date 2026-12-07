@@ -2,6 +2,7 @@ unittest_executable("ut") {
   deps = [
     "//library/cpp/testing/unittest",
     "//ydb/core/base",
+    "//ydb/core/cms/console",
     "//ydb/core/grpc_services/base",
     "//ydb/core/grpc_services/local_rpc",
     "//ydb/core/kqp/common/compilation:interface",
@@ -17,11 +18,13 @@ unittest_executable("ut") {
     "//ydb/core/statistics:ut_common",
     "//ydb/core/testlib",
     "//ydb/core/testlib/actors",
+    "//ydb/core/testlib/basics",
     "//ydb/core/testlib/pg",  # peerdir only
     "//ydb/core/tx/conveyor_composite/usage",
     "//ydb/core/tx/datashard",
     "//ydb/core/tx/scheme_board",
     "//ydb/core/tx/scheme_cache",
+    "//ydb/library/actors/core",
     "//ydb/library/actors/testlib",
     "//ydb/library/yql/udfs/statistics_internal",  # peerdir only
     "//ydb/public/api/grpc",
@@ -40,6 +43,7 @@ unittest_executable("ut") {
     "ut_analyze.cpp",
     "ut_analyze_op.cpp",
     "ut_analyze_sampling.cpp",
+    "ut_analyze_scan_budget.cpp",
     "ut_base_statistics_counters.cpp",
     "ut_key_range_predicate.cpp",
     "ut_traverse.cpp",

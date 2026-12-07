@@ -1,5 +1,6 @@
 unittest_executable("discovery_mutator") {
   deps = [
+    "//contrib/libs/grpc",
     "//library/cpp/testing/unittest",
     "//ydb/public/api/grpc",
     "//ydb/public/sdk/cpp/src/client/extension_common",

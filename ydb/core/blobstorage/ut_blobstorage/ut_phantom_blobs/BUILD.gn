@@ -3,12 +3,17 @@ unittest_executable("ut_phantom_blobs") {
     "//ydb/core/blobstorage/ut_blobstorage/lib",
     "//ydb/core/blobstorage/vdisk/common",
     "//ydb/core/blobstorage/vdisk/hulldb/base:base_types",
+    "//ydb/core/blobstorage/vdisk/hulldb/fresh",
     "//ydb/core/blobstorage/vdisk/skeleton",
     "//ydb/core/blobstorage/vdisk/syncer",
     "//ydb/core/blobstorage/vdisk/synclog",
+    "//ydb/core/util",
   ]
 
-  sources = [ "//ydb/core/blobstorage/ut_blobstorage/phantom_blobs.cpp" ]
+  sources = [
+    "//ydb/core/blobstorage/ut_blobstorage/full_sync_tail.cpp",
+    "//ydb/core/blobstorage/ut_blobstorage/phantom_blobs.cpp",
+  ]
 
   include_dirs = [ "//ydb/core/blobstorage/ut_blobstorage" ]
 

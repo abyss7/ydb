@@ -22,6 +22,7 @@ SRCS(
     hullbase_block.h
     hullbase_data_parts.h
     hullbase_logoblob.h
+    hullbase_logoblob_index.h
     hullbase_rec.h
     hullds_arena.h
     hullds_generic_it.h

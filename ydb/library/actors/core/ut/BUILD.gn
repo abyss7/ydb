@@ -9,6 +9,7 @@ unittest_executable("ut") {
     "//library/cpp/string_utils/base64",
     "//library/cpp/testing/unittest",
     "//library/cpp/threading/chunk_queue",
+    "//ydb/library/actors/async",
     "//ydb/library/actors/core",
     "//ydb/library/actors/interconnect",  # peerdir only
     "//ydb/library/actors/interconnect/poller",

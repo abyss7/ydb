@@ -16,6 +16,7 @@ library("util") {
     # "//ydb/core/mon",
     "//ydb/core/protos",
     # "//ydb/core/tablet_flat",
+    # "//ydb/library/actors/async",
     "//ydb/library/actors/core",
     # "//ydb/library/actors/interconnect",
     # "//ydb/library/actors/util",
@@ -35,6 +36,7 @@ library("util") {
   sources = [
     "actor_monotonic_time_provider.cpp",
     "address_classifier.cpp",
+    "async_backoff.cpp",
     "backoff.cpp",
     "cache.cpp",
     "circular_sparse_queue.cpp",

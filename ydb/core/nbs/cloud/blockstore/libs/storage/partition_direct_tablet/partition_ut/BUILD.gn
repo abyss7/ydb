@@ -1,7 +1,7 @@
 unittest_executable("partition_ut") {
   deps = [
     "//library/cpp/testing/unittest",
-    "//ydb/core/base",  # peerdir only
+    "//ydb/core/base",
     "//ydb/core/blobstorage/base",
     "//ydb/core/blobstorage/ddisk",
     "//ydb/core/blobstorage/ut_blobstorage/lib",

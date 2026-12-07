@@ -13,6 +13,7 @@ unittest_executable("ut") {
     "//ydb/core/persqueue/ut/common",
     "//ydb/core/persqueue/ut/common:pq_ut_common",
     "//ydb/core/protos",
+    "//ydb/core/protos/schemeshard",
     "//ydb/core/tablet",
     "//ydb/core/testlib",
     "//ydb/core/testlib/basics",

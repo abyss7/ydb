@@ -24,6 +24,7 @@ library("iterator") {
     # "//contrib/libs/apache/arrow",
     # "//library/cpp/lwtrace",
     # "//ydb/core/formats/arrow/accessor/sub_columns",
+    # "//ydb/core/formats/arrow/program",
     # "//ydb/core/tx/columnshard/blobs_action",  # peerdir only
     # "//ydb/core/tx/columnshard/blobs_reader",
     # "//ydb/core/tx/columnshard/engines/reader/tracing",

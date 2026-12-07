@@ -1,8 +1,11 @@
 unittest_executable("ut") {
   deps = [
+    "//library/cpp/protobuf/json",
     "//library/cpp/testing/unittest",
+    "//ydb/core/base",
     "//ydb/core/grpc_services/local_rpc",
     "//ydb/core/grpc_services/tablet",
+    "//ydb/core/protos",
     "//ydb/core/testlib",
     "//ydb/core/testlib/default",  # peerdir only
     "//ydb/core/tx/scheme_cache",

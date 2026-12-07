@@ -18,7 +18,7 @@ library("common") {
     # "//yql/essentials/sql",
     # "//yql/essentials/sql/settings",
     # "//yql/essentials/utils",
-    # "//yql/essentials/utils/log",  # peerdir only
+    # "//yql/essentials/utils/log",
   ]
 
   sources = [

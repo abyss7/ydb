@@ -24,12 +24,12 @@ The compiler flags are those of a translation unit of the interface target
 
 Usage: link_slot_weak.py --slot S --compile-commands F --output O
                          --header H... [--source C...] [--flags-from C]
-                         [--depfile D] [--root R]
+                         [--depfile D] [--stamp S] [--root R]
 
-In the build (link_slot_weak_refs in //build/gn/link_slots.gni) only the
-headers are given: the functions the interface target defines itself stay in
-the list, harmless (weak references its dependents resolve all the same) and
-parsing its sources would cost as much as compiling them.
+The completion stamp caches the result while the borrowed flags and all
+header/source dependencies are unchanged. Cache hits restore the full
+depfile without running clang; changes to unrelated compile commands are
+cheap even when they wake the action.
 """
 
 import argparse
@@ -39,24 +39,39 @@ import json
 import os
 import re
 import shlex
+import shutil
 import subprocess
 import sys
+import tempfile
+
+from post_compile import depfile_escape, depfile_words
 
 FUNCTION_KINDS = ("FunctionDecl", "CXXMethodDecl", "CXXConstructorDecl",
                   "CXXDestructorDecl", "CXXConversionDecl")
+CACHE_VERSION = 1
 
 # flags of a compile command that name its input/output or a precompiled header
 _DROP_WITH_ARG = {"-o", "-MF", "-MT", "-MQ", "-include-pch"}
 _DROP = {"-c", "-MD", "-MMD", "-fsyntax-only"}
 
 
-def compile_argv(entries, source, root):
+def compile_argv(entries, source, root, paths=None):
     """argv of the compile command of `source` (or of any C++ TU), without its
-    input, output, dependency file and precompiled header."""
-    want = os.path.realpath(os.path.join(root, source)) if source else None
+    input, output, dependency file and precompiled header. Share `paths`
+    when borrowing several commands: resolving every entry for every source
+    repeats the same filesystem work over a large compilation database."""
+    def resolve(directory, name):
+        key = (directory, name)
+        if paths is None:
+            return os.path.realpath(os.path.join(directory, name))
+        if key not in paths:
+            paths[key] = os.path.realpath(os.path.join(directory, name))
+        return paths[key]
+
+    want = resolve(root, source) if source else None
     chosen = same_dir = any_cpp = None
     for e in entries:
-        f = os.path.realpath(os.path.join(e["directory"], e["file"]))
+        f = resolve(e["directory"], e["file"])
         if want and f == want:
             chosen = e
             break
@@ -66,10 +81,12 @@ def compile_argv(entries, source, root):
             same_dir = e
         if any_cpp is None:
             any_cpp = e
+            if want is None:
+                break
     chosen = chosen or same_dir or any_cpp
     if chosen is None:
         sys.exit("link_slot_weak: no compile command to borrow flags from")
-    input_path = os.path.realpath(os.path.join(chosen["directory"], chosen["file"]))
+    input_path = resolve(chosen["directory"], chosen["file"])
     argv = shlex.split(chosen["command"]) if "command" in chosen else list(chosen["arguments"])
     out, skip, skip3 = [], False, 0
     for i, a in enumerate(argv):
@@ -284,7 +301,7 @@ def declared(directory, argv, headers, filters, deps=()):
     return out
 
 
-def defined(directory, argv, source, filters):
+def defined(directory, argv, source, filters, deps=()):
     """Mangled names of the functions `source` defines."""
     out = set()
 
@@ -292,28 +309,65 @@ def defined(directory, argv, source, filters):
         if node.get("kind") in FUNCTION_KINDS and "mangledName" in node and _defines(node):
             out.update(_variants(node))
 
-    for tree in ast(directory, argv, filters, path=source):
+    for tree in ast(directory, argv, filters, path=source, deps=deps):
         Walker(directory).walk(tree, visit)
     return out
 
 
-def flags_signature(argv):
-    """Of the borrowed flags: what beside the headers (ninja inputs already)
-    the dump depends on. A --stamp of it lets the action skip the AST dumps
-    when the commands changed but not for this slot's own translation
-    unit."""
-    return hashlib.sha256(" ".join(argv).encode()).hexdigest()
-
-
-def append_dep(depfile, path):
-    """Adds `path` to the dependencies clang wrote to `depfile`: the compile
-    commands the flags were borrowed from belong there (a depfile, unlike
-    gn's `inputs`, may name a file of the build dir)."""
-    quoted = path.replace("\\", "\\\\").replace(" ", "\\ ")
+def read_deps(depfile, directory):
+    """Clang dependencies, resolved against the cwd of that AST invocation."""
     with open(depfile) as f:
-        text = f.read().rstrip("\n")
+        lines = f.read().replace("\\\n", "").splitlines()
+    paths = set()
+    for line in lines:
+        if not line.strip():
+            continue
+        _, deps = re.split(r"(?<!\\):(?=\s|$)", line, maxsplit=1)
+        for path in depfile_words(deps):
+            if path.startswith("/proc/self/cwd/"):
+                path = os.path.join(directory, path[len("/proc/self/cwd/"):])
+            paths.add(os.path.abspath(os.path.join(directory, path)))
+    return paths
+
+
+def write_deps(depfile, output, paths):
+    """Use Ninja's build-relative spelling, including for generated headers."""
     with open(depfile, "w") as f:
-        f.write("%s %s\n" % (text, quoted))
+        f.write("%s: %s\n" % (depfile_escape(output), " ".join(
+            depfile_escape(os.path.relpath(path)) for path in sorted(paths))))
+
+
+def file_states(paths):
+    states = {}
+    for path in paths:
+        st = os.stat(path)
+        # ctime also catches an edit whose mtime was restored.
+        states[path] = [st.st_mtime_ns, st.st_ctime_ns, st.st_size]
+    return states
+
+
+def cached_state(stamp, key, output):
+    if not stamp:
+        return None
+    try:
+        with open(stamp) as f:
+            state = json.load(f)
+        if state["version"] != CACHE_VERSION or state["key"] != key:
+            return None
+        if state["output"] != file_states([output])[output]:
+            return None
+        if not state["inputs"] or state["inputs"] != file_states(state["inputs"]):
+            return None
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return state
+
+
+def write_stamp(stamp, state):
+    os.makedirs(os.path.dirname(os.path.abspath(stamp)), exist_ok=True)
+    with open(stamp, "w") as f:
+        json.dump(state, f, sort_keys=True)
+        f.write("\n")
 
 
 def render(slot, names):
@@ -336,8 +390,8 @@ def main():
     ap.add_argument("--flags-from", help="the TU whose flags to use (default: the first --source)")
     ap.add_argument("--output", required=True)
     ap.add_argument("--depfile", help="write the headers the result depends on (for ninja)")
-    ap.add_argument("--stamp", help="a file to remember the borrowed flags in: skip the AST "
-                                    "dumps while they do not change")
+    ap.add_argument("--stamp", help="cache the borrowed flags and dependency states; "
+                                    "skip AST dumps while all inputs are unchanged")
     args = ap.parse_args()
 
     with open(args.compile_commands, encoding="utf-8") as f:
@@ -346,49 +400,52 @@ def main():
     headers = [os.path.join(root, h) for h in args.header]
     sources = [os.path.join(root, s) for s in args.source]
 
+    # Resolve each entry's path once, not once per source in parallel.
+    paths = {}
+    commands = [compile_argv(entries, args.flags_from or (args.source[0] if args.source else None), root, paths)]
+    commands += [compile_argv(entries, s, root, paths) for s in sources]
+    compilers = []
+    for directory, argv in commands:
+        compiler = (os.path.abspath(os.path.join(directory, argv[0])) if "/" in argv[0]
+                    else shutil.which(argv[0]))
+        compilers.append(compiler)
+    output = os.path.abspath(args.output)
+    key = hashlib.sha256(json.dumps(
+        [args.slot, headers, sources, commands, compilers, output]).encode()).hexdigest()
+    cc = os.path.abspath(args.compile_commands)
+    state = cached_state(args.stamp, key, output)
+    if state is not None:
+        # Ninja may consume the depfile. Recreate it from the saved complete
+        # dependency set, not just compile_commands.json.
+        if args.depfile:
+            write_deps(args.depfile, args.output, set(state["inputs"]) | {cc})
+        write_stamp(args.stamp, state)     # completion even if the header stays unchanged
+        return
+
     filters = dump_filters(headers)
-    directory, argv = compile_argv(entries, args.flags_from or (args.source[0] if args.source else None), root)
+    inputs = set(headers + sources) | {os.path.abspath(__file__),
+                                      os.path.abspath(depfile_words.__code__.co_filename)}
+    inputs.update(c for c in compilers if c)
+    directory, argv = commands[0]
+    with tempfile.TemporaryDirectory(prefix="link-slot-weak-") as tmp:
+        def dep_args(path):
+            return ["-MD", "-MF", path, "-MQ", output]
 
-    # The dump depends on the flags of the borrowed translation unit (the
-    # headers are ninja inputs already): with the same flags it renders the
-    # same names, whatever woke the action (the digest of ALL the commands
-    # changes on any flag of any target). The stamp skips the dumps then:
-    # the header keeps its mtime -- the consumers stay clean; it is
-    # rewritten anyway to stay newer than the inputs, so the action runs
-    # its cheap check, not the dumps, on the next ninja invocation too.
-    sig = flags_signature(argv)
-    if args.stamp:
-        early = False
-        try:
-            with open(args.stamp, encoding="utf-8") as f:
-                early = f.read().strip() == sig
-        except OSError:
-            pass
-        if early:
-            with open(args.stamp, "w", encoding="utf-8") as f:
-                f.write(sig + "\n")
-            if args.depfile:
-                with open(args.depfile, "w", encoding="utf-8") as f:
-                    f.write("%s: %s\n" % (args.output, args.compile_commands))
-            return
+        dep = os.path.join(tmp, "headers.d")
+        names = declared(directory, argv, headers, filters, dep_args(dep))
+        inputs.update(read_deps(dep, directory))
 
-    # everything the headers include: a type declared elsewhere is part of
-    # the mangled names
-    deps = ["-MD", "-MF", args.depfile, "-MT", args.output] if args.depfile else []
-    names = declared(directory, argv, headers, filters, deps)
+        def own(item):
+            i, source = item
+            d, a = commands[i + 1]
+            dep = os.path.join(tmp, "%d.d" % i)
+            names = defined(d, a, source, filters, dep_args(dep))
+            return names, read_deps(dep, d)
 
-    if args.depfile:
-        # the borrowed flags came from the compile commands: a depfile, unlike
-        # gn's `inputs`, may name a file of the build dir
-        append_dep(args.depfile, args.compile_commands)
-
-    def own(s):
-        d, a = compile_argv(entries, os.path.relpath(s, root), root)
-        return defined(d, a, s, filters)
-
-    with concurrent.futures.ThreadPoolExecutor(max(1, min(len(sources), os.cpu_count() or 1))) as pool:
-        for d in pool.map(own, sources):
-            names -= d
+        with concurrent.futures.ThreadPoolExecutor(max(1, min(len(sources), os.cpu_count() or 1))) as pool:
+            for own_names, own_deps in pool.map(own, enumerate(sources)):
+                names -= own_names
+                inputs.update(own_deps)
 
     text = render(args.slot, names)
     changed = True
@@ -401,13 +458,14 @@ def main():
         os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
         with open(args.output, "w", encoding="utf-8") as f:
             f.write(text)    # unchanged: keeps the consumers from recompiling
+    if args.depfile:
+        write_deps(args.depfile, args.output, inputs | {cc})
     if args.stamp:
-        # written even when the header is not: it is an output of the edge,
-        # ninja expects it to exist once the edge has run -- a missing one
-        # would rerun the dumps on every build
-        os.makedirs(os.path.dirname(os.path.abspath(args.stamp)), exist_ok=True)
-        with open(args.stamp, "w", encoding="utf-8") as f:
-            f.write(sig + "\n")
+        # compile_commands.json wakes the action, but only the borrowed
+        # commands belong in the key: unrelated edits must remain cheap.
+        write_stamp(args.stamp, {"version": CACHE_VERSION, "key": key,
+                                "inputs": file_states(inputs),
+                                "output": file_states([output])[output]})
 
 
 if __name__ == "__main__":

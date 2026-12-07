@@ -1,0 +1,16 @@
+library("mediator_time") {
+  public_deps = [
+    "//ydb/core/protos",
+    "//ydb/core/tx/time_cast",
+    "//ydb/library/actors/core",
+  ]
+
+  deps = [
+    # "//ydb/core/tablet",  # peerdir only
+  ]
+
+  sources = [
+    "catch_up.cpp",
+    "mediator_time.cpp",
+  ]
+}

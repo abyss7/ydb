@@ -11,6 +11,7 @@ PEERDIR(
     ydb/core/grpc_services
     ydb/core/control/lib
     ydb/library/aclib/protos
+    ydb/library/sql_identifier
     ydb/library/yql/dq/actors/compute
     ydb/library/yverify_stream
     ydb/public/api/protos

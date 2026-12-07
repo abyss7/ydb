@@ -10,6 +10,7 @@ library("rbo") {
     "//ydb/core/kqp/opt/logical",
     "//ydb/core/kqp/opt/rbo/eval",
     "//ydb/core/kqp/opt/rbo/html_log",
+    "//ydb/core/kqp/opt/rbo/protos",
     "//ydb/core/kqp/opt:helpers",
     # "//ydb/core/kqp/query_plan",
     # "//ydb/library/actors/core",
@@ -19,6 +20,7 @@ library("rbo") {
   ]
 
   deps = [
+    # "//contrib/libs/protobuf",
     # "//library/cpp/iterator",
     # "//ydb/core/base",
     # "//ydb/core/kqp/host:transform",
@@ -34,6 +36,7 @@ library("rbo") {
     # "//ydb/library/yql/providers/s3/expr_nodes",  # peerdir only
     # "//ydb/library/yql/providers/s3/statistics",  # peerdir only
     "//ydb/library/yql/utils/plan",
+    "//yql/essentials/ast/serialize",
     # "//yql/essentials/core/expr_nodes",
     "//yql/essentials/core/extract_predicate",
     "//yql/essentials/core/peephole_opt",
@@ -68,6 +71,7 @@ library("rbo") {
     "kqp_rbo_compute_statistics.cpp",
     "kqp_rbo_context.cpp",
     "kqp_rbo_lookup_join.cpp",
+    "kqp_rbo_snapshot.cpp",
     "kqp_rbo_statistics.cpp",
     "kqp_rbo_transformer.cpp",
     "kqp_rbo_type_ann.cpp",

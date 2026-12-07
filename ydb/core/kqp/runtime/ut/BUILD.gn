@@ -5,6 +5,7 @@ unittest_executable("ut") {
     "//ydb/core/formats/arrow",
     "//ydb/core/kqp/common",
     "//ydb/core/kqp/common/buffer",
+    "//ydb/core/kqp/common/simple",
     "//ydb/core/kqp/compute_actor",
     "//ydb/core/kqp/runtime",
     "//ydb/core/kqp/ut/common",  # peerdir only
@@ -24,6 +25,7 @@ unittest_executable("ut") {
     "//yql/essentials/minikql",
     "//yql/essentials/minikql/comp_nodes/llvm16",  # peerdir only
     "//yql/essentials/minikql:alloc",
+    "//yql/essentials/public/issue/protos",
     "//yql/essentials/public/udf",
     "//yql/essentials/public/udf/service/exception_policy",  # peerdir only
     "//yql/essentials/sql/v1/lexer/antlr4",  # peerdir only
@@ -36,6 +38,7 @@ unittest_executable("ut") {
   sources = [
     "//ydb/core/kqp/runtime/kqp_scan_data_ut.cpp",
     "//ydb/core/kqp/runtime/kqp_scan_fetcher_ut.cpp",
+    "kqp_arrow_memory_pool_ut.cpp",
     "kqp_write_actor_ut.cpp",
     "kqp_write_table_ut.cpp",
   ]

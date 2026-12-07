@@ -1,0 +1,38 @@
+unittest_executable("ut") {
+  deps = [
+    "//contrib/libs/protobuf",
+    "//library/cpp/testing/unittest",
+    "//ydb/core/blobstorage/base",
+    "//ydb/core/blobstorage/groupinfo",
+    "//ydb/core/blobstorage/vdisk/common",
+    "//ydb/core/blobstorage/vdisk/leader",
+    "//ydb/core/blobstorage/vdisk/metadata",
+    "//ydb/core/protos",
+    "//ydb/core/testlib/actors",
+    "//ydb/core/testlib/basics",
+    "//ydb/core/testlib/default",  # peerdir only
+    "//ydb/library/actors/core",
+  ]
+
+  sources = [
+    "leader_election_compatibility_ut.cpp",
+    "vdisk_leader_events_ut.cpp",
+    "vdisk_leader_participant_ut.cpp",
+    "vdisk_leader_peer_session_ut.cpp",
+    "vdisk_leader_quorum_ut.cpp",
+    "vdisk_leader_state_ut.cpp",
+  ]
+
+  include_dirs = [ "//ydb/core/blobstorage/vdisk/leader" ]
+
+  link_select = [
+    "YqlServicePolicy=exception_policy",
+    "allocator=tcmalloc",
+    "minikql_codegen=llvm16",
+    "retro_spans=spans",
+    "topic_rpc=persqueue_v1",
+    "wasm=engine",
+    "yql_pg_runtime=pg_dummy",
+    "yql_pg_sql_translator=pg_dummy",
+  ]
+}

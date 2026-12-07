@@ -84,6 +84,7 @@ unittest_executable("ut") {
     "ut_scan_cursor.cpp",
     "ut_scan_snapshot_guard.cpp",
     "ut_script.cpp",
+    "ut_script_stats.cpp",
     "ut_shard_data_stats.cpp",
     "ut_shared_schema_cache.cpp",
     "ut_snapshot_holders.cpp",

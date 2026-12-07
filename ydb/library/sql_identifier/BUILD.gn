@@ -1,0 +1,5 @@
+library("sql_identifier") {
+  deps = [ "//yql/essentials/ast" ]
+
+  sources = [ "sql_identifier.cpp" ]
+}

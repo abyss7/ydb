@@ -21,7 +21,6 @@ library("engines") {
     "//ydb/core/tx/columnshard/engines/scheme/tiering",
     # "//ydb/core/tx/columnshard/engines/storage/actualizer:abstract",
     "//ydb/core/tx/columnshard/engines/storage/actualizer:common",
-    # "//ydb/core/tx/columnshard/engines/storage/actualizer:counters",
     "//ydb/core/tx/columnshard/engines/storage/data_stats",
     "//ydb/core/tx/columnshard/engines/storage/optimizer/abstract",
     "//ydb/core/tx/columnshard/hooks/abstract",

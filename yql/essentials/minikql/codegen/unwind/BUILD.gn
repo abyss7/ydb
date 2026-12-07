@@ -1,0 +1,7 @@
+library("unwind") {
+  deps = [
+    # "//contrib/libs/libunwind",
+  ]
+
+  sources = [ "unwind.cpp" ]
+}

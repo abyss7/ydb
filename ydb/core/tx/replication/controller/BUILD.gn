@@ -21,6 +21,7 @@ library("controller") {
   ]
 
   deps = [
+    # "//contrib/libs/protobuf",
     # "//contrib/libs/zstd",
     "//library/cpp/html/pcdata",
     # "//library/cpp/json",
@@ -32,6 +33,7 @@ library("controller") {
     "//ydb/core/engine/minikql",
     # "//ydb/core/kqp/common/events",
     "//ydb/core/persqueue/public/schema",
+    # "//ydb/core/persqueue/public:utils",
     "//ydb/core/protos/schemeshard",
     "//ydb/core/tx/replication/controller/protos",
     # "//ydb/core/tx/replication/ydb_proxy",
@@ -79,7 +81,6 @@ library("controller") {
     "target_topic.cpp",
     "target_transfer.cpp",
     "target_with_stream.cpp",
-    "tenant_resolver.cpp",
     "topic_mirror.cpp",
     "tx_alter_dst_result.cpp",
     "tx_alter_replication.cpp",
@@ -97,7 +98,6 @@ library("controller") {
     "tx_index_build.cpp",
     "tx_init.cpp",
     "tx_init_schema.cpp",
-    "tx_resolve_database_result.cpp",
     "tx_resolve_resource_id_result.cpp",
     "tx_resolve_secret_result.cpp",
     "tx_run_worker.cpp",

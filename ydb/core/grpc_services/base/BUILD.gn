@@ -3,6 +3,7 @@ library("base") {
     # "//contrib/libs/grpc",
     # "//library/cpp/containers/stack_vector",
     "//library/cpp/string_utils/quote",
+    # "//ydb/core/audit",
     # "//ydb/core/base",
     # "//ydb/core/grpc_services/counters",
     # "//ydb/core/grpc_streaming",

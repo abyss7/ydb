@@ -45,5 +45,6 @@ library("syncer") {
     "syncer_job_actor.cpp",
     "syncer_job_task.cpp",
     "syncer_merger.cpp",
+    "syncer_tail_spool.cpp",
   ]
 }

@@ -30,6 +30,7 @@ library("skeleton") {
     # "//ydb/core/blobstorage/vdisk/hulldb/fresh",
     # "//ydb/core/blobstorage/vdisk/hulldb/generic",
     "//ydb/core/blobstorage/vdisk/hullop",
+    "//ydb/core/blobstorage/vdisk/leader",
     "//ydb/core/blobstorage/vdisk/metadata",
     "//ydb/core/blobstorage/vdisk/query",
     "//ydb/core/blobstorage/vdisk/scrub",

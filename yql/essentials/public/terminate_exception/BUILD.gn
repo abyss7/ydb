@@ -1,0 +1,9 @@
+library("terminate_exception") {
+  public_deps = [
+    # "//yql/essentials/public/issue",
+  ]
+
+  deps = [ "//yql/essentials/public/issue/protos" ]
+
+  sources = [ "terminate_exception.cpp" ]
+}

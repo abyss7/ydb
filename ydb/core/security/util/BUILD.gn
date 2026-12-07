@@ -9,7 +9,7 @@ library("util") {
     "//library/cpp/ipv6_address",
     "//library/cpp/string_utils/base64",
     "//ydb/core/base",
-    "//ydb/core/security/certificate_check",
+    "//ydb/core/security/certificate_check",  # peerdir only
   ]
 
   sources = [

@@ -10,6 +10,7 @@ unittest_executable("ut") {
     "//library/cpp/testing/unittest",
     "//ydb/core/base",
     "//ydb/core/blobstorage/base",
+    "//ydb/core/blobstorage/vdisk/common",
     "//ydb/core/kqp/common",
     "//ydb/core/kqp/common/events",
     "//ydb/core/kqp/script_executions/common",

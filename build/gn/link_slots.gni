@@ -342,9 +342,9 @@ template("link_slot_weak_refs") {
     #   * the digest of ALL the commands (//build/gn/config:cc_digest,
     #     scripts/cc_digest.py) as an input: unchanged flags -- the common
     #     step, a new source of the same flags -- do not run it at all;
-    #   * the stamp of the flags of the borrowed TU (--stamp, a second
-    #     output): a flag of another target wakes the action into its cheap
-    #     check, the dumps run only when this slot's own flags changed.
+    #   * the stamp of the borrowed flags and all header/source dependencies
+    #     (--stamp, a second output): unrelated command changes take a cheap
+    #     cache check; AST dumps run only when this slot's inputs changed.
     inputs = invoker.headers + [ "$root_build_dir/compile_commands.digest" ]
     _sources = []
     if (defined(invoker.sources)) {

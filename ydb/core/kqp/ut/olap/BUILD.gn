@@ -71,6 +71,7 @@ unittest_executable("olap") {
     "kqp_olap_ut.cpp",
     "locks_ut.cpp",
     "optimizer_ut.cpp",
+    "options_ut.cpp",
     "peephole_ut.cpp",
     "scan_cleanup_ut.cpp",
     "sys_view_ut.cpp",

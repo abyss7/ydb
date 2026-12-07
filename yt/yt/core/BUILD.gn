@@ -205,6 +205,7 @@ library("_self") {
     "misc/jitter.cpp",
     "misc/linear_probe.cpp",
     "misc/memory_usage_tracker.cpp",
+    "misc/mex_set.cpp",
     "misc/parser_helpers.cpp",
     "misc/pattern_formatter.cpp",
     "misc/pool_allocator.cpp",

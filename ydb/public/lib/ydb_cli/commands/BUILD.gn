@@ -51,6 +51,7 @@ library("commands") {
     "//ydb/library/backup",
     "//ydb/library/formats/arrow/csv/converter",
     "//ydb/library/formats/arrow/csv/table",
+    "//ydb/library/sql_identifier",
     # "//ydb/library/vector_distance",
     # "//ydb/library/workload",  # peerdir only
     "//ydb/library/yaml_config/public",

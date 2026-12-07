@@ -4,6 +4,7 @@ library("alloc") {
     # "//yql/essentials/core/pg_settings",
     "//yql/essentials/minikql/aligned_page_pool",
     "//yql/essentials/parser/pg_wrapper/interface",
+    # "//yql/essentials/public/mkql_alloc",
     "//yql/essentials/public/udf",
     # "//yql/essentials/public/udf/sanitizer_utils",
     "//yql/essentials/public/udf/service/dispatch",
@@ -16,6 +17,7 @@ library("alloc") {
 
   sources = [
     "mkql_alloc.cpp",
+    "mkql_allocator_api.cpp",
     "mkql_mem_info.cpp",
     "mkql_udf_service.cpp",
   ]
@@ -62,6 +64,8 @@ library("minikql") {
     "//yql/essentials/minikql/dom",
     "//yql/essentials/parser/pg_catalog",
     # "//yql/essentials/public/issue",  # peerdir only
+    # "//yql/essentials/public/mkql_alloc",  # peerdir only
+    # "//yql/essentials/public/terminate_exception",  # peerdir only
     # "//yql/essentials/public/udf/service/dispatch",  # peerdir only
     "//yql/essentials/types/binary_json",
     "//yql/essentials/types/dynumber",
@@ -114,7 +118,7 @@ library("minikql") {
 }
 
 library("terminator") {
-  public_deps = [ "//yql/essentials/public/issue" ]
+  public_deps = [ "//yql/essentials/public/terminate_exception" ]
 
   deps = [
     # ":minikql",

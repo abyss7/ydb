@@ -75,6 +75,7 @@ library("core") {
     "yql_holding_file_storage.cpp",
     "yql_join.cpp",
     "yql_layers_helpers.cpp",
+    "yql_lazy_udf_secure_params_provider.cpp",
     "yql_library_compiler.cpp",
     "yql_linear_checker.cpp",
     "yql_match_recognize.cpp",

@@ -1,6 +1,7 @@
 library("audit") {
   public_deps = [
     # "//library/cpp/cgiparam",
+    "//ydb/core/audit",
     "//ydb/core/protos",
     "//ydb/library/aclib",
     "//ydb/library/actors/http",
@@ -9,7 +10,6 @@ library("audit") {
   deps = [
     # "//library/cpp/json",  # peerdir only
     # "//library/cpp/protobuf/json",  # peerdir only
-    "//ydb/core/audit",
     "//ydb/core/audit/audit_config",
     "//ydb/core/base",
     "//ydb/core/util",

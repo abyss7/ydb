@@ -1,0 +1,9 @@
+unittest_executable("ut") {
+  deps = [ "//library/cpp/testing/unittest" ]
+
+  sources = [ "activation_queue_ut.cpp" ]
+
+  include_dirs = [ "//ydb/library/actors/queues" ]
+
+  link_select = [ "allocator=tcmalloc" ]
+}

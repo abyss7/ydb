@@ -1,0 +1,18 @@
+library("ut_key_range_helpers") {
+  testonly = true
+
+  public_deps = [
+    "//ydb/core/transfer/ut/common",
+    # "//ydb/public/sdk/cpp/src/client/table",
+  ]
+
+  deps = [
+    # "//library/cpp/testing/unittest",  # peerdir only
+    # "//library/cpp/threading/local_executor",  # peerdir only
+    # "//ydb/public/sdk/cpp/src/client/draft",  # peerdir only
+    # "//ydb/public/sdk/cpp/src/client/proto",  # peerdir only
+    # "//ydb/public/sdk/cpp/src/client/topic",  # peerdir only
+  ]
+
+  sources = [ "helpers.cpp" ]
+}

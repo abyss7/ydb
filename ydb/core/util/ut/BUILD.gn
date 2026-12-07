@@ -5,7 +5,9 @@ unittest_executable("ut") {
     "//library/cpp/testing/unittest",
     "//library/cpp/threading/future",
     "//ydb/core/util",
+    "//ydb/library/actors/async",
     "//ydb/library/actors/core",
+    "//ydb/library/actors/testlib",
   ]
 
   sources = [
@@ -44,6 +46,8 @@ unittest_executable("ut") {
     "//ydb/core/util/ui64id_ut.cpp",
     "//ydb/core/util/ulid_ut.cpp",
     "//ydb/core/util/wildcard_ut.cpp",
+    "async_backoff_ut.cpp",
+    "shared_backoff_ut.cpp",
   ]
 
   include_dirs = [ "//ydb/core/util" ]

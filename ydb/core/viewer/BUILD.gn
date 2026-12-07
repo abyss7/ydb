@@ -103,6 +103,8 @@ library("viewer") {
     "viewer_computation_graph.cpp",
     "viewer_nodeinfo.cpp",
     "viewer_request.cpp",
+    "viewer_storage_stats.cpp",
+    "viewer_storage_stats_scheduler.cpp",
     "viewer_topic_data.cpp",
     "wb_aggregate.cpp",
     "wb_filter.cpp",

@@ -57,6 +57,5 @@
 #include "ydb/core/tx/message_seqno.h"
 #include "ydb/core/tx/columnshard/engines/reader/common_reader/iterator/fetched_data.h"
 #include "ydb/core/tx/columnshard/engines/scheme/snapshot_scheme.h"
-#include "ydb/core/tx/columnshard/engines/storage/actualizer/counters/counters.h"
 #include "ydb/core/util/ulid.h"
 #include "ydb/core/tx/columnshard/operations/write.h"

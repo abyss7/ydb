@@ -94,6 +94,7 @@ library("operations") {
     # "//ydb/core/tx/columnshard/blobs_action/abstract",
     "//ydb/core/tx/columnshard/data_reader",  # peerdir only
     # "//ydb/core/tx/columnshard/engines/writer",
+    "//ydb/core/tx/columnshard/mediator_time",  # peerdir only
     "//ydb/core/tx/columnshard/tracing",  # peerdir only
     # "//ydb/core/tx/conveyor/usage",
     "//ydb/core/tx/conveyor_composite/usage",

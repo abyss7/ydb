@@ -61,7 +61,6 @@
 #include "ydb/library/pdisk_io/spdk_state.h"
 #include "ydb/core/control/lib/dynamic_control_board_impl.h"
 #include "ydb/core/tx/columnshard/counters/sub_columns.h"
-#include "ydb/core/tx/columnshard/engines/storage/actualizer/counters/counters.h"
 #include "ydb/core/tx/columnshard/column_fetching/manager.h"
 #include "yql/essentials/core/pg_settings/guc_settings.h"
 #include "ydb/library/grpc/server/grpc_counters.h"

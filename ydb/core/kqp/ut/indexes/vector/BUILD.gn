@@ -17,6 +17,7 @@ unittest_executable("vector") {
     "//ydb/core/testlib",
     "//ydb/core/testlib/actors",
     "//ydb/core/tx/datashard",
+    "//ydb/core/tx/long_tx_service/public",
     "//ydb/core/tx/scheme_cache",
     "//ydb/core/tx/schemeshard",
     "//ydb/library/yql/providers/common/http_gateway",  # peerdir only

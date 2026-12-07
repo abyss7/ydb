@@ -163,6 +163,7 @@ system_library("python3_core") {
         "Modules/_testlimitedcapi/pyos.c",
         "Modules/_testlimitedcapi/run.c",
         "Modules/_testlimitedcapi/set.c",
+        "Modules/_testlimitedcapi/slice.c",
         "Modules/_testlimitedcapi/sys.c",
         "Modules/_testlimitedcapi/tuple.c",
         "Modules/_testlimitedcapi/unicode.c",

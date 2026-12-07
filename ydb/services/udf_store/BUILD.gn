@@ -26,6 +26,7 @@ library("udf_store") {
     "//ydb/core/grpc_services",  # peerdir only
     # "//ydb/library/aclib",
     "//ydb/library/services",
+    "//ydb/library/sql_identifier",
     "//ydb/public/lib/udf/manifest",
     # "//ydb/services/metadata",
     # "//ydb/services/metadata/manager",

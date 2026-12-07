@@ -25,6 +25,7 @@ library("base") {
   sources = [
     "blobstorage_checksum.cpp",
     "blobstorage_events.cpp",
+    "blobstorage_host_record.cpp",
     "blobstorage_syncstate.cpp",
     "blobstorage_vdiskid.cpp",
     "data_center_states.cpp",

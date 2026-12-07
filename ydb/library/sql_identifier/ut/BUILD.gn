@@ -1,0 +1,20 @@
+unittest_executable("ut") {
+  deps = [
+    "//library/cpp/testing/unittest",
+    "//ydb/library/sql_identifier",
+    "//yql/essentials/ast",
+    "//yql/essentials/parser/lexer_common",  # peerdir only
+    "//yql/essentials/public/issue",
+    "//yql/essentials/sql/v1/lexer/antlr4",
+    "//yql/essentials/sql/v1/lexer/antlr4_ansi",
+  ]
+
+  sources = [ "sql_identifier_ut.cpp" ]
+
+  include_dirs = [ "//ydb/library/sql_identifier" ]
+
+  link_select = [
+    "YqlServicePolicy=stub",
+    "allocator=tcmalloc",
+  ]
+}

@@ -19,6 +19,7 @@ library("provider") {
     # "//ydb/core/external_sources",
     "//ydb/core/fq/libs/common",
     "//ydb/core/fq/libs/result_formatter",
+    "//ydb/library/sql_identifier",
     "//ydb/library/yql/dq/expr_nodes",
     "//ydb/library/yql/providers/common/pushdown",
     # "//ydb/library/yql/providers/dq/common",

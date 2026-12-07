@@ -43,7 +43,7 @@ library("program") {
     "assign_internal.cpp",
     "collection.cpp",
     "custom_registry.cpp",
-    "distinct_marker.cpp",
+    "deduplication.cpp",
     "execution.cpp",
     "filter.cpp",
     "functions.cpp",
@@ -56,7 +56,7 @@ library("program") {
     "pattern_hints.cpp",
     "projection.cpp",
     "reserve.cpp",
-    "stream_logic.cpp",
+    "short_circuit_logic.cpp",
     "visitor.cpp",
   ]
 

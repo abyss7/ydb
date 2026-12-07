@@ -8,6 +8,7 @@ unittest_executable("ut") {
     "//ydb/core/blobstorage/vdisk/common",
     "//ydb/core/blobstorage/vdisk/hulldb/base",
     "//ydb/core/blobstorage/vdisk/hulldb/base:base_types",
+    "//ydb/core/blobstorage/vdisk/hullop",
     "//ydb/core/erasure",
     "//ydb/core/protos",
     "//ydb/core/scheme",

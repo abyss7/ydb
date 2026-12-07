@@ -8,6 +8,7 @@ SRCS(
     write_gate.cpp
 )
 # gn: events headers events.h
+# gn: peerdir ydb/core/tx/columnshard/mediator_time
 
 PEERDIR(
     ydb/core/protos

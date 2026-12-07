@@ -8,6 +8,7 @@ library("encode") {
     "encoder.cpp",
     "encoder_state.cpp",
     "format.cpp",
+    "varint.cpp",
   ]
 
   serialize_enum_headers = [ "encoder_state_enum.h" ]

@@ -48,6 +48,7 @@ library("ut_helpers") {
     "//ydb/core/test_tablet",
     # "//ydb/core/testlib/basics",
     # "//ydb/core/tx",
+    # "//ydb/core/tx/columnshard/engines/scheme",
     "//ydb/core/tx/columnshard/test_helper",
     # "//ydb/core/tx/data_events",
     "//ydb/core/tx/sequenceproxy",

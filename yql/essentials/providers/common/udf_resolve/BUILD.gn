@@ -12,7 +12,6 @@ library("udf_resolve") {
     "//library/cpp/digest/md5",
     # "//library/cpp/json",
     "//library/cpp/protobuf/util",
-    "//yql/essentials/minikql/computation",
     # "//yql/essentials/minikql/runtime_settings",
     "//yql/essentials/providers/common/mkql",
     "//yql/essentials/providers/common/schema/expr",

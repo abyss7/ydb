@@ -1,0 +1,20 @@
+library("leader") {
+  public_deps = [
+    # "//contrib/libs/protobuf",
+    "//ydb/core/base",
+    # "//ydb/core/blobstorage/base",
+    # "//ydb/core/blobstorage/groupinfo",
+    "//ydb/core/protos",
+    # "//ydb/library/actors/core",
+  ]
+
+  deps = [
+    "//ydb/core/blobstorage/vdisk/common",
+    # "//ydb/core/blobstorage/vdisk/metadata",
+  ]
+
+  sources = [
+    "vdisk_leader_participant.cpp",
+    "vdisk_leader_peer_session.cpp",
+  ]
+}

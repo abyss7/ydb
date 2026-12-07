@@ -5,6 +5,7 @@ library("imdb") {
     # "//contrib/libs/yaml-cpp",
     # "//library/cpp/resource",
     "//library/cpp/streams/factory/open_by_signature",
+    "//ydb/library/sql_identifier",
     # "//ydb/library/workload/abstract",
     "//ydb/library/yaml_json",
     # "//ydb/public/sdk/cpp/src/client/types/status",

@@ -110,6 +110,7 @@ unittest_executable("ut") {
     "//ydb/services/ydb/ydb_relative_database_isolation_ut.cpp",
     "//ydb/services/ydb/ydb_relative_database_ut.cpp",
     "//ydb/services/ydb/ydb_relative_resource_ut.cpp",
+    "//ydb/services/ydb/ydb_scheme_ut.cpp",
     "//ydb/services/ydb/ydb_scripting_ut.cpp",
     "//ydb/services/ydb/ydb_stats_ut.cpp",
     "//ydb/services/ydb/ydb_table_ut.cpp",

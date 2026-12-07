@@ -6,6 +6,8 @@ library("type_ann") {
   ]
 
   deps = [
+    "//contrib/libs/re2",
+    # "//library/cpp/containers/stack_vector",
     # "//library/cpp/string_utils/parse_size",
     # "//library/cpp/yson/node",
     # "//yql/essentials/core/expr_nodes",
@@ -45,5 +47,7 @@ library("type_ann") {
     "type_ann_yql.cpp",
     "type_ann_yql_aggregation.cpp",
     "type_ann_yql_flatten.cpp",
+    "type_ann_yql_projection.cpp",
+    "type_ann_yql_without.cpp",
   ]
 }

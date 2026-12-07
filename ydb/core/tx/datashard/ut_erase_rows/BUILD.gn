@@ -4,6 +4,7 @@ unittest_executable("ut_erase_rows") {
     "//library/cpp/json",
     "//library/cpp/regex/pcre",  # peerdir only
     "//library/cpp/svnversion",  # peerdir only
+    "//ydb/core/base",
     "//ydb/core/grpc_services/local_rpc",
     "//ydb/core/kqp/ut/common",
     "//ydb/core/persqueue/events",

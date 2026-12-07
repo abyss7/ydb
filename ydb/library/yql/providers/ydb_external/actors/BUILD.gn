@@ -11,6 +11,7 @@ library("actors") {
 
   deps = [
     # "//contrib/libs/apache/arrow",
+    "//ydb/library/sql_identifier",
     "//ydb/public/sdk/cpp/src/client/arrow",
     # "//yql/essentials/core",
     # "//yql/essentials/public/udf/arrow",

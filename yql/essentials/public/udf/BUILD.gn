@@ -22,6 +22,7 @@ library("udf") {
     "udf_pg_type_description.cpp",
     "udf_ptr.cpp",
     "udf_registrator.cpp",
+    "udf_secure_params_provider.cpp",
     "udf_static_registry.cpp",
     "udf_string.cpp",
     "udf_string_ref.cpp",

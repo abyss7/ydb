@@ -26,6 +26,7 @@ library("datashard") {
     "//ydb/core/tx",
     "//ydb/core/tx/balance_coverage",
     "//ydb/core/tx/data_events",
+    "//ydb/core/tx/datashard/hnsw/cache",
     "//ydb/core/tx/datashard/hnsw_index",
     "//ydb/core/tx/locks",
     # "//ydb/core/tx/long_tx_service/public",

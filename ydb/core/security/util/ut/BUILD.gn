@@ -1,6 +1,8 @@
 unittest_executable("ut") {
   deps = [
+    "//contrib/libs/openssl",
     "//library/cpp/json",
+    "//library/cpp/string_utils/base64",
     "//library/cpp/testing/unittest",
     "//ydb/core/security/util",
   ]

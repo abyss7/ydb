@@ -1,0 +1,11 @@
+unittest_executable("ut_key_range") {
+  deps = [ "//ydb/tests/functional/replication/ut_key_range_helpers" ]
+
+  data_deps = [ "//ydb/apps/ydbd" ]
+
+  sources = [ "key_range.cpp" ]
+
+  test_depends_unbuilt = [ "//ydb/public/tools/ydb_recipe" ]
+
+  link_select = [ "allocator=tcmalloc" ]
+}

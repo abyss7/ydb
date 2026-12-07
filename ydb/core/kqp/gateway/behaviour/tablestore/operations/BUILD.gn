@@ -24,6 +24,7 @@ library("operations") {
     "alter_sharding.cpp",
     "drop_column.cpp",
     "drop_index.cpp",
+    "reset_opt.cpp",
     "upsert_index.cpp",
     "upsert_opt.cpp",
   ]
