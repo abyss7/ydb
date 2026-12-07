@@ -83,7 +83,7 @@ template("contrib_library") {
         forward_variables_from(invoker, "*", [ "configs", "deps", "link_slot_provides", "link_slot_interface", "link_slot_follows", "link_slot_headers", "link_slot_flags_from", "link_slot_codegen", "plugins", "static" ])
 
         if (!_static) {
-            _unique_name = exec_script("//build/gn/scripts/unique_name.py", [ rebase_path(".", "//") ], "trim string")
+            _unique_name = string_replace(string_replace(rebase_path(".", "//"), "/", "_"), "-", "_")
             output_dir = "$root_out_dir/" + rebase_path(".", "//") # TODO: doesn't work for some reason
             output_name = "${_unique_name}_${target_name}"
         }

@@ -1,8 +1,6 @@
 # yamake2gn: keep  -- hand-written, do not regenerate
 
-_gencrc_name = exec_script("//build/gn/scripts/unique_name.py",
-                           [ rebase_path("gencrc", "//") ],
-                           "trim string")
+_gencrc_name = string_replace(string_replace(rebase_path("gencrc", "//"), "/", "_"), "-", "_")
 
 # gencrc/ya.make: the host tool of RUN_PROGRAM below
 executable("gencrc") {

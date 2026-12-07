@@ -353,8 +353,7 @@ template("python_binary") {
     # path so the ELF doesn't collide with same-named targets elsewhere in
     # the tree (e.g. a `gen` directory under root_out_dir, or another
     # python_binary("gen") in a different location).
-    _uniq = exec_script("//build/gn/scripts/unique_name.py",
-                        [ rebase_path(".", "//") ], "trim string")
+    _uniq = string_replace(string_replace(rebase_path(".", "//"), "/", "_"), "-", "_")
     _output_name = "${_uniq}_${target_name}"
 
     _labels = {
@@ -458,9 +457,7 @@ template("_python_action") {
     _binary_out_dir = get_label_info(_binary_label, "root_out_dir")
     _binary_name = get_label_info(_binary_label, "name")
     _binary_dir = get_label_info(_binary_label, "dir")
-    _binary_uniq = exec_script("//build/gn/scripts/unique_name.py",
-                               [ rebase_path(_binary_dir, "//") ],
-                               "trim string")
+    _binary_uniq = string_replace(string_replace(rebase_path(_binary_dir, "//"), "/", "_"), "-", "_")
     _binary_path = "${_binary_out_dir}/${_binary_uniq}_${_binary_name}"
 
     target(invoker.target_type, target_name) {

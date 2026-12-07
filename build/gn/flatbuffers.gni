@@ -11,7 +11,7 @@
 
 template("flatbuffers_library") {
     _path = rebase_path(".", "//")
-    _unique_name = exec_script("//build/gn/scripts/unique_name.py", [ _path ], "trim string")
+    _unique_name = string_replace(string_replace(_path, "/", "_"), "-", "_")
     _gen_target = "${_unique_name}_${target_name}_gen"
 
     _flatc = "//contrib/libs/flatbuffers:flatc"

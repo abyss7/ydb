@@ -205,7 +205,7 @@ template("serialize_enums") {
 
 template("library") {
     _path = rebase_path(".", "//")
-    _unique_name = exec_script("//build/gn/scripts/unique_name.py", [ _path ], "trim string")
+    _unique_name = string_replace(string_replace(_path, "/", "_"), "-", "_")
 
     if (defined(invoker.serialize_enum_headers)) {
         serialize_enums(target_name) {

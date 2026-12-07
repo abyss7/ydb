@@ -2,7 +2,7 @@
 
 executable("codegen") {
     _path = rebase_path(".", "//")
-    _unique_name = exec_script("//build/gn/scripts/unique_name.py", [ _path ], "trim string")
+    _unique_name = string_replace(string_replace(_path, "/", "_"), "-", "_")
     output_name = "${_unique_name}_${target_name}"
 
     deps += [
@@ -17,7 +17,7 @@ executable("codegen") {
 template("codegen") {
     _gen_target = "${target_name}_gen"
     _output = "{{source_gen_dir}}/{{source_name_part}}"
-    _codegen_name = exec_script("//build/gn/scripts/unique_name.py", [ rebase_path(".", "//") ], "trim string") + "_codegen"
+    _codegen_name = string_replace(string_replace(rebase_path(".", "//"), "/", "_"), "-", "_") + "_codegen"
 
     action_foreach(_gen_target) {
         script = "//build/gn/scripts/run.py"
