@@ -70,6 +70,7 @@ library("provider") {
 
     sources = [
         "//yt/yql/providers/yt/gateway/qplayer/yql_yt_qplayer_gateway.cpp",
+        "phy_opt/yql_yt_phy_opt_alter.cpp",
         "phy_opt/yql_yt_phy_opt_content.cpp",
         "phy_opt/yql_yt_phy_opt_create.cpp",
         "phy_opt/yql_yt_phy_opt_field_subset.cpp",

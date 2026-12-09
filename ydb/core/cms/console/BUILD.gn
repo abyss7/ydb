@@ -45,6 +45,7 @@ library("console") {
     "//ydb/core/protos/schemeshard",
     # "//ydb/core/util",
     "//ydb/library/actors/http",
+    "//ydb/library/actors/struct_log/otel",
     "//ydb/library/protobuf_printer",
     # "//ydb/library/wilson_ids",
     "//ydb/library/yaml_config",

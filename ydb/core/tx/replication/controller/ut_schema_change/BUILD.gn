@@ -16,6 +16,7 @@ unittest_executable("ut_schema_change") {
     "//ydb/library/actors/core",
     "//ydb/library/aws_init",
     "//ydb/library/mkql_proto/protos",
+    "//ydb/public/api/protos",
     "//ydb/public/lib/yson_value",
     "//ydb/public/sdk/cpp/src/client/export",
     "//ydb/public/sdk/cpp/src/client/import",

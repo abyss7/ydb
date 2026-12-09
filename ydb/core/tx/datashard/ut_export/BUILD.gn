@@ -14,6 +14,7 @@ unittest_executable("ut_export") {
   sources = [
     "//ydb/core/tx/datashard/export_s3_buffer_ut.cpp",
     "backup_restore_traits_ut.cpp",
+    "export_common_ut.cpp",
     "export_parquet_ut.cpp",
   ]
 

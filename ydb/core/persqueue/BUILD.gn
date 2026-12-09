@@ -65,6 +65,7 @@ library("persqueue") {
     # "//ydb/public/lib/base",
     # "//ydb/public/sdk/cpp/src/library/kafka",
     "//ydb/services/persqueue_v1/actors",
+    # "//yql/essentials/parser/pg_wrapper/interface/type_desc",
   ]
 
   sources = [

@@ -21,6 +21,7 @@ library("lookup_actor") {
     # "//yql/essentials/core",
     # "//yql/essentials/minikql",
     # "//yql/essentials/minikql/computation",
+    "//yql/essentials/providers/common/structured_token",
     # "//yql/essentials/public/types",  # peerdir only
     # "//yql/essentials/public/udf",
     # "//yql/essentials/public/udf/arrow",

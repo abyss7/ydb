@@ -1,5 +1,6 @@
 unittest_executable("ut_hnsw_index") {
   deps = [
+    "//library/cpp/dot_product",
     "//library/cpp/testing/unittest",
     "//ydb/core/base",
     "//ydb/core/tx/datashard/hnsw",

@@ -1,5 +1,6 @@
 unittest_executable("ut_base") {
   deps = [
+    "//contrib/libs/protobuf",
     "//contrib/libs/zstd",
     "//library/cpp/getopt",  # peerdir only
     "//library/cpp/regex/pcre",  # peerdir only
@@ -10,6 +11,7 @@ unittest_executable("ut_base") {
     "//ydb/core/protos",
     "//ydb/core/protos/schemeshard",
     "//ydb/core/scheme",
+    "//ydb/core/tablet_flat",
     "//ydb/core/testlib/actors",
     "//ydb/core/testlib/pg",  # peerdir only
     "//ydb/core/tx",
@@ -35,6 +37,9 @@ unittest_executable("ut_base") {
     "ut_table_describe_parts.cpp",
     "ut_table_info.cpp",
     "ut_table_pg_types.cpp",
+    "ut_tiering_channels.cpp",
+    "ut_tiering_policy.cpp",
+    "ut_tiering_policy_ranges.cpp",
   ]
 
   include_dirs = [ "//ydb/core/tx/schemeshard" ]

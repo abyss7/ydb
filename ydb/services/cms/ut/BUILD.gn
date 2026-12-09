@@ -4,11 +4,13 @@ unittest_executable("ut") {
     "//contrib/libs/grpc",
     "//contrib/libs/protobuf",
     "//library/cpp/testing/unittest",
+    "//ydb/core/base",
     "//ydb/core/formats/arrow",
     "//ydb/core/protos",
     "//ydb/core/security/certificate_check/test_utils",
     "//ydb/core/testlib",
     "//ydb/core/testlib/default",  # peerdir only
+    "//ydb/core/tx/scheme_cache",
     "//ydb/library/aclib",
     "//ydb/library/formats/arrow/switch",
     "//ydb/public/api/grpc",

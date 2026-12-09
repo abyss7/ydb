@@ -1,6 +1,4 @@
 library("table_digest") {
-  testonly = true
-
   public_deps = [
     "//ydb/core/scheme",
     # "//ydb/core/scheme_types",

@@ -1,0 +1,17 @@
+library("otel") {
+  public_deps = [
+    "//contrib/libs/grpc",
+    "//contrib/proto/opentelemetry",  # peerdir only
+    "//ydb/library/actors/struct_log",
+  ]
+
+  deps = [
+    "//library/cpp/svnversion",
+    "//ydb/library/actors/core",
+  ]
+
+  sources = [
+    "base_otel_log_sink.cpp",
+    "full_otel_log_sink.cpp",
+  ]
+}

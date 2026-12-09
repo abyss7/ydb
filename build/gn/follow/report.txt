@@ -105,7 +105,7 @@ skipped (non-trivial):
   ydb/tests/supp unsupported Python PEERDIR: library/python/testing/recipe
   ydb/tests/tools/canondata_sync unsupported Python PEERDIR: ydb/tests/tools/canondata_sync/lib
   ydb/tests/tools/fq_runner unsupported Python PEERDIR: library/python/port_manager
-  ydb/tests/tools/kqprun/recipe unsupported Python PEERDIR: library/python/port_manager
+  ydb/tests/tools/kqprun/recipe RESOURCE
   ydb/tests/tools/local_cluster unsupported Python PEERDIR: ydb/tests/library
   ydb/tests/tools/mdb_mock unsupported Python PEERDIR: library/python/testing/recipe
   ydb/tests/tools/nemesis/driver unsupported Python PEERDIR: ydb/tests/library

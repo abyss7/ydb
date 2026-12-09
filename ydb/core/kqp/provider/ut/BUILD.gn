@@ -17,6 +17,7 @@ unittest_executable("ut") {
     "//ydb/core/kqp/opt/peephole",
     "//ydb/core/kqp/opt:helpers",
     "//ydb/core/kqp/provider",
+    "//ydb/core/kqp/provider/generated_columns",
     "//ydb/core/kqp/query_compiler",
     "//ydb/core/kqp/runtime",
     "//ydb/core/kqp/ut/common",
@@ -38,10 +39,12 @@ unittest_executable("ut") {
     "//yql/essentials/providers/common/mkql",
     "//yql/essentials/providers/common/provider",
     "//yql/essentials/providers/common/transform",
+    "//yql/essentials/providers/common/udf_resolve",
     "//yql/essentials/sql/pg",  # peerdir only
     "//yql/essentials/sql/v1/lexer/antlr4",
     "//yql/essentials/sql/v1/proto_parser/antlr4",
     "//yql/essentials/sql/v1/translation",
+    "//yql/essentials/udfs/logs/dsv",  # peerdir only
   ]
 
   sources = [

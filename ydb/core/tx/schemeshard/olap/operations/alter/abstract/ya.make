@@ -12,6 +12,7 @@ SRCS(
 PEERDIR(
     ydb/core/base
     ydb/core/scheme
+    ydb/core/tx/columnshard/engines/scheme/defaults/common
     ydb/library/accessor
     ydb/core/protos
     ydb/library/actors/wilson

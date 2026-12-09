@@ -22,6 +22,7 @@ library("interconnect") {
     # "//contrib/libs/libc_compat",  # peerdir only
     "//contrib/libs/openssl",
     # "//contrib/libs/protobuf",
+    "//contrib/libs/zstd",
     "//library/cpp/html/pcdata",
     "//library/cpp/json",
     # "//library/cpp/monlib/service/pages",
@@ -65,6 +66,7 @@ library("interconnect") {
     "subscription_manager.cpp",
     "types.cpp",
     "uring_context.cpp",
+    "v2_compression.cpp",
     "v2_event_serializer.cpp",
     "v2_probes.cpp",
   ]

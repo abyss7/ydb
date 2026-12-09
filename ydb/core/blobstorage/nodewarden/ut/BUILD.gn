@@ -1,6 +1,7 @@
 unittest_executable("ut") {
   deps = [
     "//contrib/libs/protobuf",
+    "//contrib/libs/yaml-cpp",
     "//library/cpp/json",
     "//library/cpp/testing/common",
     "//library/cpp/testing/unittest",
@@ -10,6 +11,7 @@ unittest_executable("ut") {
     "//ydb/core/blobstorage/ddisk",
     "//ydb/core/blobstorage/nodewarden",
     "//ydb/core/blobstorage/pdisk",
+    "//ydb/core/blobstorage/pdisk/metadata",
     "//ydb/core/blobstorage/syncer",
     "//ydb/core/blobstorage/vdisk/common",
     "//ydb/core/blobstorage/vdisk/localrecovery",

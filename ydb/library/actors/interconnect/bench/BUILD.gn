@@ -3,11 +3,13 @@ linked_executable("ic_bench") {
 
   deps = [
     "//library/cpp/getopt/small",
+    "//library/cpp/histogram/hdr",
     "//library/cpp/monlib/dynamic_counters",
     "//ydb/library/actors/core",
     "//ydb/library/actors/interconnect",
     "//ydb/library/actors/interconnect/ut/lib",
     "//ydb/library/actors/interconnect/ut/lib:port_manager",  # peerdir only
+    "//ydb/library/actors/interconnect/ut/protos",  # peerdir only
     "//ydb/library/actors/util",
   ]
 

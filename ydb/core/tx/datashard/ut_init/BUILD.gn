@@ -12,7 +12,7 @@ unittest_executable("ut_init") {
     "//ydb/core/testlib",
     "//ydb/core/testlib/default",  # peerdir only
     "//ydb/core/tx",  # peerdir only
-    "//ydb/core/tx/datashard",  # peerdir only
+    "//ydb/core/tx/datashard",
     "//ydb/core/tx/datashard/ut_common",
     "//ydb/core/tx/scheme_cache",
     "//ydb/core/tx/schemeshard",
@@ -26,9 +26,7 @@ unittest_executable("ut_init") {
 
   sources = [ "//ydb/core/tx/datashard/datashard_ut_init.cpp" ]
 
-  include_dirs = [
-    "//ydb/core/tx/datashard",  # peerdir only
-  ]
+  include_dirs = [ "//ydb/core/tx/datashard" ]
 
   link_select = [
     "YqlServicePolicy=exception_policy",

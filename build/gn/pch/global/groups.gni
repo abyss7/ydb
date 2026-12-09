@@ -180,7 +180,6 @@ pch_groups = [
       "//ydb/core/tx/columnshard/subscriber/abstract:events",
       "//ydb/core/tx/columnshard/subscriber/abstract:events_enum_objs",
       "//ydb/core/tx/columnshard/subscriber/abstract:subscriber",
-      "//ydb/core/tx/columnshard/subscriber/events:tx_completed",
       "//ydb/core/tx/conveyor_composite/common:common_enum_objs",
       "//ydb/library/actors/interconnect/address:address",
       "//ydb/library/actors/interconnect/rdma/ut/utils:utils",

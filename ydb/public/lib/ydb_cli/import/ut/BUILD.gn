@@ -5,7 +5,10 @@ unittest_executable("ut") {
     "//ydb/public/lib/ydb_cli/import",
   ]
 
-  sources = [ "parquet_progress_ut.cpp" ]
+  sources = [
+    "cli_arrow_helpers_ut.cpp",
+    "parquet_progress_ut.cpp",
+  ]
 
   include_dirs = [ "//ydb/public/lib/ydb_cli/import" ]
 

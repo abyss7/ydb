@@ -8,6 +8,7 @@ unittest_executable("sysview") {
     "//ydb/core/kqp/compile_service",
     "//ydb/core/kqp/compute_actor:events",
     "//ydb/core/kqp/ut/common",
+    "//ydb/core/sys_view/scan_factory",
     "//ydb/core/sys_view/service",
     "//ydb/library/actors/core",
     "//ydb/library/query_actor",

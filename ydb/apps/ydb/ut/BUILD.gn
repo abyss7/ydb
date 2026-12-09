@@ -5,6 +5,7 @@ unittest_executable("ut") {
     "//contrib/libs/jwt-cpp",  # peerdir only
     "//contrib/libs/protobuf",
     "//library/cpp/json",
+    "//library/cpp/regex/pcre",
     "//library/cpp/testing/common",
     "//library/cpp/testing/unittest",
     "//ydb/core/security/certificate_check/test_utils",

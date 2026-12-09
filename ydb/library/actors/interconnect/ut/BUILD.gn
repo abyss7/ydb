@@ -14,7 +14,7 @@ unittest_executable("ut") {
     "//contrib/libs/tcmalloc",
     "//contrib/restricted/abseil-cpp-tstring",
     "//library/cpp/digest/md5",
-    "//library/cpp/lwtrace",  # peerdir only
+    "//library/cpp/lwtrace",
     "//library/cpp/malloc/api",
     "//library/cpp/monlib/dynamic_counters",
     "//library/cpp/testing/common",
@@ -44,6 +44,8 @@ unittest_executable("ut") {
     "outgoing_stream_ut.cpp",
     "poller_actor_ut.cpp",
     "sticking_ut.cpp",
+    "v2_compression_session_ut.cpp",
+    "v2_compression_ut.cpp",
     "v2_event_serializer_ut.cpp",
     "v2_io_buffers_ut.cpp",
     "v2_serialize_window_ut.cpp",

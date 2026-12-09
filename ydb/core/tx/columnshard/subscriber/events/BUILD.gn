@@ -1,7 +1,6 @@
 group("events") {
   public_deps = [
     # ":tables_erased",  # peerdir only
-    # ":tx_completed",  # peerdir only
   ]
 }
 
@@ -12,12 +11,4 @@ library("tables_erased") {
   ]
 
   sources = [ "tables_erased/event.cpp" ]
-}
-
-library("tx_completed") {
-  public_deps = [
-    # "//ydb/core/tx/columnshard/subscriber/abstract:events",
-  ]
-
-  sources = [ "tx_completed/event.cpp" ]
 }
