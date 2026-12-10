@@ -1,0 +1,17 @@
+library("impl") {
+  public_deps = [
+    # "//ydb/core/tx/schemeshard/sql_backup",
+  ]
+
+  deps = [
+    "//ydb/core/base",
+    "//ydb/core/protos",
+    "//ydb/core/ydb_convert",
+    "//ydb/public/api/protos",
+    "//ydb/public/lib/ydb_cli/dump/util",
+    "//ydb/public/sdk/cpp/src/client/draft",
+    "//yql/essentials/public/issue",
+  ]
+
+  sources = [ "sql_backup.cpp" ]
+}

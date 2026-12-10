@@ -5,7 +5,7 @@ unittest_executable("ut") {
     "//library/cpp/testing/unittest",
     "//ydb/core/base",  # peerdir only
     "//ydb/core/blobstorage",  # peerdir only
-    "//ydb/core/blobstorage/vdisk/hulldb/cache_block",
+    "//ydb/core/blobstorage/vdisk/hulldb",
     "//ydb/core/erasure",  # peerdir only
   ]
 

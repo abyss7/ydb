@@ -133,6 +133,7 @@ library("schemeshard") {
     # "//ydb/core/tx/schemeshard/olap/operations/alter",  # peerdir only
     "//ydb/core/tx/schemeshard/olap/statistics",
     "//ydb/core/tx/schemeshard/olap/ttl",
+    # "//ydb/core/tx/schemeshard/sql_backup",
     "//ydb/core/tx/tiering/tier",
     "//ydb/core/tx/tx_proxy:public",
     "//ydb/core/tx/tx_proxy:upload_rows",
@@ -150,9 +151,7 @@ library("schemeshard") {
     # "//ydb/library/yverify_stream",
     "//ydb/public/api/protos/annotations",
     "//ydb/public/lib/ydb_cli/dump/files",
-    "//ydb/public/lib/ydb_cli/dump/util",
     "//ydb/public/lib/ydb_cli/dump/util/compatibility",
-    # "//ydb/public/sdk/cpp/src/client/draft",
     "//ydb/public/sdk/cpp/src/client/topic",
     # "//ydb/public/sdk/cpp/src/client/types/credentials",  # peerdir only
     # "//ydb/services/bg_tasks",  # peerdir only

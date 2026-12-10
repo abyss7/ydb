@@ -8,6 +8,7 @@ gtest_executable("with_direct_read") {
     "//ydb/public/api/grpc",
     "//ydb/public/api/protos",
     "//ydb/public/sdk/cpp/src/client/impl/executor",
+    "//ydb/public/sdk/cpp/src/client/impl/internal/grpc_connections",
     "//ydb/public/sdk/cpp/src/client/persqueue_public",
     "//ydb/public/sdk/cpp/src/client/persqueue_public/impl",
     "//ydb/public/sdk/cpp/src/client/query",

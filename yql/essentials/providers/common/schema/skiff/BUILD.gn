@@ -2,7 +2,7 @@ library("skiff") {
   public_deps = [ "//library/cpp/yson/node" ]
 
   deps = [
-    # "//yql/essentials/providers/common/codec",
+    # "//yql/essentials/providers/common/codec/type_flags",
     # "//yql/essentials/providers/common/schema/parser",
     "//yql/essentials/public/udf",
   ]

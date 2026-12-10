@@ -7,6 +7,7 @@ SRCS(
 
 PEERDIR(
     contrib/restricted/patched/replxx
+    library/cpp/time_provider
     yql/essentials/sql/v1/ide/completion
     yql/essentials/sql/v1/ide/completion/name/cache/local
     yql/essentials/sql/v1/ide/completion/name/object

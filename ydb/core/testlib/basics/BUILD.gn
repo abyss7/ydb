@@ -49,6 +49,7 @@ library("basics") {
     "//ydb/core/tx/general_cache/service",
     "//ydb/core/tx/scheme_board",
     # "//ydb/core/tx/scheme_cache",
+    "//ydb/core/tx/schemeshard/sql_backup/impl",
     # "//ydb/library/actors/core",
     "//ydb/library/actors/dnsresolver",
     # "//ydb/library/actors/interconnect/rdma",

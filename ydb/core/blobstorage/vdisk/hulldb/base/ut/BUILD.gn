@@ -5,11 +5,9 @@ unittest_executable("ut") {
     "//library/cpp/testing/unittest",
     "//ydb/core/base",
     "//ydb/core/blobstorage/vdisk/common",  # peerdir only
-    "//ydb/core/blobstorage/vdisk/hulldb",  # peerdir only
+    "//ydb/core/blobstorage/vdisk/hulldb",
     "//ydb/core/blobstorage/vdisk/hulldb/base",
     "//ydb/core/blobstorage/vdisk/hulldb/base:base_types",
-    "//ydb/core/blobstorage/vdisk/hulldb/fresh",
-    "//ydb/core/blobstorage/vdisk/hulldb/generic",
   ]
 
   sources = [

@@ -6,6 +6,7 @@ void TColumnShard::TryMakeMediatorTimeReady(const TActorContext& ctx) {
     if (!MediatorTime.TryBecomeReady(ctx)) {
         return;
     }
+    SnapshotOrdering.OnMediatorTimeReady();
     StartupTimeline.OnMediatorTimeReady();
     if (CurrentStateFunc() == &TThis::StateWork) {
         OnMediatorTimeReady();
@@ -41,7 +42,7 @@ void TColumnShard::OnMediatorTimeReady() {
 }
 
 void TColumnShard::WaitPlanStep(ui64 step) {
-    if (MediatorTime.Ready() && !ProgressTxController->GetPlannedTx()) {
+    if (MediatorTime.Ready() && !ProgressTxController->GetFirstPlannedTx()) {
         MediatorTime.WaitStep(step, ActorContext());
     }
 }

@@ -6,7 +6,7 @@ library("digest") {
     "//contrib/libs/xxhash",
     "//library/cpp/digest/argonish",
     "//library/cpp/digest/crc32c",
-    # "//library/cpp/digest/md5",
+    "//library/cpp/digest/md5",
     # "//library/cpp/digest/murmur",
     "//library/cpp/digest/old_crc",
     # "//library/cpp/digest/sfh",

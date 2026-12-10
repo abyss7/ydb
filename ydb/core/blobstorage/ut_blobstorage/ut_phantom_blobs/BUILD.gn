@@ -2,8 +2,8 @@ unittest_executable("ut_phantom_blobs") {
   deps = [
     "//ydb/core/blobstorage/ut_blobstorage/lib",
     "//ydb/core/blobstorage/vdisk/common",
+    "//ydb/core/blobstorage/vdisk/hulldb",
     "//ydb/core/blobstorage/vdisk/hulldb/base:base_types",
-    "//ydb/core/blobstorage/vdisk/hulldb/fresh",
     "//ydb/core/blobstorage/vdisk/skeleton",
     "//ydb/core/blobstorage/vdisk/syncer",
     "//ydb/core/blobstorage/vdisk/synclog",

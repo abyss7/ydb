@@ -1,0 +1,3 @@
+library("exception_utils") {
+  sources = [ "exception_utils.cpp" ]
+}

@@ -19,7 +19,7 @@ unittest_executable("ut_olap") {
     "//ydb/core/tx/columnshard/hooks/testing",
     "//ydb/core/tx/columnshard/test_helper",
     "//ydb/core/tx/scheme_board",
-    "//ydb/core/tx/schemeshard",  # peerdir only
+    "//ydb/core/tx/schemeshard",
     "//ydb/core/tx/schemeshard/olap/common",
     "//ydb/core/tx/schemeshard/olap/schema",
     "//ydb/core/tx/schemeshard/ut_helpers",
@@ -33,9 +33,7 @@ unittest_executable("ut_olap") {
     "ut_olap_schema_entity_id.cpp",
   ]
 
-  include_dirs = [
-    "//ydb/core/tx/schemeshard",  # peerdir only
-  ]
+  include_dirs = [ "//ydb/core/tx/schemeshard" ]
 
   serialize_enum_headers = [ "ut_olap_enums.h" ]
 

@@ -2,6 +2,7 @@ library("endpoints") {
   public_deps = [ "//ydb/public/sdk/cpp/src/client/impl/stats" ]
 
   deps = [
+    # "//contrib/libs/grpc",
     # "//library/cpp/monlib/metrics",
     # "//library/cpp/string_utils/quote",
     # "//ydb/public/api/grpc",  # peerdir only

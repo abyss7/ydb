@@ -59,11 +59,14 @@ bool TColumnShard::ExecuteWriteTask(const TWriteTask& task, const TActorContext&
     YDB_LOG_VERIFY(writeOperation);
     writeOperation->SetBehaviour(task.Behaviour);
     writeOperation->SetDeadline(task.GetDeadline());
-    const auto applyToMvccSnapshot = task.MvccSnapshot.Valid() ? task.MvccSnapshot : GetMaxReadVersionForSchema(task.Schema->GetVersion());
+    const auto& index = TablesManager.GetPrimaryIndexSafe();
+    const auto applyToMvccSnapshot = task.MvccSnapshot.Valid()
+        ? task.MvccSnapshot
+        : SnapshotOrdering.GetReadSnapshotForSchema(*task.Schema, index.GetVersionedIndex(), GetProgressTxController());
     NOlap::TWritingContext wContext(TabletID(), SelfId(), task.Schema, StoragesManager,
         Counters.GetIndexationCounters().SplitterCounters, Counters.GetCSCounters().WritingCounters, applyToMvccSnapshot, task.LockId,
         task.LockMode, writeOperation->GetActivityChecker(), task.Behaviour == EOperationBehaviour::NoTxWrite, BufferizationPortionsWriteActorId,
-        task.IsBulk, !TablesManager.GetPrimaryIndexSafe().AreAllPortionsLoaded(task.PathId.GetInternalPathId()));
+        task.IsBulk, !index.AreAllPortionsLoaded(task.PathId.GetInternalPathId()));
     // We don't need to split here portions by the last level
     // task.ArrowData->SetSeparationPoints(GetIndexAs<NOlap::TColumnEngineForLogs>().GetGranulePtrVerified(task.PathId.InternalPathId)->GetBucketPositions());
     writeOperation->Start(*this, task.ArrowData, task.SourceId, wContext, task.Orbit, task.TxId, task.ReceivedAt);

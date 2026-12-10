@@ -1,5 +1,9 @@
 library("json") {
   public_deps = [ "//library/cpp/json" ]
 
+  deps = [
+    # "//contrib/libs/rapidjson",
+  ]
+
   sources = [ "json.cpp" ]
 }

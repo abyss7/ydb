@@ -2,6 +2,8 @@ unittest_executable("ut_populator") {
   deps = [
     "//library/cpp/testing/unittest",
     "//ydb/core/base",
+    "//ydb/core/blobstorage/nodewarden",
+    "//ydb/core/config/validation",
     "//ydb/core/protos",
     "//ydb/core/scheme",
     "//ydb/core/testlib",

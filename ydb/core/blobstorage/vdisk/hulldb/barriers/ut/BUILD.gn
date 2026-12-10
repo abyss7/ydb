@@ -4,7 +4,7 @@ unittest_executable("ut") {
     "//library/cpp/svnversion",  # peerdir only
     "//ydb/core/base",  # peerdir only
     "//ydb/core/blobstorage/vdisk/common",  # peerdir only
-    "//ydb/core/blobstorage/vdisk/hulldb/barriers",
+    "//ydb/core/blobstorage/vdisk/hulldb",
   ]
 
   sources =

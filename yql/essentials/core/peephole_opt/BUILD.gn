@@ -4,6 +4,7 @@ library("peephole_opt") {
   deps = [
     "//library/cpp/svnversion",
     # "//library/cpp/yson",
+    # "//library/cpp/yson/node",
     # "//yql/essentials/ast",
     # "//yql/essentials/core/common_opt",
     # "//yql/essentials/core/expr_nodes",

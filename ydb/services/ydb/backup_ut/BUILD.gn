@@ -9,6 +9,7 @@ unittest_executable("backup_ut") {
     "//library/cpp/testing/unittest",
     "//ydb/core/backup/common",
     "//ydb/core/formats/arrow",
+    "//ydb/core/kqp/common/simple",
     "//ydb/core/protos",
     "//ydb/core/security/certificate_check/test_utils",
     "//ydb/core/testlib",

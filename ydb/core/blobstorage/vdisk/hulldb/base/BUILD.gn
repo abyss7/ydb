@@ -4,8 +4,6 @@ library("base") {
     # "//ydb/core/blobstorage/base",
     # "//ydb/core/blobstorage/pdisk",
     "//ydb/core/blobstorage/vdisk/common",
-    # "//ydb/core/blobstorage/vdisk/hulldb/fresh",
-    # "//ydb/core/blobstorage/vdisk/hulldb/generic",
     "//ydb/core/blobstorage/vdisk/ingress",
     "//ydb/core/blobstorage/vdisk/protos",
     # "//ydb/core/blobstorage/vdisk:defs",

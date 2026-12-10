@@ -1,5 +1,21 @@
-group("yt_rpc_helpers") {
+library("yt_rpc_helpers") {
   public_deps = [
-    # "//yt/cpp/mapreduce/interface",
+    "//yt/cpp/mapreduce/interface",
+    "//yt/yt/client",
+    # "//yt/yt/core",
+  ]
+
+  deps = [
+    # "//library/cpp/yson/node",
+    "//yql/essentials/utils/log",
+    "//yt/cpp/mapreduce/common",
+    # "//yt/yql/providers/yt/common",
+  ]
+
+  sources = [
+    "dq_writer_options.cpp",
+    "yt_convert_helpers.cpp",
+    "yt_rpc_writer.cpp",
+    "yt_rpc_writer_common.cpp",
   ]
 }

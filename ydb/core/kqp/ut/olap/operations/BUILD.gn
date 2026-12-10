@@ -13,6 +13,7 @@ unittest_executable("operations") {
     "//ydb/core/protos",
     "//ydb/core/testlib",  # peerdir only
     "//ydb/core/tx/columnshard",  # peerdir only
+    "//ydb/core/tx/columnshard/engines",
     "//ydb/core/tx/columnshard/hooks/testing",
     "//ydb/core/tx/columnshard/test_helper",
     "//ydb/core/wrappers",

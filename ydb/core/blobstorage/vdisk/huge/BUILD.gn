@@ -3,7 +3,7 @@ library("huge") {
     # "//ydb/core/blobstorage/base",
     # "//ydb/core/blobstorage/pdisk",
     "//ydb/core/blobstorage/vdisk/common",
-    # "//ydb/core/blobstorage/vdisk/hulldb/fresh",
+    # "//ydb/core/blobstorage/vdisk/hulldb",
     "//ydb/core/blobstorage/vdisk/ingress",
     # "//ydb/core/blobstorage/vdisk:defs",
     # "//ydb/core/control/lib",

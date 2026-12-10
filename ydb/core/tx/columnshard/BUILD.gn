@@ -102,6 +102,7 @@ library("columnshard") {
     "//library/cpp/lwtrace/mon",
     # "//library/cpp/monlib/service/pages",
     # "//library/cpp/retry",
+    # "//library/cpp/time_provider",
     # "//ydb/core/actorlib_impl",  # peerdir only
     # "//ydb/core/base/generated",  # peerdir only
     # "//ydb/core/cms/console/events",
@@ -246,6 +247,7 @@ library("columnshard") {
     "loading/deferred_portion_loader.cpp",
     "loading/stages.cpp",
     "scan_snapshot_guard.cpp",
+    "snapshot_ordering.cpp",
     "tablet/ext_tx_base.cpp",
     "transactions/locks_db.cpp",
     "transactions/operators/backup.cpp",

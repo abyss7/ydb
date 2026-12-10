@@ -14,6 +14,7 @@ unittest_executable("ut_with_sdk") {
     "//ydb/core/persqueue/events",
     "//ydb/core/persqueue/pqrb",
     "//ydb/core/persqueue/pqtablet/partition/mirrorer",
+    "//ydb/core/persqueue/public/cluster_tracker",
     "//ydb/core/persqueue/public/mlp/ut/common",
     "//ydb/core/persqueue/public/partition_key_range",
     "//ydb/core/persqueue/public:utils",
@@ -38,6 +39,7 @@ unittest_executable("ut_with_sdk") {
   ]
 
   sources = [
+    "account_write_weights_ut.cpp",
     "autoscaling_ut.cpp",
     "commitoffset_ut.cpp",
     "describe_ut.cpp",

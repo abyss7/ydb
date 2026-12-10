@@ -19,7 +19,6 @@ library("utils") {
     "checkpoint_map.cpp",
     "chunked_buffer.cpp",
     "debug_info.cpp",
-    "exception_utils.cpp",
     "fp_bits.cpp",
     "future_action.cpp",
     "hash.cpp",

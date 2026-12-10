@@ -5,7 +5,6 @@ linked_executable("selector_coro_bench") {
     "//ydb/core/base",
     "//ydb/core/blobstorage/vdisk/hulldb",
     "//ydb/core/blobstorage/vdisk/hulldb/base",
-    "//ydb/core/blobstorage/vdisk/hulldb/compstrat",
     "//ydb/core/blobstorage/vdisk/hulldb:test",  # peerdir only
     "//ydb/core/driver_lib/version",  # peerdir only
     "//ydb/library/actors/core",

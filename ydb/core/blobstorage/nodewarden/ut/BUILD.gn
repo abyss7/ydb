@@ -21,6 +21,7 @@ unittest_executable("ut") {
     "//ydb/core/protos",
     "//ydb/core/testlib",
     "//ydb/core/testlib/actors",
+    "//ydb/core/testlib/basics",
     "//ydb/core/testlib/default",  # peerdir only
     "//ydb/core/tx/scheme_board",
     "//ydb/core/util",
@@ -28,6 +29,7 @@ unittest_executable("ut") {
     "//ydb/library/actors/async",
     "//ydb/library/actors/core",
     "//ydb/library/pdisk_io",
+    "//ydb/library/yaml_config",
   ]
 
   sources = [

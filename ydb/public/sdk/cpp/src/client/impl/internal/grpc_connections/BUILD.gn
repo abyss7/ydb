@@ -20,7 +20,7 @@ library("grpc_connections") {
   ]
 
   deps = [
-    # "//ydb/public/sdk/cpp/src/client/impl/observability",
+    "//ydb/public/sdk/cpp/src/client/impl/observability",
     # "//ydb/public/sdk/cpp/src/client/impl/stats",  # peerdir only
     "//ydb/public/sdk/cpp/src/client/types/exceptions",
   ]

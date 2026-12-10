@@ -1,0 +1,5 @@
+library("type_flags") {
+  sources = [ "yql_codec_type_flags.cpp" ]
+
+  serialize_enum_headers = [ "yql_codec_type_flags.h" ]
+}

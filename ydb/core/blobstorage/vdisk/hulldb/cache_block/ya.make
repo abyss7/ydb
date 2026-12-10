@@ -1,5 +1,7 @@
 LIBRARY()
 
+# gn: into ydb/core/blobstorage/vdisk/hulldb
+
 PEERDIR(
     ydb/core/blobstorage/vdisk/hulldb/base
     ydb/core/blobstorage/vdisk/protos

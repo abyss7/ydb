@@ -92,6 +92,7 @@ library("base") {
     "board_publish.cpp",
     "board_replica.cpp",
     "boot_type.cpp",
+    "bootstrapper_tablet_type.cpp",
     "bridge.cpp",
     "counters.cpp",
     "database_kind.cpp",

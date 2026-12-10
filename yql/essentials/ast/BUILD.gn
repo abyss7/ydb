@@ -11,6 +11,7 @@ library("ast") {
     # "//yql/essentials/core/sql_types",
     # "//yql/essentials/core/url_lister/interface",
     "//yql/essentials/public/issue",
+    # "//yql/essentials/public/langver",
     "//yql/essentials/public/udf",
     "//yql/essentials/utils",
   ]

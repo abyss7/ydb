@@ -4,7 +4,5 @@ library("parser") {
     "//library/cpp/yson/node",
   ]
 
-  deps = [ "//yql/essentials/parser/pg_catalog" ]
-
   sources = [ "yql_type_parser.cpp" ]
 }

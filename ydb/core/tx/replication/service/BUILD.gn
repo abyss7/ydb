@@ -15,11 +15,11 @@ library("service") {
   ]
 
   deps = [
-    # "//contrib/libs/rapidjson",
     # "//contrib/libs/zstd",
     "//library/cpp/openssl/crypto",
     # "//library/cpp/string_utils/base64",
     "//ydb/core/io_formats/cell_maker",
+    "//ydb/core/io_formats/json",
     # "//ydb/core/tablet_flat",  # peerdir only
     "//ydb/core/tx/datashard",
     "//ydb/core/tx/replication/ydb_proxy/local_proxy",  # peerdir only

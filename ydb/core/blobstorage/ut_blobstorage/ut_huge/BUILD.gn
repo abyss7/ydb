@@ -1,11 +1,16 @@
 unittest_executable("ut_huge") {
   deps = [
+    "//ydb/core/blobstorage/dsproxy",
     "//ydb/core/blobstorage/ut_blobstorage/lib",
+    "//ydb/core/blobstorage/vdisk/hulldb/base:base_types",
     "//ydb/core/erasure",
     "//ydb/core/util",
   ]
 
-  sources = [ "//ydb/core/blobstorage/ut_blobstorage/huge.cpp" ]
+  sources = [
+    "//ydb/core/blobstorage/ut_blobstorage/huge.cpp",
+    "//ydb/core/blobstorage/ut_blobstorage/per_pool_huge_blob_size.cpp",
+  ]
 
   include_dirs = [ "//ydb/core/blobstorage/ut_blobstorage" ]
 

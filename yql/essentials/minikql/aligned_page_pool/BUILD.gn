@@ -2,6 +2,7 @@ library("aligned_page_pool") {
   public_deps = [ "//library/cpp/monlib/dynamic_counters" ]
 
   deps = [
+    "//yql/essentials/public/exception_utils",
     "//yql/essentials/public/udf/sanitizer_utils",
     "//yql/essentials/utils",
   ]

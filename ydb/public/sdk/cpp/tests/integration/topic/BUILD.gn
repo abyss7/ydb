@@ -11,6 +11,7 @@ gtest_executable("topic") {
 
   deps = [
     "//ydb/public/api/protos",
+    "//ydb/public/sdk/cpp/src/client/impl/internal/grpc_connections",
     "//ydb/public/sdk/cpp/src/client/persqueue_public",
     "//ydb/public/sdk/cpp/src/client/persqueue_public/impl",
     "//ydb/public/sdk/cpp/src/client/query",

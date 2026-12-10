@@ -1,22 +1,53 @@
 library("hulldb") {
   public_deps = [
-    "//ydb/core/blobstorage/vdisk/hulldb/barriers",
+    # "//library/cpp/monlib/service/pages",
+    # "//library/cpp/threading/skip_list",
+    # "//ydb/core/base",
+    # "//ydb/core/blobstorage/base",
+    # "//ydb/core/blobstorage/pdisk",
+    # "//ydb/core/blobstorage/vdisk/common",
+    # "//ydb/core/blobstorage/vdisk/huge",
     "//ydb/core/blobstorage/vdisk/hulldb/base",
-    "//ydb/core/blobstorage/vdisk/hulldb/generic",
+    # "//ydb/core/blobstorage/vdisk/hulldb/base:base_types",
+    # "//ydb/core/blobstorage/vdisk/hullop:hullcompdelete",
+    # "//ydb/core/blobstorage/vdisk/ingress",
+    "//ydb/core/blobstorage/vdisk/protos",
     # "//ydb/core/blobstorage/vdisk:defs",
+    # "//ydb/core/util",
+    # "//ydb/library/actors/core",
+    # "//ydb/library/actors/util",
   ]
 
   deps = [
-    # "//ydb/core/blobstorage/base",  # peerdir only
-    # "//ydb/core/blobstorage/vdisk/common",  # peerdir only
-    # "//ydb/core/blobstorage/vdisk/hulldb/bulksst_add",  # peerdir only
-    # "//ydb/core/blobstorage/vdisk/hulldb/compstrat",  # peerdir only
-    # "//ydb/core/blobstorage/vdisk/hulldb/fresh",  # peerdir only
-    # "//ydb/core/blobstorage/vdisk/hulldb/recovery",  # peerdir only
+    # "//contrib/libs/protobuf",
+    # "//library/cpp/time_provider",  # peerdir only
+    # "//ydb/core/blobstorage/vdisk/hullop",
     # "//ydb/core/protos",  # peerdir only
   ]
 
-  sources = [ "//ydb/core/blobstorage/vdisk/skeleton/blobstorage_takedbsnap.h" ]
+  sources = [
+    "//ydb/core/blobstorage/vdisk/skeleton/blobstorage_takedbsnap.h",
+    "barriers/barriers_chain.cpp",
+    "barriers/barriers_essence.cpp",
+    "barriers/barriers_public.cpp",
+    "barriers/barriers_tree.cpp",
+    "bulksst_add/hulldb_bulksst_add.cpp",
+    "cache_block/cache_block.cpp",
+    "compstrat/hulldb_compstrat_defs.cpp",
+    "compstrat/hulldb_compstrat_selector.cpp",
+    "fresh/fresh_appendix.cpp",
+    "fresh/fresh_data.cpp",
+    "fresh/fresh_datasnap.cpp",
+    "fresh/fresh_segment.cpp",
+    "generic/blobstorage_hulloptlsn.cpp",
+    "generic/hulldb_bulksstmngr.cpp",
+    "generic/hullds_idx.cpp",
+    "generic/hullds_idxsnap.cpp",
+    "generic/hullds_sst.cpp",
+    "generic/hullds_sstslice.cpp",
+    "generic/hullds_sstvec.cpp",
+    "recovery/hulldb_recovery.cpp",
+  ]
 }
 
 library("test") {
@@ -24,7 +55,6 @@ library("test") {
 
   deps = [
     # "//ydb/core/blobstorage/vdisk/hulldb/base",
-    # "//ydb/core/blobstorage/vdisk/hulldb/generic",  # peerdir only
     # "//ydb/core/protos",  # peerdir only
   ]
 

@@ -9,8 +9,8 @@ library("synclog") {
     # "//ydb/core/blobstorage/groupinfo",
     "//ydb/core/blobstorage/vdisk/common",
     "//ydb/core/blobstorage/vdisk/common:guids",
+    "//ydb/core/blobstorage/vdisk/hulldb",
     # "//ydb/core/blobstorage/vdisk/hulldb/base",
-    "//ydb/core/blobstorage/vdisk/hulldb/generic",
     "//ydb/core/blobstorage/vdisk/ingress",
     "//ydb/core/protos",
     "//ydb/core/util",
@@ -22,7 +22,6 @@ library("synclog") {
     # "//library/cpp/monlib/service/pages",
     # "//ydb/core/blobstorage/pdisk",
     "//ydb/core/blobstorage/vdisk/chunk_keeper",
-    # "//ydb/core/blobstorage/vdisk/hulldb",
     # "//ydb/core/blobstorage/vdisk/syncer",
     # "//ydb/library/actors/interconnect",
   ]

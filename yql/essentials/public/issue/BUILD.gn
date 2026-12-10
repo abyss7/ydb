@@ -3,8 +3,8 @@ library("issue") {
     "//contrib/libs/protobuf",
     "//library/cpp/containers/cow_string",
     "//library/cpp/resource",
+    "//yql/essentials/public/exception_utils",
     "//yql/essentials/public/issue/protos",
-    "//yql/essentials/utils",
   ]
 
   deps = [
