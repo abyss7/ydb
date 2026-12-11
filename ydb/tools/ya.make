@@ -4,6 +4,7 @@ RECURSE(
     datashard_read_load
     disk_obliterator
     pdisktool
+    metric_collector
     mnc
     include_sanitizer
     partcheck

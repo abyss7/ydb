@@ -1,0 +1,53 @@
+{
+  "targets": [
+    {
+      "name": "local",
+      "url": "http://localhost:8765"
+    }
+  ],
+  "interval": 1.0,
+  "duration": 60,
+  "layout": "wide",
+  "format": "csv",
+  "metrics": [
+    {
+      "name": "user_cpu_cores",
+      "labels": {
+        "counters": "utils",
+        "execpool": "User",
+        "sensor": "ElapsedMicrosec"
+      },
+      "mode": "rate",
+      "scale": 1e-6
+    },
+    {
+      "name": "sys_cpu_cores",
+      "labels": {
+        "counters": "utils",
+        "execpool": "System",
+        "sensor": "ElapsedMicrosec"
+      },
+      "mode": "rate",
+      "scale": 1e-6
+    },
+    {
+      "name": "anon_rss_mb",
+      "labels": {
+        "counters": "utils",
+        "sensor": "Process/AnonRssSize"
+      },
+      "mode": "raw",
+      "scale": 9.5367431640625e-7
+    },
+    {
+      "name": "query_latency_ms",
+      "labels": {
+        "counters": "ydb",
+        "name": "table.query.execution.latency_milliseconds"
+      },
+      "mode": "auto",
+      "quantiles": [0.5, 0.95, 0.99],
+      "include_count": true
+    }
+  ]
+}
