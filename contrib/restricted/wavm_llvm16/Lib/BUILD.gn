@@ -29,7 +29,7 @@ contrib_library("Lib") {
         "//contrib/libs/llvm16/lib/DebugInfo:DWARF",
         "//contrib/libs/llvm16/lib/ExecutionEngine/RuntimeDyld",
         "//contrib/libs/llvm16/lib/Target",
-        "//library/cpp/sanitizer/include",
+        "//library/cpp/sanitizer:include",
     ]
 
     sources = [

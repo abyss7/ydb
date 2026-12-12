@@ -1,23 +1,4 @@
 # =============================================================================
-# Imports
-# =============================================================================
-
-import("//build/gn/base.gni")
-import("//build/gn/contrib.gni")
-import("//build/gn/flatbuffers.gni")
-import("//build/gn/link_slots.gni")
-import("//build/gn/testing.gni")
-import("//build/gn/source_kinds.gni")
-import("//build/gn/protobuf.gni")
-import("//build/gn/python.gni")
-import("//build/gn/resources.gni")
-import("//build/gn/rodata.gni")
-import("//build/gn/pch/global/enum_serialization.gni")
-import("//build/gn/pch/global/groups.gni")
-
-import("//build/gn/config/${host_os}/deps.gni")
-
-# =============================================================================
 # Arguments
 # =============================================================================
 
@@ -25,6 +6,11 @@ declare_args() {
   build_type = "debug"
   compiler = "clang"
   library_type = "shared_library"
+
+  # Sanitizer instrumentation: "none", "address", "thread", or "undefined".
+  # Uses a dynamically linked runtime (libclang_rt.<san>.so) built from
+  # //contrib/libs/clang20-rt; build tools stay uninstrumented via tool_toolchain.
+  sanitizer = "none"
 
   # bin dir of the clang/lld to build with: by default the one ya make uses,
   # if ya has fetched it (~/.ya/tools, see build/gn/scripts/find_ya_clang.py);
@@ -76,6 +62,13 @@ assert(pch_mode == "none" || pch_mode == "global",
 assert(build_type == "debug" || build_type == "relwithdebinfo" || build_type == "release",
        "unknown build_type specified: ${build_type}")
 
+assert(sanitizer == "none" || sanitizer == "address" ||
+           sanitizer == "thread" || sanitizer == "undefined",
+       "unknown sanitizer specified: ${sanitizer} (expected none, address, thread or undefined)")
+
+assert(sanitizer == "none" || pch_mode == "none",
+       "pch_mode = \"${pch_mode}\" is not supported with sanitizer = \"${sanitizer}\" yet")
+
 assert(debug_compression == "zstd" || debug_compression == "zlib" || debug_compression == "none",
        "unknown debug_compression specified: ${debug_compression}")
 
@@ -87,6 +80,53 @@ assert(compiler == "clang",
 
 assert(library_type == "shared_library" || library_type == "static_library",
        "unknown library specified: ${library_type}")
+
+# =============================================================================
+# Toolchains
+# =============================================================================
+
+_default_toolchain = "//build/gn/toolchain/${host_os}:${compiler}"
+set_default_toolchain(_default_toolchain)
+
+# The build tools that must stay outside global PCH or sanitizer instrumentation
+# -- protoc and its plugins, enum_parser, ragel6, yasm, codegen helpers -- and
+# everything they link. When pch_mode == "global" or sanitizer != "none" they
+# build in a dedicated uninstrumented/no-PCH toolchain (${compiler}_tool);
+# otherwise they share the default toolchain so nothing is built twice.
+if (pch_mode == "global" || sanitizer != "none") {
+  tool_toolchain = "//build/gn/toolchain/${host_os}:${compiler}_tool"
+} else {
+  tool_toolchain = _default_toolchain
+}
+
+# Host build tools that do not block global PCH (bison, m4, flatc, llvm-tblgen,
+# rescompressor, python3/_freeze_module, python_action binaries): stay in the
+# default toolchain when only global PCH is active, and move to tool_toolchain
+# under sanitizers so code generators run fast and uninstrumented.
+if (sanitizer != "none") {
+  host_tool_toolchain = tool_toolchain
+} else {
+  host_tool_toolchain = _default_toolchain
+}
+
+# =============================================================================
+# Imports
+# =============================================================================
+
+import("//build/gn/base.gni")
+import("//build/gn/contrib.gni")
+import("//build/gn/flatbuffers.gni")
+import("//build/gn/link_slots.gni")
+import("//build/gn/testing.gni")
+import("//build/gn/source_kinds.gni")
+import("//build/gn/protobuf.gni")
+import("//build/gn/python.gni")
+import("//build/gn/resources.gni")
+import("//build/gn/rodata.gni")
+import("//build/gn/pch/global/enum_serialization.gni")
+import("//build/gn/pch/global/groups.gni")
+
+import("//build/gn/config/${host_os}/deps.gni")
 
 # =============================================================================
 # Configurations and dependencies
@@ -120,34 +160,23 @@ _default_deps = [
 foreach(_target_type, [
   "static_library",
   "shared_library",
-  "executable",
   "source_set",
 ]) {
   set_defaults(_target_type) {
     configs = _default_configs
     deps = _default_deps + platform_deps
+    if (sanitizer != "none") {
+      configs += [ "//build/gn/config/sanitizer/${sanitizer}:library" ]
+      deps += [ "//library/cpp/sanitizer:runtime" ]
+    }
   }
 }
 
-# =============================================================================
-# Toolchains
-# =============================================================================
-
-_default_toolchain = "//build/gn/toolchain/${host_os}:${compiler}"
-set_default_toolchain(_default_toolchain)
-
-# The build tools the global PCH waits for -- protoc and its plugins,
-# enum_parser, ragel6 and yasm (of util), the code generators of the headers in
-# it -- and all they link: none of them may use the PCH. With pch_mode =
-# "global" they are built by a toolchain of their own, the same but with no
-# PCH (the templates use the global one only in the default toolchain, and
-# the tools' own tools stay in it); otherwise by the default one, nothing is
-# built twice. Such a tool is `<label>($tool_toolchain)`, its binary is in
-# get_label_info(<that>, "root_out_dir"). The other tools (bison, flatc,
-# llvm-tblgen, python...) are built where they are used: a PCH that waits for
-# one of them is a cycle `gn gen` reports.
-if (pch_mode == "global") {
-  tool_toolchain = "//build/gn/toolchain/${host_os}:${compiler}_no_global_pch"
-} else {
-  tool_toolchain = _default_toolchain
+set_defaults("executable") {
+  configs = _default_configs
+  deps = _default_deps + platform_deps
+  if (sanitizer != "none") {
+    configs += [ "//build/gn/config/sanitizer/${sanitizer}:executable" ]
+    deps += [ "//library/cpp/sanitizer:exe_runtime" ]
+  }
 }

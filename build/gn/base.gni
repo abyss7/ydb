@@ -185,6 +185,11 @@ template("serialize_enums") {
                 "MIN_UDF_ABI_VERSION_PATCH=${_abi[2]}",
             ]
         }
+        not_needed(invoker, [ "no_sanitize" ])
+        if (sanitizer != "none" && defined(invoker.no_sanitize) && invoker.no_sanitize) {
+            configs -= [ "//build/gn/config/sanitizer/${sanitizer}:library" ]
+            deps -= [ "//library/cpp/sanitizer:runtime" ]
+        }
         if (current_toolchain == default_toolchain) {
             _pch_label = get_label_info(":$target_name", "label_no_toolchain")
             if (!label_matches(_pch_label, enum_serialization_pch_exclude)) {
@@ -210,7 +215,7 @@ template("library") {
     if (defined(invoker.serialize_enum_headers)) {
         serialize_enums(target_name) {
             forward_variables_from(invoker, [ "testonly", "deps", "public_deps", "configs", "public_configs", "defines",
-                                              "include_dirs", "cflags", "cflags_c", "cflags_cc", "yql_abi_version" ])
+                                              "include_dirs", "cflags", "cflags_c", "cflags_cc", "yql_abi_version", "no_sanitize" ])
             headers = invoker.serialize_enum_headers
         }
     }
@@ -305,7 +310,7 @@ template("library") {
     not_needed(invoker, [ "plugins" ])
 
     target(library_type, target_name) {
-        forward_variables_from(invoker, "*", [ "configs", "deps", "extra_plugins", "generate_grpc_services", "resources", "resource_files", "resource_deps", "link_slot_provides", "link_slot_interface", "link_slot_follows", "link_slot_headers", "link_slot_flags_from", "link_slot_codegen", "link_slot_self", "link_slot_module_interfaces", "plugins", "proto_imports", "protoc_fatal_warnings", "yql_abi_version" ])
+        forward_variables_from(invoker, "*", [ "configs", "deps", "extra_plugins", "generate_grpc_services", "resources", "resource_files", "resource_deps", "link_slot_provides", "link_slot_interface", "link_slot_follows", "link_slot_headers", "link_slot_flags_from", "link_slot_codegen", "link_slot_self", "link_slot_module_interfaces", "no_sanitize", "plugins", "proto_imports", "protoc_fatal_warnings", "yql_abi_version" ])
 
         output_dir = "$root_out_dir/" + rebase_path(".", "//") # TODO: doesn't work for some reason
         output_name = "${_unique_name}_${target_name}"
@@ -427,6 +432,12 @@ template("library") {
 
         if (defined(allow_undefined) && allow_undefined == true) {
             configs -= [ "//build/gn/config:no_undefined" ]
+        }
+
+        not_needed(invoker, [ "no_sanitize" ])
+        if (sanitizer != "none" && defined(invoker.no_sanitize) && invoker.no_sanitize) {
+            configs -= [ "//build/gn/config/sanitizer/${sanitizer}:library" ]
+            deps -= [ "//library/cpp/sanitizer:runtime" ]
         }
 
         # the precompiled header of the group of the target

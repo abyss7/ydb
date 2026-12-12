@@ -10,3 +10,9 @@ path_prefix_map_cflags = [
     "-ffile-prefix-map=${_gen_root}=",
     "-fdebug-compilation-dir=.",
 ]
+
+sanitizer_prefix_map_cflags = [
+    "-fsanitize-prefix-map=${_abs_src_root}=",
+    "-fsanitize-prefix-map=${_src_root}=",
+    "-fsanitize-prefix-map=${_gen_root}=",
+]

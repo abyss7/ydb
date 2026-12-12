@@ -53,7 +53,7 @@ library("client") {
     "//contrib/restricted/boost/program_options",
     "//contrib/restricted/cityhash-1.0.2",
     "//contrib/restricted/fast_float",
-    "//library/cpp/sanitizer/include",  # peerdir only
+    "//library/cpp/sanitizer:include",  # peerdir only
     "//yql/essentials/minikql/dom",
     "//yql/essentials/public/udf",
     # "//yql/essentials/public/udf/support",  # peerdir only

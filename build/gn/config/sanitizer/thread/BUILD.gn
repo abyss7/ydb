@@ -1,0 +1,20 @@
+config("library") {
+    if (current_toolchain == default_toolchain) {
+        cflags = [ "-fsanitize=thread" ]
+        defines = [ "thread_sanitizer_enabled" ]
+        configs = [ "//build/gn/config/sanitizer:common" ]
+    }
+}
+
+config("executable") {
+    if (current_toolchain == default_toolchain) {
+        configs = [ ":library" ]
+
+        # Placed in ldflags (before {{inputs}} {{solibs}} in tool("link")) so the
+        # dynamic sanitizer runtime is always the first DT_NEEDED of the binary.
+        ldflags = [
+            "-Wl,--no-as-needed",
+            rebase_path("$root_out_dir/libclang_rt.tsan.so", root_build_dir),
+        ]
+    }
+}

@@ -54,12 +54,17 @@ link_slot_index = exec_script("//build/gn/scripts/link_slot_index.py",
                               ],
                               "scope")
 
+_effective_link_slot_overrides = link_slot_overrides
+if (sanitizer != "none") {
+  _effective_link_slot_overrides += [ "*|allocator=system" ]
+}
+
 link_plugin_index = exec_script("//build/gn/scripts/link_plugin_index.py",
                                 [
                                   rebase_path("//"),
                                   link_slot_gn,
                                   rebase_path(root_build_dir),
-                                ] + link_slot_overrides,
+                                ] + _effective_link_slot_overrides,
                                 "scope",
                                 [ "//build/gn/testing.gni" ])
 
@@ -88,9 +93,10 @@ template("linked_executable") {
     _choice = _kv[1]
     _selected += [ _name ]
 
-    # the build tools (see tool_toolchain): the libc malloc, no allocator of
-    # their own to compile
-    if (_name == "allocator" && current_toolchain != default_toolchain) {
+    # build tools and sanitized binaries use the system allocator (sanitizers
+    # intercept malloc/free themselves and conflict with custom allocators)
+    if (_name == "allocator" &&
+        (current_toolchain != default_toolchain || sanitizer != "none")) {
       _choice = "system"
     }
     foreach(_override, link_slot_overrides) {

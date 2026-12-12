@@ -9,7 +9,7 @@ library("memory") {
   ]
 
   deps = [
-    # "//library/cpp/sanitizer/include",  # peerdir only
+    # "//library/cpp/sanitizer:include",  # peerdir only
     # "//library/cpp/yt/exception",
   ]
 

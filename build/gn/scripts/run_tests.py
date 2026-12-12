@@ -50,6 +50,13 @@ import yamake2gn as Y   # noqa: E402  (ya.make parsing)
 # ya's default timeouts of the test sizes, seconds
 SIZE_TIMEOUTS = {"SMALL": 60, "MEDIUM": 600, "LARGE": 3600}
 DEFAULT_SPLIT_FACTOR = 10
+SANITIZER_SYMBOLIZER_ENV = {
+    "address": "ASAN_SYMBOLIZER_PATH",
+    "thread": "TSAN_SYMBOLIZER_PATH",
+    "undefined": "UBSAN_SYMBOLIZER_PATH",
+}
+# fastld breaks ASan/TSan runtime interposition and TLS setup; UBSan works with it.
+FASTLD_INCOMPATIBLE_SANITIZERS = {"address", "thread"}
 ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")
 UT_FAIL_RE = re.compile(r"^\[FAIL\] (\S+?::\S+?) -> ", re.M)
 UT_DONE_RE = re.compile(r"^\[DONE\] ok: (\d+)(?:, err: (\d+))?", re.M)
@@ -80,7 +87,56 @@ def gn_meta(root, build_dir, script_executable):
     return tests
 
 
-def yamake_props(root, d):
+def read_build_sanitizer(build_dir):
+    """Detect active `sanitizer` and `llvm-symbolizer` path from <build_dir>."""
+    sanitizer = "none"
+    clang_bin = ""
+    args_path = os.path.join(build_dir, "args.gn")
+    try:
+        for line in open(args_path, encoding="utf-8"):
+            code = line.split("#", 1)[0]
+            m = re.match(r'^\s*sanitizer\s*=\s*"([^"]+)"', code)
+            if m:
+                sanitizer = m.group(1)
+            m = re.match(r'^\s*clang_bin_path\s*=\s*"([^"]*)"', code)
+            if m:
+                clang_bin = m.group(1)
+    except OSError:
+        pass
+    if sanitizer == "none":
+        return sanitizer, None
+
+    candidates = []
+    if clang_bin:
+        candidates.append(os.path.join(clang_bin, "llvm-symbolizer"))
+    toolchain_path = os.path.join(build_dir, "toolchain.ninja")
+    try:
+        with open(toolchain_path, encoding="utf-8") as f:
+            for _ in range(50):
+                line = f.readline()
+                if not line:
+                    break
+                m = re.search(r"(\S+/clang(?:\+\+)?)\s", line)
+                if m:
+                    candidates.append(os.path.join(os.path.dirname(m.group(1)), "llvm-symbolizer"))
+                    break
+    except OSError:
+        pass
+    found = next((p for p in candidates if os.access(p, os.X_OK)), None)
+    return sanitizer, found or shutil.which("llvm-symbolizer")
+
+
+def sanitizer_env(sanitizer, symbolizer):
+    env = {}
+    var = SANITIZER_SYMBOLIZER_ENV.get(sanitizer)
+    if var and symbolizer:
+        env[var] = symbolizer
+    if sanitizer == "undefined":
+        env["UBSAN_OPTIONS"] = "print_stacktrace=1"
+    return env
+
+
+def yamake_props(root, d, cond_eval=Y._COND_EVAL):
     """SIZE, TIMEOUT, fork mode, SPLIT_FACTOR, ENV, TAGs, USE_RECIPE of the test
     module in dir d, as its ya.make says for the configuration GN builds."""
     path = os.path.join(root, d, "ya.make")
@@ -91,8 +147,8 @@ def yamake_props(root, d):
     except OSError:
         return props
     text = Y.strip_yamake_comments(text)
-    text = Y.resolve_conditionals(text)
-    text = Y.resolve_includes(text, root, d)
+    text = Y.resolve_conditionals(text, cond_eval)
+    text = Y.resolve_includes(text, root, d, cond_eval)
     for name, args, raw in Y.scan_macros(text):
         if name == "SIZE" and args:
             props["size"] = args[0].upper()
@@ -224,7 +280,8 @@ def run_attempt(task, attempt, cases, args):
     work = os.path.join(args.results, test["name"], "chunk%d" % task.chunk, "try%d" % attempt)
     shutil.rmtree(work, ignore_errors=True)
     os.makedirs(os.path.join(work, "testing_out_stuff"))
-    env = dict(os.environ)
+    env = dict(args.san_env)
+    env.update(os.environ)
     env.update(test["props"]["env"])
     env.update({"ARCADIA_SOURCE_ROOT": args.source_root, "ARCADIA_BUILD_ROOT": args.build_dir,
                 "TEST_WORK_PATH": work})
@@ -332,7 +389,9 @@ def run_task(task, args, progress=None):
 
 def unittest_cases(test, args):
     """The test cases of a unittest binary (`--list-verbose`)."""
-    env = dict(os.environ, ARCADIA_SOURCE_ROOT=args.source_root, ARCADIA_BUILD_ROOT=args.build_dir)
+    env = dict(args.san_env)
+    env.update(os.environ)
+    env.update(ARCADIA_SOURCE_ROOT=args.source_root, ARCADIA_BUILD_ROOT=args.build_dir)
     env.update(test["props"]["env"])
     try:
         out = subprocess.run(args.launcher + [test["path"], "--list-verbose"], stdout=subprocess.PIPE,
@@ -418,9 +477,14 @@ def main():
     args.build_dir = os.path.abspath(args.build_dir)
     args.source_root = os.path.abspath(args.source_root)
     args.results = os.path.abspath(args.results or os.path.join(args.build_dir, "test-results"))
+    sanitizer, symbolizer = read_build_sanitizer(args.build_dir)
+    args.san_env = sanitizer_env(sanitizer, symbolizer)
+    cond_eval = (Y.CondEval(dict(Y.CONDITION_VARS, SANITIZER_TYPE=sanitizer))
+                 if sanitizer != "none" else Y._COND_EVAL)
     if args.launcher is None:
         fastld = os.path.join(args.build_dir, "fastld")
-        args.launcher = fastld if os.access(fastld, os.X_OK) else ""
+        args.launcher = (fastld if sanitizer not in FASTLD_INCOMPATIBLE_SANITIZERS
+                         and os.access(fastld, os.X_OK) else "")
     args.launcher = shlex.split(args.launcher)
     if args.launcher and "/" in args.launcher[0]:
         # the tests run in their own work dirs
@@ -437,7 +501,7 @@ def main():
             continue
         t["dir"], t["name"] = d, t["binary"]
         t["path"] = os.path.join(args.build_dir, t["binary"])
-        t["props"] = props = yamake_props(args.source_root, d)
+        t["props"] = props = yamake_props(args.source_root, d, cond_eval)
         t["timeout"] = props["timeout"] or SIZE_TIMEOUTS.get(props["size"], 600)
         why = None
         if props["size"] not in sizes:
@@ -464,8 +528,9 @@ def main():
             print("launcher: " + shlex.join(args.launcher))
         return 0
 
-    print("%s %d tests to run%s, skipped: %s; splitting into chunks..." % (
-        time.strftime("%H:%M:%S"), len(tests), launcher,
+    san_note = " [%s]" % sanitizer if sanitizer != "none" else ""
+    print("%s %d tests to run%s%s, skipped: %s; splitting into chunks..." % (
+        time.strftime("%H:%M:%S"), len(tests), san_note, launcher,
         ", ".join("%s %d" % (w, len(ds)) for w, ds in sorted(skipped.items())) or "none"),
         file=sys.stderr, flush=True)
     shutil.rmtree(args.results, ignore_errors=True)

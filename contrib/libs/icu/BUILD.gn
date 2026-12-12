@@ -25,7 +25,7 @@ rodata_source_set("dat") {
 contrib_library("icu") {
     deps = [
         ":dat",
-        "//library/cpp/sanitizer/include",
+        "//library/cpp/sanitizer:include",
     ]
 
     sources = [

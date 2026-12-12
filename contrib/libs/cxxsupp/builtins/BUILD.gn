@@ -1,4 +1,6 @@
 system_library("builtins") {
+    no_sanitize = true
+
     sources = [
         "absvdi2.c",
         "absvsi2.c",

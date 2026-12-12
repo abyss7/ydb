@@ -51,7 +51,7 @@ template("table_gen") {
     # The TableGen host tool. NB: the target sets output_name = "llvm-tblgen",
     # and get_label_info() has no "output_name" selector (nor any way to read
     # another target's output_name), so the binary name is hardcoded to match.
-    _tblgen_label = "//contrib/libs/llvm16/utils/TableGen:TableGen"
+    _tblgen_label = "//contrib/libs/llvm16/utils/TableGen:TableGen($host_tool_toolchain)"
     _tblgen_bin = rebase_path(
             get_label_info(_tblgen_label, "root_out_dir") + "/llvm-tblgen",
             root_build_dir)

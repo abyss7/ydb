@@ -252,14 +252,19 @@ def executable_links(deps, plugins, selects, providers, interfaces, follows, ove
             for label in labels:
                 followers_at.setdefault(full(label), []).append((slot, value))
     by_exe = {}
+    global_overrides = {}
     for override in overrides:
         exe, _, selection = override.partition("|")
         slot, _, value = selection.partition("=")
-        by_exe.setdefault(exe, {})[slot] = value
+        if exe == "*":
+            global_overrides[slot] = value
+        else:
+            by_exe.setdefault(exe, {})[slot] = value
     out = {}
     for exe, select in selects.items():
         choices = dict(s.split("=", 1) for s in select)
-        overrides_here = by_exe.get(exe, {})
+        overrides_here = dict(global_overrides)
+        overrides_here.update(by_exe.get(exe, {}))
         for slot, value in overrides_here.items():
             if slot in choices:
                 choices[slot] = value

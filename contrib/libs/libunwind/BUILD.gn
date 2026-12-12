@@ -17,6 +17,8 @@ config("private_config") {
 }
 
 system_library("libunwind") {
+    no_sanitize = true
+
     sources = [
         "src/Unwind-EHABI.cpp",
         "src/Unwind-seh.cpp",

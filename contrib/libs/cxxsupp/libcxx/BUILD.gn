@@ -13,6 +13,9 @@ shared_library("libcxx") {
         "//contrib/libs/cxxsupp/builtins",
         "//contrib/libs/cxxsupp/libcxxabi-parts",
     ]
+    if (sanitizer != "none") {
+        deps += [ "//library/cpp/sanitizer:runtime" ]
+    }
     public_deps = [
         "//contrib/libs/cxxsupp/libcxxrt",
     ]

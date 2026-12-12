@@ -11,7 +11,7 @@ config("private_config") {
 contrib_library("linux") {
     deps = [
         "//contrib/libs/libc_compat",
-        "//library/cpp/sanitizer/include",
+        "//library/cpp/sanitizer:include",
     ]
 
     sources = [

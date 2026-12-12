@@ -8,6 +8,9 @@ template("contrib_tool") {
             "//contrib/libs/cxxsupp/libcxx",
             "//contrib/libs/libc_compat",
         ]
+        if (sanitizer != "none") {
+            deps += [ "//library/cpp/sanitizer:exe_runtime" ]
+        }
         if (defined(invoker.deps)) {
             deps += invoker.deps
         }
@@ -80,7 +83,7 @@ template("contrib_library") {
     not_needed(invoker, [ "plugins" ])
 
     target(_type, target_name) {
-        forward_variables_from(invoker, "*", [ "configs", "deps", "link_slot_provides", "link_slot_interface", "link_slot_follows", "link_slot_headers", "link_slot_flags_from", "link_slot_codegen", "plugins", "static" ])
+        forward_variables_from(invoker, "*", [ "configs", "deps", "link_slot_provides", "link_slot_interface", "link_slot_follows", "link_slot_headers", "link_slot_flags_from", "link_slot_codegen", "no_sanitize", "plugins", "static" ])
 
         if (!_static) {
             _unique_name = string_replace(string_replace(rebase_path(".", "//"), "/", "_"), "-", "_")
@@ -94,6 +97,11 @@ template("contrib_library") {
             "//contrib/libs/cxxsupp/libcxx",
             "//contrib/libs/libc_compat",
         ]
+        _no_sanitize = defined(invoker.no_sanitize) && invoker.no_sanitize
+        not_needed([ "_no_sanitize" ])
+        if (sanitizer != "none" && !_no_sanitize) {
+            deps += [ "//library/cpp/sanitizer:runtime" ]
+        }
         if (defined(invoker.deps)) {
             deps += invoker.deps
         }
@@ -114,6 +122,9 @@ template("contrib_library") {
         # Append to default configs
         if (defined(invoker.configs)) {
            configs += invoker.configs
+        }
+        if (sanitizer != "none" && _no_sanitize) {
+            configs -= [ "//build/gn/config/sanitizer/${sanitizer}:library" ]
         }
 
         # Link slots: a provider's definitions stay strong; an interface's
@@ -163,7 +174,7 @@ template("contrib_library") {
 
 template("system_library") {
     static_library(target_name) {
-        forward_variables_from(invoker, "*", [ "configs", "deps" ])
+        forward_variables_from(invoker, "*", [ "configs", "deps", "no_sanitize" ])
 
         # Use only platform deps
         deps = []
@@ -175,6 +186,10 @@ template("system_library") {
         # Append to default configs
         if (defined(invoker.configs)) {
            configs += invoker.configs
+        }
+        not_needed(invoker, [ "no_sanitize" ])
+        if (sanitizer != "none" && defined(invoker.no_sanitize) && invoker.no_sanitize) {
+            configs -= [ "//build/gn/config/sanitizer/${sanitizer}:library" ]
         }
     }
 }

@@ -22,5 +22,8 @@ executable("fastld") {
         "//build/gn/config:ydb_embedded_nbs",
         "//build/gn/config:yql_abi",
     ]
+    if (sanitizer != "none") {
+        configs -= [ "//build/gn/config/sanitizer/${sanitizer}:executable" ]
+    }
     configs += [ ":fastld_private_config" ]
 }

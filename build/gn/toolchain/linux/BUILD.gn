@@ -138,5 +138,5 @@ template("clang_toolchain") {
 clang_toolchain("clang") {
 }
 
-clang_toolchain("clang_no_global_pch") {
+clang_toolchain("clang_tool") {
 }

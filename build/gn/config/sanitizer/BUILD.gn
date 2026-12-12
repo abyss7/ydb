@@ -1,0 +1,12 @@
+import("//build/gn/config/path_prefix_map.gni")
+
+config("common") {
+    _ignorelist = rebase_path("//build/sanitize-blacklist.txt", root_build_dir)
+    cflags = [
+        "-fsanitize-ignorelist=${_ignorelist}",
+        "-fno-omit-frame-pointer",
+        "-fno-optimize-sibling-calls",
+    ] + sanitizer_prefix_map_cflags
+
+    ldflags = [ "-fno-sanitize-link-runtime" ]
+}

@@ -27,6 +27,10 @@ class FollowsTest(unittest.TestCase):
         self.assertEqual(links, {"//app:x": ([], ["codec=fast"]),
                                  "//app:y": (["//codec", "//reader"], ["codec=small", "reader=small"])})
 
+    def test_wildcard_override(self):
+        links = self.links({"//app:x": ["mode=fast"]}, ["*|mode=small"])
+        self.assertEqual(links, {"//app:x": ([], ["codec=small"])})
+
     def test_no_choice_for_leader(self):
         with self.assertRaisesRegex(SystemExit, "//app:x.*leader mode"):
             self.links({"//app:x": []})

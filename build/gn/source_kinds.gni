@@ -46,8 +46,8 @@ template("ragel6_sources") {
 template("bison_sources") {
   _cpp = "$target_gen_dir/{{source_file_part}}.cpp"
   _h = "$target_gen_dir/{{source_name_part}}.h"
-  _bison = "//contrib/tools/bison:bison"
-  _m4 = "//contrib/tools/m4:m4"
+  _bison = "//contrib/tools/bison:bison($host_tool_toolchain)"
+  _m4 = "//contrib/tools/m4:m4($host_tool_toolchain)"
 
   action_foreach(target_name) {
     forward_variables_from(invoker, [ "visibility" ])

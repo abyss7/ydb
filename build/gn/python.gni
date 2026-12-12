@@ -293,7 +293,7 @@ template("python_freeze_modules") {
     assert(defined(invoker.workdir),
            "workdir (intermediate header directory) is required")
 
-    _freeze_label = "//contrib/tools/python3:_freeze_module"
+    _freeze_label = "//contrib/tools/python3:_freeze_module($host_tool_toolchain)"
     _freeze_bin = get_label_info(_freeze_label, "root_out_dir") + "/" +
                   get_label_info(_freeze_label, "name")
 
@@ -450,7 +450,8 @@ template("_python_action") {
     assert(defined(invoker.binary_label),
            "The label of the python_binary() to invoke must be specified.")
 
-    _binary_label = invoker.binary_label
+    _binary_label = get_label_info(invoker.binary_label, "label_no_toolchain") +
+                    "($host_tool_toolchain)"
     # executable() outputs land in root_out_dir; python_binary applies the
     # same unique_name suffix that contrib_library does, so mirror that
     # computation here from the binary's source dir.

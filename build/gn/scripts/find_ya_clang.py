@@ -13,6 +13,20 @@ import re
 import sys
 
 
+def _bin_dir_from_formula(root, formula):
+    path = os.path.join(root, formula)
+    if not os.path.isfile(path):
+        return ""
+    with open(path, encoding="utf-8") as f:
+        uri = json.load(f)["by_platform"]["linux-x86_64"]["uri"]
+    m = re.match(r"sbr:(\d+)$", uri)
+    if not m:
+        return ""
+    tools = os.environ.get("YA_CACHE_DIR", os.path.expanduser("~/.ya"))
+    bin_dir = os.path.join(tools, "tools", "v4", m.group(1), "bin")
+    return bin_dir if os.path.isfile(os.path.join(bin_dir, "clang++")) else ""
+
+
 def ya_clang(root):
     with open(os.path.join(root, "build", "ya.conf.json"), encoding="utf-8") as f:
         conf = json.load(f)
@@ -27,19 +41,14 @@ def ya_clang(root):
                 break
         if name:
             break
-    if name is None:
-        return ""
-    formula = conf["bottles"][name].get("formula")
-    if not isinstance(formula, str):
-        return ""
-    with open(os.path.join(root, formula), encoding="utf-8") as f:
-        uri = json.load(f)["by_platform"]["linux-x86_64"]["uri"]
-    m = re.match(r"sbr:(\d+)$", uri)
-    if not m:
-        return ""
-    tools = os.environ.get("YA_CACHE_DIR", os.path.expanduser("~/.ya"))
-    bin_dir = os.path.join(tools, "tools", "v4", m.group(1), "bin")
-    return bin_dir if os.path.isfile(os.path.join(bin_dir, "clang++")) else ""
+    if name is not None:
+        formula = conf["bottles"][name].get("formula")
+        if isinstance(formula, str):
+            bin_dir = _bin_dir_from_formula(root, formula)
+            if bin_dir:
+                return bin_dir
+    # Fallback when build/ya.conf.json has no OSS toolchains: match contrib/libs/clang20-rt.
+    return _bin_dir_from_formula(root, os.path.join("build", "platform", "clang", "clang20.json"))
 
 
 if __name__ == "__main__":

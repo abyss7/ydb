@@ -1,0 +1,31 @@
+# yamake2gn: keep  -- hand-written, do not regenerate
+
+config("include_config") {
+    include_dirs = [ "//contrib/libs/clang20-rt/include" ]
+}
+
+group("include") {
+    public_configs = [ ":include_config" ]
+}
+
+group("runtime") {
+    if (current_toolchain == default_toolchain) {
+        public_deps = [ ":include" ]
+        if (sanitizer == "address") {
+            public_deps += [ "//contrib/libs/clang20-rt:asan" ]
+        } else if (sanitizer == "thread") {
+            public_deps += [ "//contrib/libs/clang20-rt:tsan" ]
+        } else if (sanitizer == "undefined") {
+            public_deps += [ "//contrib/libs/clang20-rt:ubsan_standalone" ]
+        }
+    }
+}
+
+group("exe_runtime") {
+    if (current_toolchain == default_toolchain && sanitizer != "none") {
+        public_deps = [ ":runtime" ]
+        if (sanitizer == "address") {
+            public_deps += [ "//contrib/libs/clang20-rt:asan_exe_static" ]
+        }
+    }
+}

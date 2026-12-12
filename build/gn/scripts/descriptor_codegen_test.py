@@ -109,7 +109,7 @@ class DescriptorCodegenTest(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory(prefix="descriptor-codegen-")
         self.addCleanup(self.tmp.cleanup)
         self.work = Path(self.tmp.name)
-        self.tools = BUILD / "clang_no_global_pch"
+        self.tools = BUILD / "clang_tool"
         self.feature = self.tools / "ydb_core_base_generated_codegen"
         self.control = self.tools / "ydb_core_control_lib_generated_codegen"
 
@@ -218,8 +218,8 @@ class DescriptorCodegenTest(unittest.TestCase):
 
     def test_auxiliary_graph_has_no_core_protos_or_grpc_runtime(self):
         graph = (self.tools / "toolchain.ninja").read_text()
-        self.assertNotIn("subninja clang_no_global_pch/obj/ydb/core/protos/protos.ninja", graph)
-        self.assertNotIn("subninja clang_no_global_pch/obj/contrib/libs/grpc/grpc.ninja", graph)
+        self.assertNotIn("subninja clang_tool/obj/ydb/core/protos/protos.ninja", graph)
+        self.assertNotIn("subninja clang_tool/obj/contrib/libs/grpc/grpc.ninja", graph)
 
     def test_descriptor_depfiles_include_imports(self):
         cases = [

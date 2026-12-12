@@ -1,0 +1,27 @@
+config("library") {
+    if (current_toolchain == default_toolchain) {
+        cflags = [
+            "-fsanitize=undefined",
+            # vptr instrumentation emits hard typeinfo link references on every
+            # virtual call through interface headers, breaking GN's shared-library
+            # header-only/anti-cycle splits (same default as Chromium's is_ubsan).
+            "-fno-sanitize=vptr",
+            "-fno-sanitize-recover=all",
+        ]
+        defines = [ "undefined_sanitizer_enabled" ]
+        configs = [ "//build/gn/config/sanitizer:common" ]
+    }
+}
+
+config("executable") {
+    if (current_toolchain == default_toolchain) {
+        configs = [ ":library" ]
+
+        # Placed in ldflags (before {{inputs}} {{solibs}} in tool("link")) so the
+        # dynamic sanitizer runtime is always the first DT_NEEDED of the binary.
+        ldflags = [
+            "-Wl,--no-as-needed",
+            rebase_path("$root_out_dir/libclang_rt.ubsan_standalone.so", root_build_dir),
+        ]
+    }
+}

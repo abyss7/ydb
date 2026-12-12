@@ -14,7 +14,7 @@ template("flatbuffers_library") {
     _unique_name = string_replace(string_replace(_path, "/", "_"), "-", "_")
     _gen_target = "${_unique_name}_${target_name}_gen"
 
-    _flatc = "//contrib/libs/flatbuffers:flatc"
+    _flatc = "//contrib/libs/flatbuffers:flatc($host_tool_toolchain)"
     _flatc_bin = rebase_path(get_label_info(_flatc, "root_out_dir") + "/flatc", root_build_dir)
 
     action_foreach(_gen_target) {

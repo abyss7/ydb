@@ -29,6 +29,7 @@ PATH_OPTIONS = {
 }
 JOINED_PATH_OPTIONS = (
     "--sysroot=", "-fmodule-map-file=", "-fmodules-cache-path=", "-ftime-trace=",
+    "-fsanitize-ignorelist=", "-fsanitize-blacklist=",
     "-include-pch=", "-isystem", "-iquote", "-idirafter", "-isysroot", "-I", "-F",
 )
 
@@ -82,7 +83,7 @@ def absolute_command(argv, directory, root):
             out.append(arg)
             path_next = arg
         elif stable and arg.startswith(("-ffile-prefix-map=", "-fdebug-prefix-map=",
-                                        "-fmacro-prefix-map=")):
+                                        "-fmacro-prefix-map=", "-fsanitize-prefix-map=")):
             flag, _, mapping = arg.partition("=")
             old, sep, new = mapping.partition("=")
             if old == root or old == root + "/":

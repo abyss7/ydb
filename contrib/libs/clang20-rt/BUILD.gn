@@ -1,0 +1,288 @@
+# yamake2gn: keep  -- hand-written, do not regenerate
+
+# Shared dynamic sanitizer runtimes built from LLVM 20 compiler-rt sources
+# (matching contrib/libs/clang20-rt/lib/*/ya.make, compiled in dynamic mode
+# with -DPIC so binaries link against libclang_rt.<san>.so).
+
+_sanitizer_common_sources = [
+    "lib/interception/interception_linux.cpp",
+    "lib/interception/interception_type_test.cpp",
+    "lib/sanitizer_common/sancov_flags.cpp",
+    "lib/sanitizer_common/sanitizer_allocator.cpp",
+    "lib/sanitizer_common/sanitizer_allocator_checks.cpp",
+    "lib/sanitizer_common/sanitizer_allocator_report.cpp",
+    "lib/sanitizer_common/sanitizer_chained_origin_depot.cpp",
+    "lib/sanitizer_common/sanitizer_common.cpp",
+    "lib/sanitizer_common/sanitizer_common_libcdep.cpp",
+    "lib/sanitizer_common/sanitizer_coverage_libcdep_new.cpp",
+    "lib/sanitizer_common/sanitizer_deadlock_detector1.cpp",
+    "lib/sanitizer_common/sanitizer_deadlock_detector2.cpp",
+    "lib/sanitizer_common/sanitizer_dl.cpp",
+    "lib/sanitizer_common/sanitizer_errno.cpp",
+    "lib/sanitizer_common/sanitizer_file.cpp",
+    "lib/sanitizer_common/sanitizer_flag_parser.cpp",
+    "lib/sanitizer_common/sanitizer_flags.cpp",
+    "lib/sanitizer_common/sanitizer_libc.cpp",
+    "lib/sanitizer_common/sanitizer_libignore.cpp",
+    "lib/sanitizer_common/sanitizer_linux.cpp",
+    "lib/sanitizer_common/sanitizer_linux_libcdep.cpp",
+    "lib/sanitizer_common/sanitizer_mutex.cpp",
+    "lib/sanitizer_common/sanitizer_platform_limits_linux.cpp",
+    "lib/sanitizer_common/sanitizer_platform_limits_posix.cpp",
+    "lib/sanitizer_common/sanitizer_posix.cpp",
+    "lib/sanitizer_common/sanitizer_posix_libcdep.cpp",
+    "lib/sanitizer_common/sanitizer_printf.cpp",
+    "lib/sanitizer_common/sanitizer_procmaps_common.cpp",
+    "lib/sanitizer_common/sanitizer_procmaps_linux.cpp",
+    "lib/sanitizer_common/sanitizer_range.cpp",
+    "lib/sanitizer_common/sanitizer_stack_store.cpp",
+    "lib/sanitizer_common/sanitizer_stackdepot.cpp",
+    "lib/sanitizer_common/sanitizer_stacktrace.cpp",
+    "lib/sanitizer_common/sanitizer_stacktrace_libcdep.cpp",
+    "lib/sanitizer_common/sanitizer_stacktrace_printer.cpp",
+    "lib/sanitizer_common/sanitizer_stoptheworld_linux_libcdep.cpp",
+    "lib/sanitizer_common/sanitizer_suppressions.cpp",
+    "lib/sanitizer_common/sanitizer_symbolizer.cpp",
+    "lib/sanitizer_common/sanitizer_symbolizer_libbacktrace.cpp",
+    "lib/sanitizer_common/sanitizer_symbolizer_libcdep.cpp",
+    "lib/sanitizer_common/sanitizer_symbolizer_markup.cpp",
+    "lib/sanitizer_common/sanitizer_symbolizer_posix_libcdep.cpp",
+    "lib/sanitizer_common/sanitizer_symbolizer_report.cpp",
+    "lib/sanitizer_common/sanitizer_termination.cpp",
+    "lib/sanitizer_common/sanitizer_thread_arg_retval.cpp",
+    "lib/sanitizer_common/sanitizer_thread_history.cpp",
+    "lib/sanitizer_common/sanitizer_thread_registry.cpp",
+    "lib/sanitizer_common/sanitizer_tls_get_addr.cpp",
+    "lib/sanitizer_common/sanitizer_type_traits.cpp",
+    "lib/sanitizer_common/sanitizer_unwind_linux_libcdep.cpp",
+]
+
+_ubsan_core_sources = [
+    "lib/ubsan/ubsan_diag.cpp",
+    "lib/ubsan/ubsan_flags.cpp",
+    "lib/ubsan/ubsan_handlers.cpp",
+    "lib/ubsan/ubsan_init.cpp",
+    "lib/ubsan/ubsan_monitor.cpp",
+    "lib/ubsan/ubsan_value.cpp",
+]
+
+config("rt_common_config") {
+    include_dirs = [ "lib" ]
+    defines = [ "HAVE_RPC_XDR_H=0" ]
+    cflags = [
+        "-fPIC",
+        "-fno-builtin",
+        "-fno-exceptions",
+        "-fno-lto",
+        "-fno-rtti",
+        "-fno-stack-protector",
+        "-fomit-frame-pointer",
+        "-ftrivial-auto-var-init=pattern",
+        "-funwind-tables",
+        "-fvisibility=hidden",
+    ]
+    asmflags = [ "-fPIC" ]
+}
+
+config("rt_shared_config") {
+    defines = [
+        "PIC",
+        "SANITIZER_DYNAMIC=1",
+    ]
+    ldflags = [ "-Wl,-z,nodelete" ]
+}
+
+config("asan_dynamic_config") {
+    defines = [ "ASAN_DYNAMIC=1" ]
+}
+
+# Dynamic ASan runtime: libclang_rt.asan.so (name matched by AsanCheckDynamicRTPrereqs).
+# Excludes asan_preinit.cpp, which must live in the executable's .preinit_array.
+shared_library("asan") {
+    output_name = "clang_rt.asan"
+
+    deps = []
+    deps = platform_deps + [
+        "//contrib/libs/cxxsupp/builtins",
+        "//contrib/libs/libunwind",
+    ]
+
+    # Do not instrument the sanitizer runtime itself, and omit
+    # -Wl,-Bsymbolic-non-weak-functions (from :shared_library) so weak hooks
+    # (__asan_default_options, __lsan_default_suppressions) and interceptors
+    # resolve cleanly across the main executable and DSOs.
+    configs -= [
+        "//build/gn/config:${library_type}",
+        "//build/gn/config:std_string",
+        "//build/gn/config:ydb_embedded_nbs",
+        "//build/gn/config:yql_abi",
+    ]
+    if (sanitizer != "none") {
+        configs -= [ "//build/gn/config/sanitizer/${sanitizer}:library" ]
+    }
+    configs += [
+        "//build/gn/config:no_warnings",
+        ":rt_common_config",
+        ":rt_shared_config",
+        ":asan_dynamic_config",
+    ]
+
+    sources = _sanitizer_common_sources + _ubsan_core_sources + [
+        "lib/asan/asan_activation.cpp",
+        "lib/asan/asan_allocator.cpp",
+        "lib/asan/asan_debugging.cpp",
+        "lib/asan/asan_descriptions.cpp",
+        "lib/asan/asan_errors.cpp",
+        "lib/asan/asan_fake_stack.cpp",
+        "lib/asan/asan_flags.cpp",
+        "lib/asan/asan_globals.cpp",
+        "lib/asan/asan_interceptors.cpp",
+        "lib/asan/asan_interceptors_memintrinsics.cpp",
+        "lib/asan/asan_interceptors_vfork.S",
+        "lib/asan/asan_linux.cpp",
+        "lib/asan/asan_malloc_linux.cpp",
+        "lib/asan/asan_memory_profile.cpp",
+        "lib/asan/asan_new_delete.cpp",
+        "lib/asan/asan_poisoning.cpp",
+        "lib/asan/asan_posix.cpp",
+        "lib/asan/asan_premap_shadow.cpp",
+        "lib/asan/asan_report.cpp",
+        "lib/asan/asan_rtl.cpp",
+        "lib/asan/asan_shadow_setup.cpp",
+        "lib/asan/asan_stack.cpp",
+        "lib/asan/asan_stats.cpp",
+        "lib/asan/asan_suppressions.cpp",
+        "lib/asan/asan_thread.cpp",
+        "lib/lsan/lsan_common.cpp",
+        "lib/lsan/lsan_common_linux.cpp",
+    ]
+}
+
+# Linked statically into every ASan executable (alongside libclang_rt.asan.so):
+# puts __asan_init in .preinit_array (compiled without -DPIC so
+# SANITIZER_CAN_USE_PREINIT_ARRAY is 1) and provides the static asm report thunks.
+source_set("asan_exe_static") {
+    deps = []
+    deps = platform_deps
+
+    configs -= [
+        "//build/gn/config:${library_type}",
+        "//build/gn/config:std_string",
+        "//build/gn/config:ydb_embedded_nbs",
+        "//build/gn/config:yql_abi",
+    ]
+    if (sanitizer != "none") {
+        configs -= [ "//build/gn/config/sanitizer/${sanitizer}:library" ]
+    }
+    configs += [
+        "//build/gn/config:no_warnings",
+        ":rt_common_config",
+    ]
+
+    sources = [
+        "lib/asan/asan_preinit.cpp",
+        "lib/asan/asan_rtl_static.cpp",
+    ]
+}
+
+# Dynamic UBSan runtime: libclang_rt.ubsan_standalone.so.
+shared_library("ubsan_standalone") {
+    output_name = "clang_rt.ubsan_standalone"
+
+    deps = []
+    deps = platform_deps + [
+        "//contrib/libs/cxxsupp/builtins",
+        "//contrib/libs/libunwind",
+    ]
+
+    configs -= [
+        "//build/gn/config:${library_type}",
+        "//build/gn/config:std_string",
+        "//build/gn/config:ydb_embedded_nbs",
+        "//build/gn/config:yql_abi",
+    ]
+    if (sanitizer != "none") {
+        configs -= [ "//build/gn/config/sanitizer/${sanitizer}:library" ]
+    }
+    configs += [
+        "//build/gn/config:no_warnings",
+        ":rt_common_config",
+        ":rt_shared_config",
+    ]
+
+    sources = _sanitizer_common_sources + _ubsan_core_sources + [
+        "lib/ubsan/ubsan_diag_standalone.cpp",
+        "lib/ubsan/ubsan_init_standalone.cpp",
+        "lib/ubsan/ubsan_signals_standalone.cpp",
+    ]
+}
+
+config("tsan_dynamic_config") {
+    defines = [ "SANITIZER_SHARED=1" ]
+}
+
+# Dynamic TSan runtime: libclang_rt.tsan.so.
+# Excludes tsan_preinit.cpp (invalid .preinit_array in a DSO); SANITIZER_SHARED=1
+# enables LazyInitialize() in tsan_rtl.h.
+shared_library("tsan") {
+    output_name = "clang_rt.tsan"
+
+    deps = []
+    deps = platform_deps + [
+        "//contrib/libs/cxxsupp/builtins",
+        "//contrib/libs/libunwind",
+    ]
+
+    configs -= [
+        "//build/gn/config:${library_type}",
+        "//build/gn/config:std_string",
+        "//build/gn/config:ydb_embedded_nbs",
+        "//build/gn/config:yql_abi",
+    ]
+    if (sanitizer != "none") {
+        configs -= [ "//build/gn/config/sanitizer/${sanitizer}:library" ]
+    }
+    configs += [
+        "//build/gn/config:no_warnings",
+        ":rt_common_config",
+        ":rt_shared_config",
+        ":tsan_dynamic_config",
+    ]
+
+    sources = _sanitizer_common_sources + _ubsan_core_sources + [
+        "lib/tsan/rtl/tsan_debugging.cpp",
+        "lib/tsan/rtl/tsan_external.cpp",
+        "lib/tsan/rtl/tsan_fd.cpp",
+        "lib/tsan/rtl/tsan_flags.cpp",
+        "lib/tsan/rtl/tsan_ignoreset.cpp",
+        "lib/tsan/rtl/tsan_interceptors_memintrinsics.cpp",
+        "lib/tsan/rtl/tsan_interceptors_posix.cpp",
+        "lib/tsan/rtl/tsan_interface.cpp",
+        "lib/tsan/rtl/tsan_interface_ann.cpp",
+        "lib/tsan/rtl/tsan_interface_atomic.cpp",
+        "lib/tsan/rtl/tsan_interface_java.cpp",
+        "lib/tsan/rtl/tsan_md5.cpp",
+        "lib/tsan/rtl/tsan_mman.cpp",
+        "lib/tsan/rtl/tsan_mutexset.cpp",
+        "lib/tsan/rtl/tsan_new_delete.cpp",
+        "lib/tsan/rtl/tsan_platform_linux.cpp",
+        "lib/tsan/rtl/tsan_platform_posix.cpp",
+        "lib/tsan/rtl/tsan_report.cpp",
+        "lib/tsan/rtl/tsan_rtl.cpp",
+        "lib/tsan/rtl/tsan_rtl_access.cpp",
+        "lib/tsan/rtl/tsan_rtl_mutex.cpp",
+        "lib/tsan/rtl/tsan_rtl_proc.cpp",
+        "lib/tsan/rtl/tsan_rtl_report.cpp",
+        "lib/tsan/rtl/tsan_rtl_thread.cpp",
+        "lib/tsan/rtl/tsan_stack_trace.cpp",
+        "lib/tsan/rtl/tsan_suppressions.cpp",
+        "lib/tsan/rtl/tsan_symbolize.cpp",
+        "lib/tsan/rtl/tsan_sync.cpp",
+        "lib/tsan/rtl/tsan_vector_clock.cpp",
+    ]
+    if (host_cpu == "x64") {
+        sources += [ "lib/tsan/rtl/tsan_rtl_amd64.S" ]
+    } else if (host_cpu == "arm64") {
+        sources += [ "lib/tsan/rtl/tsan_rtl_aarch64.S" ]
+    }
+}

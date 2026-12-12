@@ -9,7 +9,7 @@ config("private_config") {
     include_dirs = [ "." ]
 }
 
-contrib_library("re2") {
+library("re2") {
     public_deps = [ "//contrib/restricted/abseil-cpp" ]
 
     sources = [
