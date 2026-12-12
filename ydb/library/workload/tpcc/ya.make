@@ -39,6 +39,8 @@ PEERDIR(
 GENERATE_ENUM_SERIALIZATION(runner.h)
 GENERATE_ENUM_SERIALIZATION_WITH_HEADER(constants.h)
 
+# gn: into ydb/public/lib/ydb_cli/commands
+
 END()
 
 RECURSE_FOR_TESTS(

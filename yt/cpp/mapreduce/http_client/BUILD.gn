@@ -1,0 +1,26 @@
+library("http_client") {
+  public_deps = [
+    # "//library/cpp/threading/future",
+    # "//yt/cpp/mapreduce/client",
+    "//yt/cpp/mapreduce/common",
+    "//yt/cpp/mapreduce/http",
+    # "//yt/cpp/mapreduce/interface",
+    "//yt/yt/core/http",
+  ]
+
+  deps = [
+    # "//library/cpp/yson/node",
+    # "//library/cpp/yt/yson_string",
+    "//yt/cpp/mapreduce/interface/logging",
+    # "//yt/cpp/mapreduce/io",
+    # "//yt/yt/core",
+    "//yt/yt/core/https",
+  ]
+
+  sources = [
+    "raw_batch_request.cpp",
+    "raw_client.cpp",
+    "raw_requests.cpp",
+    "rpc_parameters_serialization.cpp",
+  ]
+}

@@ -1,0 +1,9 @@
+library("rows") {
+  public_deps = [
+    # "//library/cpp/containers/stack_vector",
+    # "//ydb/core/scheme",
+    "//ydb/core/tablet_flat",
+  ]
+
+  sources = [ "all.cpp" ]
+}

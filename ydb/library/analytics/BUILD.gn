@@ -1,0 +1,13 @@
+library("analytics") {
+  deps = [
+    # ":protos",
+  ]
+
+  sources = [ "analytics.cpp" ]
+}
+
+protobuf_library("protos") {
+  sources = [ "protos/data.proto" ]
+
+  protoc_fatal_warnings = true
+}

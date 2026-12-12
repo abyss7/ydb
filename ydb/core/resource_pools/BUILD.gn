@@ -1,0 +1,17 @@
+library("resource_pools") {
+  public_deps = [ "//contrib/libs/protobuf" ]
+
+  deps = [
+    "//library/cpp/regex/pcre",
+    "//ydb/core/base",
+    "//ydb/library/aclib",
+  ]
+
+  sources = [
+    "regex_predicate.cpp",
+    "resource_pool_classifier_settings.cpp",
+    "resource_pool_settings.cpp",
+  ]
+
+  serialize_enum_headers = [ "resource_pool_classifier_settings.h" ]
+}

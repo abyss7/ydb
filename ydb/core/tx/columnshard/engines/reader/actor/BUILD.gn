@@ -1,0 +1,27 @@
+library("actor") {
+  public_deps = [
+    # "//library/cpp/lwtrace",
+    "//ydb/core/formats/arrow",
+    # "//ydb/core/kqp/compute_actor:events",
+    # "//ydb/core/tx/columnshard",
+    "//ydb/core/tx/columnshard/blobs_action/abstract",
+    "//ydb/core/tx/columnshard/column_fetching",
+    "//ydb/core/tx/columnshard/counters",
+    "//ydb/core/tx/columnshard/engines/reader/abstract",
+    # "//ydb/core/tx/conveyor_composite/common/config",
+    "//ydb/core/tx/tracing/usage",
+    "//ydb/library/actors/core",
+    # "//ydb/library/actors/struct_log",
+    "//ydb/library/chunks_limiter",
+  ]
+
+  deps = [
+    # "//ydb/core/kqp/compute_actor",  # peerdir only
+    "//ydb/core/tx/columnshard/engines/reader/tracing",
+    "//ydb/core/tx/columnshard/resource_subscriber",
+    # "//ydb/library/formats/arrow",
+    "//yql/essentials/core/issue",
+  ]
+
+  sources = [ "actor.cpp" ]
+}

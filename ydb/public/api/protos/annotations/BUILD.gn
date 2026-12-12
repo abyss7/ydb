@@ -1,0 +1,8 @@
+protobuf_library("annotations") {
+  sources = [
+    "sensitive.proto",
+    "validation.proto",
+  ]
+
+  protoc_fatal_warnings = true
+}

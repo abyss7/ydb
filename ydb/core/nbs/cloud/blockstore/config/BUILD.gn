@@ -1,0 +1,7 @@
+library("config") {
+  public_deps = [ "//ydb/core/nbs/cloud/blockstore/config/protos" ]
+
+  sources = [ "config.cpp" ]
+
+  serialize_enum_headers = [ "public.h" ]
+}

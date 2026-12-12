@@ -27,4 +27,6 @@ GENERATE_ENUM_SERIALIZATION(ydb_schema_query_actor.h)
 
 YQL_LAST_ABI_VERSION()
 
+# gn: move into parent
+
 END()

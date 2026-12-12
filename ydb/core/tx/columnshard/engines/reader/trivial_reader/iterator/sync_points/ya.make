@@ -15,4 +15,6 @@ PEERDIR(
     ydb/core/tx/columnshard/engines/reader/abstract
 )
 
+# gn: into ydb/core/tx/columnshard/engines/reader/trivial_reader/iterator
+
 END()

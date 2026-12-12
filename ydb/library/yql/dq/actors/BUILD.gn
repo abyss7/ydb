@@ -1,0 +1,17 @@
+library("actors") {
+  public_deps = [
+    "//ydb/library/actors/core",
+    "//ydb/library/yql/dq/actors/protos",
+    "//ydb/library/yql/public/ydb_issue",  # peerdir only
+    "//ydb/public/api/protos",
+    "//yql/essentials/core/issue",
+    "//yql/essentials/public/issue",
+    "//yql/essentials/public/issue/protos",
+    "//yql/essentials/utils",
+  ]
+
+  sources = [
+    "dq.cpp",
+    "dq_events_ids.cpp",
+  ]
+}

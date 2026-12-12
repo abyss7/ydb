@@ -1,0 +1,45 @@
+unittest_executable("ut") {
+  deps = [
+    "//contrib/libs/protobuf",
+    "//library/cpp/getopt",  # peerdir only
+    "//library/cpp/regex/pcre",  # peerdir only
+    "//library/cpp/svnversion",  # peerdir only
+    "//library/cpp/testing/unittest",
+    "//ydb/core/base",
+    "//ydb/core/blobstorage/base",
+    "//ydb/core/blobstorage/nodewarden",
+    "//ydb/core/client/scheme_cache_lib",  # peerdir only
+    "//ydb/core/driver_lib/run",
+    "//ydb/core/formats/arrow",  # peerdir only
+    "//ydb/core/grpc_services",
+    "//ydb/core/grpc_services/local_rpc",
+    "//ydb/core/protos",
+    "//ydb/core/scheme",
+    "//ydb/core/testlib/basics",
+    "//ydb/core/testlib/default",  # peerdir only
+    "//ydb/core/tx/scheme_board",
+    "//ydb/core/tx/schemeshard",
+    "//ydb/core/tx/tx_proxy:public",
+    "//ydb/public/api/protos",
+  ]
+
+  sources = [
+    "//ydb/core/grpc_services/operation_helpers_ut.cpp",
+    "//ydb/core/grpc_services/rpc_bridge_ut.cpp",
+    "//ydb/core/grpc_services/rpc_calls_ut.cpp",
+    "rpc_load_rows_ut.cpp",
+  ]
+
+  include_dirs = [ "//ydb/core/grpc_services" ]
+
+  link_select = [
+    "YqlServicePolicy=exception_policy",
+    "allocator=tcmalloc",
+    "minikql_codegen=llvm16",
+    "retro_spans=spans",
+    "topic_rpc=persqueue_v1",
+    "wasm=engine",
+    "yql_pg_runtime=pg_dummy",
+    "yql_pg_sql_translator=pg_dummy",
+  ]
+}

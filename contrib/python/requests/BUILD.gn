@@ -1,0 +1,4 @@
+python_library("requests") {
+  sources = []
+  imports = [ "//contrib/python/requests/py3" ]
+}

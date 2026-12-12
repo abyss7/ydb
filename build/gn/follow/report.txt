@@ -1,0 +1,130 @@
+==================== yamake2gn report: accepted problems
+
+ERROR: programs and tests depending on a module of no GN target (the dep is commented, the link fails):
+  ydb/core/fq/libs/wasm_services/ut //ydb/udfs/wasm/echo/contract
+  ydb/core/fq/libs/wasm_services/ut //ydb/udfs/wasm/profile/contract
+
+skipped (non-trivial):
+  library/cpp/digest/argonish/internal/proxies/avx2 SRC_C_AVX2
+  library/recipes/docker_compose unsupported Python PEERDIR: library/python/testing/recipe
+  ydb/apps/bridge_skipper/acceptance/lib unsupported Python PEERDIR: library/python/port_manager
+  ydb/apps/dstool RESOURCE, STRIP
+  ydb/core/erasure/ut SET
+  ydb/core/external_sources/hive_metastore/ut NO_CHECK_IMPORTS
+  ydb/core/external_sources/s3/ut NO_CHECK_IMPORTS,SET
+  ydb/core/kqp/tests/kikimr_tpch ELSE,ELSEIF,ENDIF,IF,SET
+  ydb/core/tx/columnshard/tools/visualize_portions unsupported Python PEERDIR: contrib/python/matplotlib
+  ydb/library/actors/interconnect/ut_huge_cluster MESSAGE
+  ydb/library/benchmarks/gen_queries RESOURCE
+  ydb/library/wasm/unittests/clock_fixture BUILD_ONLY_IF,DLL
+  ydb/library/yql/dq/comp_nodes/ut/join_perf/bin TAG
+  ydb/library/yql/providers/generic/connector/tests/utils/clients unsupported Python PEERDIR: contrib/python/pg8000
+  ydb/library/yql/providers/generic/connector/tests/utils/scenario unsupported Python PEERDIR: contrib/python/clickhouse-connect
+  ydb/library/yql/tools/solomon_emulator/bin unsupported Python PEERDIR: ydb/library/yql/tools/solomon_emulator/lib
+  ydb/library/yql/tools/solomon_emulator/client unsupported Python PEERDIR: contrib/python/retry
+  ydb/library/yql/tools/solomon_emulator/lib unsupported Python PEERDIR: library/python/monlib
+  ydb/library/yql/tools/solomon_emulator/recipe unsupported Python PEERDIR: library/python/port_manager
+  ydb/library/yql/tools/solomon_emulator/testing unsupported PY_SRCS namespace
+  ydb/public/tools/federation_discovery_recipe unsupported Python PEERDIR: library/python/port_manager
+  ydb/public/tools/federation_recipe DEPENDS, SRCDIR
+  ydb/public/tools/lib/cmds unsupported Python PEERDIR: library/python/testing/recipe
+  ydb/public/tools/local_ydb unsupported Python PEERDIR: ydb/public/tools/lib/cmds
+  ydb/public/tools/ydb_recipe FILES, SRCDIR
+  ydb/services/udf_store/wasm/async_runtime/fixture BUILD_ONLY_IF,DLL,EXPORT_ALL_DYNAMIC_SYMBOLS,LD_PLUGIN
+  ydb/tests/datashard/lib unsupported Python PEERDIR: ydb/tests/library
+  ydb/tests/fq/generic/utils unsupported Python PEERDIR: library/python/testing/yatest_common
+  ydb/tests/fq/streaming_common unsupported Python PEERDIR: library/python/testing/yatest_common
+  ydb/tests/fq/streaming_common/iam_grpc_emulator/recipe unsupported Python PEERDIR: library/python/port_manager
+  ydb/tests/fq/streaming_common/vm_metadata_emulator/recipe unsupported Python PEERDIR: library/python/port_manager
+  ydb/tests/fq/tools unsupported Python PEERDIR: yql/essentials/tests/common/test_framework
+  ydb/tests/functional/sdk/cpp/path_aliasing ELSE,ELSEIF,ENDIF,IF,SET
+  ydb/tests/functional/sdk/cpp/path_aliasing/recipe unsupported Python PEERDIR: library/python/testing/recipe
+  ydb/tests/functional/sdk/cpp/relative_database ELSE,ELSEIF,ENDIF,IF,SET
+  ydb/tests/functional/sdk/cpp/relative_database/recipe unsupported Python PEERDIR: library/python/testing/recipe
+  ydb/tests/functional/secrets/lib unsupported Python PEERDIR: ydb/tests/library/fixtures
+  ydb/tests/functional/security/lib unsupported Python PEERDIR: ydb/tests/library
+  ydb/tests/functional/security/oidc/recipe unsupported Python PEERDIR: contrib/python/cryptography
+  ydb/tests/functional/snapshot_retention_with_load/runner unsupported Python PEERDIR: ydb/tests/library/snapshot_retention/workload
+  ydb/tests/functional/tpc/lib unsupported Python PEERDIR: ydb/tests/library
+  ydb/tests/functional/udf_store/examples/add BUILD_ONLY_IF,DLL,LD_PLUGIN,NO_LIBC,NO_RUNTIME,STRIP
+  ydb/tests/functional/udf_store/examples/ctx BUILD_ONLY_IF,DLL,EXPORT_ALL_DYNAMIC_SYMBOLS,LD_PLUGIN,STRIP
+  ydb/tests/functional/udf_store/examples/helpers BUILD_ONLY_IF,DLL,LD_PLUGIN,NO_LIBC,NO_RUNTIME,STRIP
+  ydb/tests/functional/udf_store/examples/md5 BUILD_ONLY_IF,DLL,EXPORT_ALL_DYNAMIC_SYMBOLS,LD_PLUGIN,STRIP
+  ydb/tests/functional/udf_store/examples/oob BUILD_ONLY_IF,DLL,EXPORT_ALL_DYNAMIC_SYMBOLS,LD_PLUGIN
+  ydb/tests/functional/udf_store/examples/prefix BUILD_ONLY_IF,DLL,EXPORT_ALL_DYNAMIC_SYMBOLS,LD_PLUGIN,STRIP
+  ydb/tests/functional/udf_store/examples/sdk BUILD_ONLY_IF,DLL,EXPORT_ALL_DYNAMIC_SYMBOLS,NO_LIBC,NO_RUNTIME,WHOLE_ARCHIVE
+  ydb/tests/functional/udf_store/examples/throw BUILD_ONLY_IF,DLL,EXPORT_ALL_DYNAMIC_SYMBOLS,LD_PLUGIN
+  ydb/tests/functional/udf_store/examples/with_helpers BUILD_ONLY_IF,DLL,EXPORT_ALL_DYNAMIC_SYMBOLS,LD_PLUGIN,STRIP
+  ydb/tests/functional/udf_store/upload_udf DEPENDS, NO_CHECK_IMPORTS
+  ydb/tests/functional/ydb_cli/ai_interactive DECLARE_IN_DIRS,RUN_PROGRAM
+  ydb/tests/functional/ydb_cli/benchmarks unsupported Python PEERDIR: ydb/tests/functional/ydb_cli/benchmarks/impl
+  ydb/tests/functional/ydb_cli/benchmarks/impl unsupported Python PEERDIR: contrib/python/pexpect
+  ydb/tests/library unsupported Python PEERDIR: contrib/python/PyHamcrest
+  ydb/tests/library/compatibility unsupported Python PEERDIR: ydb/tests/library/fixtures
+  ydb/tests/library/compatibility/binaries/downloader unsupported Python PEERDIR: contrib/python/boto3
+  ydb/tests/library/logbroker_federation unsupported Python PEERDIR: library/python/port_manager
+  ydb/tests/library/sqs unsupported Python PEERDIR: ydb/tests/oss/ydb_sdk_import
+  ydb/tests/library/sqs_topic unsupported Python PEERDIR: contrib/python/boto3
+  ydb/tests/library/stability unsupported Python PEERDIR: ydb/tests/library
+  ydb/tests/olap/common unsupported Python PEERDIR: contrib/python/boto3
+  ydb/tests/olap/docs/generator unsupported Python PEERDIR: ydb/tests/olap/scenario/helpers
+  ydb/tests/olap/lib unsupported Python PEERDIR: contrib/python/allure-pytest
+  ydb/tests/olap/load/fill_tables unsupported Python PEERDIR: ydb/tests/olap/lib
+  ydb/tests/oss/canonical unsupported Python PEERDIR: library/python/testing/yatest_common
+  ydb/tests/oss/launch FILES
+  ydb/tests/oss/ydb_sdk_import unsupported Python PEERDIR: contrib/python/PyJWT
+  ydb/tests/sql/lib unsupported Python PEERDIR: ydb/tests/library
+  ydb/tests/stability/nemesis DEPENDS
+  ydb/tests/stability/tool BUNDLE, DATA, DEPENDS, RESOURCE
+  ydb/tests/stress/federated_queries unsupported Python PEERDIR: ydb/tests/stress/federated_queries/workload
+  ydb/tests/stress/fulltext_workload unsupported Python PEERDIR: ydb/tests/stress/fulltext_workload/workload
+  ydb/tests/stress/kafka unsupported Python PEERDIR: ydb/tests/stress/kafka/workload
+  ydb/tests/stress/kafka_serverless unsupported Python PEERDIR: ydb/tests/stress/kafka_serverless/workload
+  ydb/tests/stress/kv unsupported Python PEERDIR: ydb/tests/stress/kv/workload
+  ydb/tests/stress/log unsupported Python PEERDIR: ydb/tests/stress/log/workload
+  ydb/tests/stress/mixedpy unsupported Python PEERDIR: ydb/tests/stress/mixedpy/workload
+  ydb/tests/stress/nfs_backups unsupported Python PEERDIR: ydb/tests/stress/nfs_backups/workload
+  ydb/tests/stress/olap_workload unsupported Python PEERDIR: ydb/tests/stress/olap_workload/workload
+  ydb/tests/stress/oltp_workload unsupported Python PEERDIR: ydb/tests/stress/oltp_workload/workload
+  ydb/tests/stress/reconfig_state_storage_workload unsupported Python PEERDIR: contrib/python/PyHamcrest/py3
+  ydb/tests/stress/remove_storage_groups unsupported Python PEERDIR: ydb/tests/stress/remove_storage_groups/workload
+  ydb/tests/stress/result_set_format unsupported Python PEERDIR: ydb/tests/stress/result_set_format/workload
+  ydb/tests/stress/s3_backups unsupported Python PEERDIR: ydb/tests/stress/s3_backups/workload
+  ydb/tests/stress/scheme_board/pile_promotion unsupported Python PEERDIR: contrib/python/PyHamcrest/py3
+  ydb/tests/stress/simple_queue unsupported Python PEERDIR: ydb/tests/stress/simple_queue/workload
+  ydb/tests/stress/sqs_topic unsupported Python PEERDIR: ydb/tests/stress/sqs_topic/workload
+  ydb/tests/stress/statistics_workload unsupported Python PEERDIR: ydb/tests/stress/statistics_workload/workload
+  ydb/tests/stress/streaming unsupported Python PEERDIR: ydb/tests/stress/streaming/workload
+  ydb/tests/stress/system_tablet_backup unsupported Python PEERDIR: ydb/tests/stress/system_tablet_backup/workload
+  ydb/tests/stress/testshard_workload unsupported Python PEERDIR: ydb/tests/stress/testshard_workload/workload
+  ydb/tests/stress/topic unsupported Python PEERDIR: ydb/tests/stress/topic/workload
+  ydb/tests/stress/topic_kafka unsupported Python PEERDIR: ydb/tests/stress/topic_kafka/workload
+  ydb/tests/stress/tpcc unsupported Python PEERDIR: ydb/tests/stress/tpcc/workload
+  ydb/tests/stress/transfer unsupported Python PEERDIR: ydb/tests/stress/transfer/workload
+  ydb/tests/stress/vector_workload unsupported Python PEERDIR: ydb/tests/stress/vector_workload/workload
+  ydb/tests/supp unsupported Python PEERDIR: library/python/testing/recipe
+  ydb/tests/tools/canondata_sync unsupported Python PEERDIR: ydb/tests/tools/canondata_sync/lib
+  ydb/tests/tools/fq_runner unsupported Python PEERDIR: library/python/port_manager
+  ydb/tests/tools/kqprun/recipe RESOURCE
+  ydb/tests/tools/local_cluster unsupported Python PEERDIR: ydb/tests/library
+  ydb/tests/tools/mdb_mock unsupported Python PEERDIR: library/python/testing/recipe
+  ydb/tests/tools/nemesis/driver unsupported Python PEERDIR: ydb/tests/library
+  ydb/tests/tools/nemesis/library unsupported Python PEERDIR: contrib/python/Flask
+  ydb/tests/tools/s3_recipe FILES
+  ydb/tests/tools/token_accessor_mock unsupported Python PEERDIR: library/python/testing/recipe
+  ydb/tests/tools/ydb_serializable unsupported Python PEERDIR: ydb/tests/tools/ydb_serializable/lib
+  ydb/tests/tools/ydb_serializable/replay unsupported Python PEERDIR: ydb/tests/tools/ydb_serializable/lib
+  ydb/tools/cfg unsupported Python PEERDIR: contrib/python/jsonschema
+  ydb/tools/cfg/bin unsupported Python PEERDIR: ydb/tools/cfg
+  ydb/tools/mnc/agent unsupported Python PEERDIR: ydb/tools/mnc/lib
+  ydb/tools/mnc/cli unsupported Python PEERDIR: contrib/python/rich
+  ydb/tools/mnc/lib unsupported Python PEERDIR: contrib/python/rich
+  ydb/tools/mnc/viewer unsupported Python PEERDIR: contrib/python/rich
+  ydb/tools/query_replay SET
+  ydb/tools/query_replay_yt SET
+  ydb/tools/ydb_bench BUNDLE, RESOURCE, RESOURCE<ydb_bench/build_type=${BUILD_TYPE}>, RUN_PROGRAM
+  ydb/tools/ydbd_slice RESOURCE
+  ydb/tools/ydbd_slice/bin unsupported Python PEERDIR: ydb/tools/ydbd_slice
+  ydb/udfs/wasm/echo/contract RUN_PYTHON3,SET
+  ydb/udfs/wasm/profile/contract RUN_PYTHON3,SET
+  yql/essentials/udfs/common/math/ir LLVM_BC,USE_LLVM_BC16

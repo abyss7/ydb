@@ -1,0 +1,17 @@
+protobuf_library("protos") {
+  public_deps = [ "//library/cpp/lwtrace/protos" ]
+
+  sources = [
+    "error.proto",
+    "media.proto",
+    "request_source.proto",
+    "trace.proto",
+  ]
+
+  extra_plugins = [
+    {
+      name = "validation"
+      target = "//ydb/public/lib/validation"
+    },
+  ]
+}

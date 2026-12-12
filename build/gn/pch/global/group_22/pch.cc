@@ -1,0 +1,16 @@
+#pragma once
+#include <__stddef_ptrdiff_t.h>
+#include "contrib/libs/protobuf/src/google/protobuf/any.pb.h"
+#include "contrib/libs/protobuf/src/google/protobuf/empty.pb.h"
+#include "library/cpp/getopt/small/formatted_output.h"
+#include "library/cpp/getopt/small/last_getopt_opts.h"
+#include "library/cpp/protobuf/json/json2proto.h"
+#include "ydb/core/cms/logger.h"
+#include "ydb/core/base/statestorage_impl.h"
+#include "yql/essentials/public/issue/yql_issue.h"
+#include "ydb/core/tablet/tablet_counters_protobuf.h"
+#include "ydb/library/fyamlcpp/fyamlcpp.h"
+#include "ydb/core/scheme/scheme_tabledefs.h"
+#include "ydb/core/blobstorage/pdisk/blobstorage_pdisk_defs.h"
+#include "ydb/core/cms/audit_log.h"
+#include "ydb/core/base/tablet_pipe.h"

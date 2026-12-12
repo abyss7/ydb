@@ -14,6 +14,8 @@ PEERDIR(
     ydb/core/sys_view/common
 )
 
+# gn: peerdir ydb/core/mind:tenant_node_enumeration
+
 END()
 
 RECURSE_FOR_TESTS(

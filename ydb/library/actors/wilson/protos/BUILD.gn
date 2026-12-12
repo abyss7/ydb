@@ -1,0 +1,5 @@
+group("protos") {
+  deps = [
+    # "//contrib/proto/opentelemetry",  # peerdir only
+  ]
+}

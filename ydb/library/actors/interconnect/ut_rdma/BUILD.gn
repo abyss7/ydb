@@ -1,0 +1,32 @@
+gtest_executable("ut_rdma") {
+  deps = [
+    "//library/cpp/monlib/dynamic_counters",
+    "//library/cpp/testing/gtest",
+    "//ydb/library/actors/core",
+    "//ydb/library/actors/interconnect",
+    "//ydb/library/actors/interconnect/rdma",
+    "//ydb/library/actors/interconnect/rdma/cq_actor",
+    "//ydb/library/actors/interconnect/rdma/ut/utils",
+    "//ydb/library/actors/interconnect/ut/lib",
+    "//ydb/library/actors/interconnect/ut/protos",
+    "//ydb/library/actors/testlib",
+  ]
+
+  sources = [
+    "port_manager.cpp",
+    "rdma_send_receive_ut.cpp",
+    "rdma_xdc_ut.cpp",
+    "sync_actor_ut.cpp",
+  ]
+
+  link_select = [
+    "YqlServicePolicy=stub",
+    "allocator=tcmalloc",
+    "minikql_codegen=no_llvm",
+    "retro_spans=spans",
+    "topic_rpc=persqueue_v1",
+    "wasm=wasm_default",
+    "yql_pg_runtime=pg_dummy",
+    "yql_pg_sql_translator=pg_dummy",
+  ]
+}

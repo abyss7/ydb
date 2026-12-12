@@ -1,0 +1,16 @@
+library("retry") {
+  public_deps = [
+    # "//library/cpp/threading/future",
+    "//ydb/public/sdk/cpp/src/client/impl/observability",
+    "//ydb/public/sdk/cpp/src/client/types/status",
+    "//ydb/public/sdk/cpp/src/client/value",
+    # "//ydb/public/sdk/cpp/src/library/time",
+  ]
+
+  deps = [ "//ydb/public/api/protos" ]
+
+  sources = [
+    "bulk_upsert_retry_state.cpp",
+    "retry.cpp",
+  ]
+}

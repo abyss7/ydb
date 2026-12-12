@@ -40,6 +40,8 @@ PEERDIR(
 
 YQL_LAST_ABI_VERSION()
 
+# gn: into ydb/core/fq/libs/control_plane_storage
+
 END()
 
 RECURSE_FOR_TESTS(

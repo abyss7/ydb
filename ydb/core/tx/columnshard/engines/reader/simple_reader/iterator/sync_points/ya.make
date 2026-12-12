@@ -13,4 +13,6 @@ PEERDIR(
     ydb/core/tx/columnshard/counters
 )
 
+# gn: into ydb/core/tx/columnshard/engines/reader/simple_reader/iterator
+
 END()

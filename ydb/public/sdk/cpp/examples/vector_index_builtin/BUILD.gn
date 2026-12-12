@@ -1,0 +1,17 @@
+linked_executable("vector_index_builtin") {
+  deps = [
+    "//library/cpp/getopt",
+    "//ydb/public/sdk/cpp/src/client/driver",
+    "//ydb/public/sdk/cpp/src/client/helpers",
+    "//ydb/public/sdk/cpp/src/client/query",
+    "//ydb/public/sdk/cpp/src/client/table",
+    "//ydb/public/sdk/cpp/src/client/value",
+  ]
+
+  sources = [
+    "main.cpp",
+    "vector_index.cpp",
+  ]
+
+  link_select = [ "allocator=tcmalloc" ]
+}

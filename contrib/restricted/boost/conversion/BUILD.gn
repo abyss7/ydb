@@ -1,0 +1,11 @@
+config("public_config") {
+    include_dirs = [ "include" ]
+}
+
+contrib_library("conversion") {
+    public_deps = [
+        "//contrib/restricted/boost/smart_ptr",
+    ]
+
+    public_configs = [ ":public_config" ]
+}

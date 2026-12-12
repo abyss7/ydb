@@ -15,6 +15,8 @@ PEERDIR(
     ydb/core/sys_view/service
 )
 
+# gn: move into parent
+
 END()
 
 RECURSE_FOR_TESTS(

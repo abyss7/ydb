@@ -10,6 +10,8 @@ SRCS(
     cache_block.cpp
 )
 
+# gn: into ydb/core/blobstorage/vdisk/hulldb
+
 END()
 
 RECURSE_FOR_TESTS(

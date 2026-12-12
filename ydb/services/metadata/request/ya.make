@@ -3,7 +3,7 @@ YQL_LIBRARY()
 SRCS(
     request_actor.cpp
     request_actor_cb.cpp
-    config.cpp
+    config.cpp  # gn: config
     common.cpp
 )
 
@@ -15,5 +15,8 @@ PEERDIR(
     ydb/core/grpc_services
     ydb/public/api/protos
 )
+
+# gn: config headers config.h
+# gn: interface headers common.h request_actor.h request_actor_cb.h
 
 END()

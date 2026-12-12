@@ -6,7 +6,7 @@ ADDINCL(
 
 SRCS(
     auto_config_initializer.cpp
-    config.cpp
+    config.cpp  # gn: config
     config.h
     config_helpers.cpp
     config_parser.cpp
@@ -17,7 +17,7 @@ SRCS(
     kikimr_services_initializers.cpp
     kikimr_services_initializers.h
     main.h
-    main.cpp
+    main.cpp  # gn: main
     run.cpp
     run.h
     service_initializer.cpp
@@ -67,7 +67,7 @@ PEERDIR(
     ydb/core/grpc_services
     ydb/core/grpc_services/base
     ydb/core/health_check
-    ydb/core/http_proxy
+    ydb/core/http_proxy  # gn: :auth_factory
     ydb/core/jaeger_tracing
     ydb/core/kafka_proxy
     ydb/core/kesus/proxy
@@ -229,6 +229,11 @@ IF (NOT OS_WINDOWS)
 ENDIF()
 
 YQL_LAST_ABI_VERSION()
+
+# gn: anti-cycle facade
+# gn: config headers config.h
+# gn: main headers main.h
+# gn: main peerdir ydb/core/driver_lib/run:config
 
 END()
 

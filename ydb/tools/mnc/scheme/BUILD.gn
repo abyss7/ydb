@@ -1,0 +1,10 @@
+python_library("scheme") {
+  library_name = "ydb.tools.mnc.scheme"
+  sources = [
+    "__init__.py",
+    "agent.py",
+    "common.py",
+    "mnc.py",
+    "multinode.py",
+  ]
+}

@@ -1,6 +1,7 @@
 YQL_LIBRARY()
 
 SRCS(
+    schema_ttl.cpp  # gn: into ydb/core/tx/schemeshard
     schema.cpp
     update.cpp
 )

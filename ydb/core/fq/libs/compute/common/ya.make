@@ -25,6 +25,8 @@ PEERDIR(
 
 YQL_LAST_ABI_VERSION()
 
+# gn: peerdir ydb/library/plan2svg
+
 END()
 
 RECURSE_FOR_TESTS(

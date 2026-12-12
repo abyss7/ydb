@@ -42,9 +42,9 @@ SRCS(
     get_group.cpp
     grouper.cpp
     grouper.h
-    group_layout_checker.cpp
+    group_layout_checker.cpp  # gn: group_mapper
     group_layout_checker.h
-    group_mapper.cpp
+    group_mapper.cpp  # gn: group_mapper
     group_mapper.h
     group_metrics_exchange.cpp
     impl.h
@@ -77,7 +77,7 @@ SRCS(
     sys_view.cpp
     sys_view.h
     table_merger.h
-    types.cpp
+    types.cpp  # gn: group_mapper
     types.h
     update_group_latencies.cpp
     update_last_seen_ready.cpp
@@ -104,6 +104,8 @@ PEERDIR(
     ydb/core/tablet_flat
     ydb/core/tx/tx_proxy
 )
+
+# gn: group_mapper headers diff.h group_geometry_info.h group_layout_checker.h group_mapper.h mood.h scheme.h types.h
 
 END()
 

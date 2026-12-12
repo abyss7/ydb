@@ -1,0 +1,13 @@
+python_library("node_broker__modules") {
+  library_name = "ydb.tests.stress.node_broker"
+  sources = [ "__main__.py" ]
+  imports = [
+    "//ydb/tests/stress/common",
+    "//ydb/tests/stress/node_broker/workload",
+  ]
+}
+
+python_binary("node_broker") {
+  imports = [ ":node_broker__modules" ]
+  entry_point = "ydb.tests.stress.node_broker.__main__"
+}

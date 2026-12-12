@@ -46,4 +46,6 @@ RESOURCE(
     ydb/core/kqp/tests/tpch/lib/data/queries/22_Global_Sales_Opportunity_Query.sql          22.sql
 )
 
+# gn: move into parent
+
 END()

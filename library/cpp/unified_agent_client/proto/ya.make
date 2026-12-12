@@ -10,4 +10,6 @@ SRCS(
 
 GENERATE_ENUM_SERIALIZATION(unified_agent.pb.h)
 
+# gn: move into parent
+
 END()

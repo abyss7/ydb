@@ -1,0 +1,9 @@
+protobuf_library("proto") {
+  public_deps = [ "//yql/essentials/providers/common/proto" ]
+
+  sources = [
+    "pq.proto",
+    "solomon.proto",
+    "yt.proto",
+  ]
+}

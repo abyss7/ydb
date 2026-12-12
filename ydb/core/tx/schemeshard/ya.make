@@ -94,6 +94,7 @@ RECURSE_FOR_TESTS(
 YQL_LIBRARY()
 
 SRCS(
+    find_subdomain_path_id_actor.cpp  # gn: find_subdomain_path_id
     defs.h
     operation_queue_timer.h
     schemeshard.cpp

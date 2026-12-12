@@ -11,4 +11,6 @@ PEERDIR(
 
 GENERATE_ENUM_SERIALIZATION_WITH_HEADER(mixed.h)
 
+# gn: move into parent
+
 END()

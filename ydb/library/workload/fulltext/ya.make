@@ -19,4 +19,6 @@ PEERDIR(
     ydb/public/sdk/cpp/src/client/types/status
 )
 
+# gn: into ydb/public/lib/ydb_cli/commands
+
 END()

@@ -3,7 +3,7 @@ LIBRARY()
 SRCS(
     manager.cpp
     collector.cpp
-    constructor.cpp
+    constructor.cpp  # gn: constructor
 )
 
 PEERDIR(
@@ -11,5 +11,7 @@ PEERDIR(
     ydb/core/tx/columnshard/engines/reader/tracing
     ydb/core/protos
 )
+
+# gn: constructor headers constructor.h
 
 END()

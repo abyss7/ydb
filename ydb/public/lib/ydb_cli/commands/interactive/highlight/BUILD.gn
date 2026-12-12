@@ -1,0 +1,14 @@
+library("highlight") {
+  public_deps = [
+    "//contrib/libs/ftxui",
+    "//contrib/restricted/patched/replxx",
+    "//ydb/public/lib/ydb_cli/commands/interactive/highlight/color",
+  ]
+
+  deps = [
+    "//ydb/public/lib/ydb_cli/common",
+    "//yql/essentials/sql/v1/highlight",
+  ]
+
+  sources = [ "yql_highlighter.cpp" ]
+}

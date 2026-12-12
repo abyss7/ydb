@@ -1,6 +1,7 @@
 YQL_LIBRARY()
 
 SRCS(
+    partition_chooser.cpp  # gn: partition_chooser
     metadata_initializers.cpp
     partition_chooser_impl.cpp
     source_id_encoding.cpp
@@ -21,6 +22,10 @@ PEERDIR(
     ydb/public/lib/deprecated/kicli
     ydb/public/sdk/cpp/src/client/params
 )
+
+# gn: partition_chooser headers partition_chooser.h partition_chooser_impl.h
+# gn: peerdir ydb/services/metadata/initializer
+# gn: partition_chooser peerdir ydb/core/persqueue/public:utils
 
 END()
 

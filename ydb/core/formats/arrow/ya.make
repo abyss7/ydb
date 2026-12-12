@@ -26,6 +26,8 @@ SRCS(
     special_keys.cpp
 )
 
+# gn: peerdir yql/essentials/public/issue/protos
+
 END()
 
 RECURSE(

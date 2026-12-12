@@ -20,4 +20,6 @@ PEERDIR(
     ydb/core/tx/columnshard/engines/scheme
 )
 
+# gn: move into parent
+
 END()

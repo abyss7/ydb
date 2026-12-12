@@ -16,4 +16,6 @@ PEERDIR(
     ydb/core/tx/columnshard/tracing
 )
 
+# gn: into ydb/core/tx/columnshard
+
 END()

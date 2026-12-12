@@ -21,6 +21,8 @@ PEERDIR(
 
 SET(IDE_FOLDER "util")
 
+# gn: move into parent
+
 END()
 
 NEED_CHECK()

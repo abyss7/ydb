@@ -1,0 +1,26 @@
+python_cython_extension("_helpers_c") {
+    source = "propcache/_helpers_c.pyx"
+    module_name = "propcache._helpers_c"
+    cython_include_dirs = [ "." ]
+    cython_language = "c"
+}
+
+python_library("propcache") {
+    sources = [
+        "propcache/__init__.py",
+        "propcache/_helpers.py",
+        "propcache/_helpers_py.py",
+        "propcache/api.py",
+    ]
+    deps = [ ":_helpers_c" ]
+    resource_files = [
+        {
+            prefix = "contrib/python/propcache/"
+            files = [
+                ".dist-info/METADATA",
+                ".dist-info/top_level.txt",
+                "propcache/py.typed",
+            ]
+        },
+    ]
+}

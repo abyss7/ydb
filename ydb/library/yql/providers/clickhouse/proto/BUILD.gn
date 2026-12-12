@@ -1,0 +1,8 @@
+protobuf_library("proto") {
+  sources = [
+    "range.proto",
+    "source.proto",
+  ]
+
+  protoc_fatal_warnings = true
+}

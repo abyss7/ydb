@@ -12,7 +12,7 @@ SRCS(
     column_engine_logs.cpp
     column_engine.cpp
     db_wrapper.cpp
-    filter.cpp
+    filter.cpp  # gn: filter
     defs.cpp
     snapshot_holders.cpp
 )
@@ -34,8 +34,8 @@ PEERDIR(
     ydb/core/tx/columnshard/engines/portions
     ydb/core/tx/columnshard/engines/predicate
     ydb/core/tx/columnshard/engines/protos
-    ydb/core/tx/columnshard/engines/reader
-    ydb/core/tx/columnshard/engines/storage
+    ydb/core/tx/columnshard/engines/reader  # gn: plugin
+    ydb/core/tx/columnshard/engines/storage  # gn: plugin
     ydb/core/tx/columnshard/tracing
     ydb/core/tx/program
 
@@ -44,5 +44,8 @@ PEERDIR(
 )
 
 YQL_LAST_ABI_VERSION()
+
+# gn: filter headers filter.h
+# gn: peerdir ydb/core/tx/columnshard:background_controller
 
 END()

@@ -16,4 +16,6 @@ PEERDIR(
     ydb/public/lib/ydb_cli/common
 )
 
+# gn: move into parent
+
 END()

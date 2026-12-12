@@ -1,0 +1,13 @@
+library("lib") {
+  public_deps = [
+    "//library/cpp/ipmath",
+    "//library/cpp/ipv6_address",
+    "//yql/essentials/core/langver",
+    "//yql/essentials/public/langver",
+    "//yql/essentials/public/udf",
+  ]
+
+  sources = [ "ip_base_udf.cpp" ]
+
+  yql_abi_version = "2.43.0"
+}

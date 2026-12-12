@@ -1,0 +1,15 @@
+library("tracing") {
+  public_deps = [
+    "//library/cpp/lwtrace",
+    "//ydb/core/tx/data_events",
+  ]
+
+  deps = [
+    # "//ydb/library/actors/core",
+  ]
+
+  sources = [
+    "probes.cpp",
+    "write_orbit.cpp",
+  ]
+}

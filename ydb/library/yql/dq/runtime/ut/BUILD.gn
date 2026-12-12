@@ -1,0 +1,35 @@
+unittest_executable("ut") {
+  deps = [
+    "//contrib/libs/apache/arrow",
+    "//library/cpp/testing/unittest",
+    "//library/cpp/threading/local_executor",  # peerdir only
+    "//ydb/library/yql/dq/runtime",
+    "//ydb/library/yverify_stream",
+    "//yql/essentials/minikql",
+    "//yql/essentials/minikql/computation",
+    "//yql/essentials/public/udf",
+    "//yql/essentials/public/udf/arrow",
+    "//yql/essentials/public/udf/service/exception_policy",  # peerdir only
+    "//yql/essentials/sql/pg_dummy",  # peerdir only
+  ]
+
+  sources = [
+    "//ydb/library/yql/dq/runtime/dq_arrow_helpers_ut.cpp",
+    "//ydb/library/yql/dq/runtime/dq_input_ready_ut.cpp",
+    "//ydb/library/yql/dq/runtime/dq_output_channel_ut.cpp",
+    "ut_helper.cpp",
+  ]
+
+  include_dirs = [ "//ydb/library/yql/dq/runtime" ]
+
+  link_select = [
+    "YqlServicePolicy=exception_policy",
+    "allocator=tcmalloc",
+    "minikql_codegen=llvm16",
+    "retro_spans=spans",
+    "topic_rpc=persqueue_v1",
+    "wasm=wasm_default",
+    "yql_pg_runtime=pg_dummy",
+    "yql_pg_sql_translator=pg_dummy",
+  ]
+}

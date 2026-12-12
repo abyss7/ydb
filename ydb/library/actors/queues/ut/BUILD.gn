@@ -1,0 +1,19 @@
+unittest_executable("ut") {
+  deps = [
+    "//library/cpp/testing/unittest",
+    "//ydb/library/actors/queues/observer",  # peerdir only
+  ]
+
+  sources = [
+    "//ydb/library/actors/queues/mpmc_bitmap_buffer_ut.cpp",
+    "//ydb/library/actors/queues/mpmc_ring_queue_ut_multi_threads.cpp",
+    "//ydb/library/actors/queues/mpmc_ring_queue_ut_single_thread.cpp",
+    "//ydb/library/actors/queues/mpmc_ring_queue_v1_ut_single_thread.cpp",
+    "//ydb/library/actors/queues/mpmc_ring_queue_v3_ut_multi_threads.cpp",
+    "//ydb/library/actors/queues/mpmc_ring_queue_v3_ut_single_thread.cpp",
+  ]
+
+  include_dirs = [ "//ydb/library/actors/queues" ]
+
+  link_select = [ "allocator=tcmalloc" ]
+}

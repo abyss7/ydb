@@ -84,6 +84,8 @@ PEERDIR(
 
 YQL_LAST_ABI_VERSION()
 
+# gn: auth_factory headers auth_factory.h
+
 END()
 
 RECURSE(

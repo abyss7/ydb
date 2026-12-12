@@ -14,4 +14,6 @@ PEERDIR(
     ydb/public/sdk/cpp/src/client/query
 )
 
+# gn: move into parent
+
 END()

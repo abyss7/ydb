@@ -1,0 +1,13 @@
+python_library("show_create_table__modules") {
+  library_name = "ydb.tests.stress.show_create.table"
+  sources = [ "__main__.py" ]
+  imports = [
+    "//ydb/tests/stress/common",
+    "//ydb/tests/stress/show_create/table/workload",
+  ]
+}
+
+python_binary("show_create_table") {
+  imports = [ ":show_create_table__modules" ]
+  entry_point = "ydb.tests.stress.show_create.table.__main__"
+}

@@ -9,4 +9,6 @@ PEERDIR(
     ydb/core/security/certificate_check/test_utils
 )
 
+# gn: move into parent
+
 END()

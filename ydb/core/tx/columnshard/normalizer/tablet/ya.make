@@ -14,4 +14,6 @@ PEERDIR(
     ydb/core/tx/columnshard/blobs_action
 )
 
+# gn: move into parent
+
 END()

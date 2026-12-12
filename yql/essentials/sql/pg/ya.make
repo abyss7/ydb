@@ -36,6 +36,8 @@ CFLAGS(
 )
 ENDIF()
 
+# gn: peerdir yql/essentials/core/cbo
+
 END()
 
 RECURSE_FOR_TESTS(

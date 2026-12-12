@@ -93,6 +93,8 @@ PEERDIR(
 
 YQL_LAST_ABI_VERSION()
 
+# gn: peerdir ydb/core/fq/libs/control_plane_config:service_id
+
 END()
 
 RECURSE_FOR_TESTS(

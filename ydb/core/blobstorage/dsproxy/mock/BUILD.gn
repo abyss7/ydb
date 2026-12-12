@@ -1,0 +1,16 @@
+library("mock") {
+  public_deps = [
+    "//ydb/core/base",
+    # "//ydb/core/blobstorage",
+    # "//ydb/core/blobstorage/pdisk",
+    "//ydb/core/protos",
+  ]
+
+  deps = [
+    # "//ydb/core/blobstorage/dsproxy",
+    # "//ydb/core/blobstorage/vdisk/common",
+    # "//ydb/core/util",
+  ]
+
+  sources = [ "dsproxy_mock.cpp" ]
+}

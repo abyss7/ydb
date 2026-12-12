@@ -1,0 +1,62 @@
+unittest_executable("ut") {
+  deps = [
+    "//library/cpp/string_utils/base64",
+    "//library/cpp/testing/unittest",
+    "//library/cpp/yson/node",
+    "//ydb/core/base",
+    "//ydb/core/kqp/common/events",
+    "//ydb/core/kqp/common/simple",
+    "//ydb/core/kqp/executer_actor",
+    "//ydb/core/kqp/node_service",
+    "//ydb/core/kqp/ut/common",
+    "//ydb/core/persqueue/ut/common",  # peerdir only
+    "//ydb/core/persqueue/ut/common:pq_ut_common",
+    "//ydb/core/protos",
+    "//ydb/core/sys_view",  # peerdir only
+    "//ydb/core/sys_view/common",
+    "//ydb/core/sys_view/service",
+    "//ydb/core/testlib",
+    "//ydb/core/testlib/pg",  # peerdir only
+    "//ydb/core/tx/scheme_cache",
+    "//ydb/core/wrappers",
+    "//ydb/core/ydb_convert",
+    "//ydb/library/actors/core",
+    "//ydb/library/testlib/common",
+    "//ydb/public/lib/ydb_cli/dump/util",
+    "//ydb/public/sdk/cpp/src/client/draft",
+    "//ydb/public/sdk/cpp/src/client/query",
+    "//ydb/public/sdk/cpp/src/client/result",
+    "//ydb/public/sdk/cpp/src/client/scheme",
+    "//ydb/public/sdk/cpp/src/client/table",
+    "//ydb/public/sdk/cpp/src/client/topic",
+    "//ydb/public/sdk/cpp/src/client/value",
+    "//yql/essentials/sql/v1/lexer",
+    "//yql/essentials/sql/v1/lexer/antlr4",
+  ]
+
+  sources = [
+    "//ydb/core/sys_view/ut_auth.cpp",
+    "//ydb/core/sys_view/ut_common.cpp",
+    "//ydb/core/sys_view/ut_counters.cpp",
+    "//ydb/core/sys_view/ut_kqp.cpp",
+    "//ydb/core/sys_view/ut_labeled.cpp",
+    "//ydb/core/sys_view/ut_registry.cpp",
+    "//ydb/core/sys_view/ut_show_create.cpp",
+    "//ydb/core/sys_view/ut_tli.cpp",
+  ]
+
+  include_dirs = [
+    "//ydb/core/sys_view",  # peerdir only
+  ]
+
+  link_select = [
+    "YqlServicePolicy=exception_policy",
+    "allocator=tcmalloc",
+    "minikql_codegen=llvm16",
+    "retro_spans=spans",
+    "topic_rpc=persqueue_v1",
+    "wasm=engine",
+    "yql_pg_runtime=pg_wrapper",
+    "yql_pg_sql_translator=pg",
+  ]
+}

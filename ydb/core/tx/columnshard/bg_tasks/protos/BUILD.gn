@@ -1,0 +1,10 @@
+protobuf_library("protos") {
+  deps = [
+    # "//ydb/core/tx/columnshard/common/protos",  # peerdir only
+    # "//ydb/services/bg_tasks/protos",  # peerdir only
+  ]
+
+  sources = [ "data.proto" ]
+
+  protoc_fatal_warnings = true
+}

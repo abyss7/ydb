@@ -9,7 +9,7 @@ PEERDIR(
 )
 
 SRCS(
-    blobstorage_blob.cpp
+    blobstorage_blob.cpp  # gn: base_types
     blobstorage_blob.h
     blobstorage_hulldefs.cpp
     blobstorage_hulldefs.h
@@ -17,7 +17,7 @@ SRCS(
     blobstorage_hullsatisfactionrank.h
     blobstorage_hullstorageratio.h
     defs.h
-    hullbase_barrier.cpp
+    hullbase_barrier.cpp  # gn: base_types
     hullbase_barrier.h
     hullbase_block.h
     hullbase_logoblob.h
@@ -28,6 +28,8 @@ SRCS(
     hullds_glue.h
     hullds_settings.h
 )
+
+# gn: base_types headers blobstorage_blob.h hullbase_barrier.h
 
 END()
 

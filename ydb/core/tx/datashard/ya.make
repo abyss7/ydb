@@ -1,6 +1,9 @@
 YQL_LIBRARY()
 
 SRCS(
+    datashard_read_events.cpp  # gn: read_events
+    read_table_result_set.cpp  # gn: read_events
+    read_table_add_cell.h
     datashard.h
     datashard__engine_host.h
     datashard__lock_rows.h
@@ -416,7 +419,7 @@ JOIN_SRCS(
     build_index/prefix_kmeans.cpp
     probes.cpp
     protect_scheme_echoes_unit.cpp
-    range_ops.cpp
+    range_ops.cpp  # gn: range_ops
     restore_unit.cpp
     rotate_cdc_stream_unit.cpp
 )
@@ -521,6 +524,11 @@ ELSE()
         ydb/core/formats/arrow
     )
 ENDIF()
+
+# gn: range_ops headers range_ops.h
+# gn: read_events headers read_table_add_cell.h
+# gn: read_events peerdir ydb/core/protos
+# gn: peerdir ydb/core/tx/schemeshard:find_subdomain_path_id
 
 END()
 

@@ -1,0 +1,13 @@
+python_library("show_create_view__modules") {
+  library_name = "ydb.tests.stress.show_create.view"
+  sources = [ "__main__.py" ]
+  imports = [
+    "//ydb/tests/stress/common",
+    "//ydb/tests/stress/show_create/view/workload",
+  ]
+}
+
+python_binary("show_create_view") {
+  imports = [ ":show_create_view__modules" ]
+  entry_point = "ydb.tests.stress.show_create.view.__main__"
+}

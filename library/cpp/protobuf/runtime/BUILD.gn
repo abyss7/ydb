@@ -1,0 +1,5 @@
+library("runtime") {
+  deps = [ "//contrib/libs/protobuf" ]
+
+  sources = [ "escaping_arcadia.cpp" ]
+}

@@ -9,4 +9,6 @@ PEERDIR(
     ydb/core/protos
 )
 
+# gn: into ydb/core/tx/schemeshard
+
 END()

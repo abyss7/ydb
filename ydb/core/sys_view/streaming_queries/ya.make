@@ -15,4 +15,6 @@ PEERDIR(
     ydb/library/query_actor
 )
 
+# gn: move into parent
+
 END()

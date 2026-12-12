@@ -98,4 +98,6 @@ PEERDIR(
     ydb/core/kqp/opt/cbo/solver
 )
 
+# gn: into ydb/core/kqp/opt/rbo
+
 END()

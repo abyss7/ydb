@@ -1,0 +1,10 @@
+#pragma once
+#include "contrib/libs/llvm16/include/llvm/IR/Instructions.h"
+#include "contrib/libs/llvm16/include/llvm/IR/GlobalVariable.h"
+#include "contrib/libs/llvm16/include/llvm/IR/Module.h"
+#include "yql/essentials/minikql/aligned_page_pool.h"
+#include "yql/essentials/minikql/compact_hash.h"
+#include "yql/essentials/minikql/computation/mkql_block_reader.h"
+#include "yql/essentials/minikql/mkql_node_builder.h"
+#include "yql/essentials/minikql/computation/mkql_block_transport.h"
+#include "yql/essentials/minikql/comp_nodes/llvm16/yql/essentials/minikql/computation/mkql_computation_node_codegen.h"

@@ -1,6 +1,8 @@
 LIBRARY()
 
 SRCS(
+    service_id.cpp  # gn: service_id
+    service_id.h
     control_plane_config.cpp
 )
 
@@ -26,6 +28,8 @@ PEERDIR(
 )
 
 YQL_LAST_ABI_VERSION()
+
+# gn: service_id headers service_id.h
 
 END()
 

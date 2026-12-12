@@ -13,6 +13,8 @@ SRCS(
     GLOBAL request.cpp
 )
 
+# gn: into ydb/core/formats/arrow
+
 END()
 
 RECURSE_FOR_TESTS(

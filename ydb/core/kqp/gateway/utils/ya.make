@@ -1,8 +1,9 @@
 LIBRARY()
 
 SRCS(
+    scheme_helpers.h  # gn: into ydb/core/kqp/provider
     metadata_helpers.cpp
-    scheme_helpers.cpp
+    scheme_helpers.cpp  # gn: into ydb/core/kqp/provider
 )
 
 PEERDIR(

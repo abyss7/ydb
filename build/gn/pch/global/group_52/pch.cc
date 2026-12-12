@@ -1,0 +1,10 @@
+#pragma once
+#include "contrib/libs/llvm16/include/llvm/IR/PassManager.h"
+#include "contrib/libs/llvm16/include/llvm/IR/InstrTypes.h"
+#include "contrib/libs/llvm16/include/llvm/IR/Instructions.h"
+#include "contrib/libs/llvm16/include/llvm/IR/Dominators.h"
+#include "contrib/libs/llvm16/include/llvm/CodeGen/MachineFunction.h"
+#include "contrib/libs/llvm16/include/llvm/CodeGen/MachineOutliner.h"
+#include "contrib/libs/llvm16/include/llvm/Analysis/AssumeBundleQueries.h"
+#include "contrib/libs/llvm16/include/llvm/CodeGen/VirtRegMap.h"
+#include "contrib/libs/llvm16/include/llvm/Target/TargetMachine.h"

@@ -8,4 +8,6 @@ PEERDIR(
     ydb/core/tx/columnshard/bg_tasks/abstract
 )
 
+# gn: move into parent
+
 END()

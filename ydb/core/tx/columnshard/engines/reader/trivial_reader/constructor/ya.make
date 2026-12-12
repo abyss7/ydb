@@ -11,4 +11,6 @@ PEERDIR(
     ydb/core/kqp/compute_actor
 )
 
+# gn: into ydb/core/tx/columnshard
+
 END()

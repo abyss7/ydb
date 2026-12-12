@@ -1,0 +1,17 @@
+library("charset") {
+  deps = [
+    # "//contrib/libs/libiconv",
+  ]
+
+  sources = [
+    "ci_string.cpp",
+    "codepage.cpp",
+    "cp_encrec.cpp",
+    "decodeunknownplane.cpp",
+    "doccodes.cpp",
+    "generated/cp_data.cpp",
+    "generated/encrec_data.cpp",
+    "iconv.cpp",
+    "wide.cpp",
+  ]
+}

@@ -21,4 +21,6 @@ PEERDIR(
     ydb/public/api/protos
 )
 
+# gn: move into parent
+
 END()

@@ -15,4 +15,6 @@ SRCS(
     pg_sql_dummy.cpp
 )
 
+# gn: default provider
+
 END()

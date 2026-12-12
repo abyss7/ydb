@@ -11,4 +11,6 @@ PEERDIR(
     yql/essentials/public/issue
 )
 
+# gn: interface headers events.h result.h
+
 END()

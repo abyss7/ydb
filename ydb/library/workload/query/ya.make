@@ -11,4 +11,6 @@ PEERDIR(
     library/cpp/json
 )
 
+# gn: move into parent
+
 END()

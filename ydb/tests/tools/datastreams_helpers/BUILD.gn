@@ -1,0 +1,13 @@
+python_library("datastreams_helpers") {
+  library_name = "ydb.tests.tools.datastreams_helpers"
+  sources = [
+    "control_plane.py",
+    "data_plane.py",
+    "test_yds_base.py",
+  ]
+  imports = [
+    "//ydb/public/api/grpc/draft:draft_py",
+    "//ydb/public/api/protos:protos_py",
+    "//ydb/public/sdk/python",
+  ]
+}

@@ -4,7 +4,7 @@ SRCS(
     batch_slice.cpp
     chunks.cpp
     column_info.cpp
-    settings.cpp
+    settings.cpp  # gn: settings
     blob_info.cpp
     chunk_meta.cpp
 )
@@ -15,6 +15,8 @@ PEERDIR(
     ydb/core/tx/columnshard/engines/scheme
     ydb/core/formats/arrow/splitter
 )
+
+# gn: settings headers settings.h
 
 END()
 

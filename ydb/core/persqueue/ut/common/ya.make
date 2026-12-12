@@ -5,7 +5,7 @@ ADDINCL(
 )
 
 SRCS(
-    pq_ut_common.cpp
+    pq_ut_common.cpp  # gn: pq_ut_common
     pq_ut_common.h
 
     autoscaling_ut_common.cpp
@@ -23,5 +23,7 @@ PEERDIR(
 )
 
 YQL_LAST_ABI_VERSION()
+
+# gn: pq_ut_common headers pq_ut_common.h
 
 END()

@@ -1,0 +1,118 @@
+library("bscontroller") {
+  public_deps = [
+    ":group_mapper",
+    "//ydb/core/base",
+    "//ydb/core/blobstorage/base",
+    "//ydb/core/blobstorage/groupinfo",
+    "//ydb/core/blobstorage/nodewarden",
+    # "//ydb/core/mind",
+    "//ydb/core/protos",
+    # "//ydb/core/scheme",
+    # "//ydb/core/sys_view/common",
+    "//ydb/core/tablet",
+    "//ydb/core/tablet_flat",
+    "//ydb/core/util",
+    "//ydb/library/aclib",
+    # "//ydb/library/actors/core",
+    "//ydb/library/yaml_config",
+  ]
+
+  deps = [
+    # "//contrib/libs/protobuf",
+    # "//contrib/libs/xxhash",
+    # "//library/cpp/json",
+    # "//library/cpp/streams/zstd",
+    "//ydb/core/audit",
+    # "//ydb/core/base/services",  # peerdir only
+    "//ydb/core/blob_depot",
+    # "//ydb/core/blobstorage",  # peerdir only
+    # "//ydb/core/blobstorage/pdisk",
+    # "//ydb/core/cms/console",
+    # "//ydb/core/debug_tools",
+    "//ydb/core/driver_lib/version",
+    "//ydb/core/engine/minikql",
+    # "//ydb/core/node_whiteboard",
+    "//ydb/core/tx/scheme_cache",
+    # "//ydb/core/tx/tx_proxy",  # peerdir only
+    "//ydb/library/services",
+    # "//ydb/library/yaml_config/public",
+    "//ydb/library/yaml_json",
+  ]
+
+  sources = [
+    "blob_checker.cpp",
+    "blob_checker_actors.cpp",
+    "blob_checker_events.cpp",
+    "blob_checker_planner.cpp",
+    "bridge.cpp",
+    "bridge_storage.cpp",
+    "bsc.cpp",
+    "bsc_audit.cpp",
+    "cleanup_stale_storage_entries.cpp",
+    "cluster_balancing.cpp",
+    "cmds_box.cpp",
+    "cmds_bridge.cpp",
+    "cmds_ddisk.cpp",
+    "cmds_drive_status.cpp",
+    "cmds_host_config.cpp",
+    "cmds_storage_pool.cpp",
+    "commit_config.cpp",
+    "config.cpp",
+    "config_cmd.cpp",
+    "config_fit_groups.cpp",
+    "config_fit_pdisks.cpp",
+    "config_v2_enable.cpp",
+    "console_interaction.cpp",
+    "database_space.cpp",
+    "ddisk.cpp",
+    "ddisk_info.cpp",
+    "disk_metrics.cpp",
+    "drop_donor.cpp",
+    "get_group.cpp",
+    "group_metrics_exchange.cpp",
+    "grouper.cpp",
+    "init_scheme.cpp",
+    "layout_helpers.cpp",
+    "load_everything.cpp",
+    "migrate.cpp",
+    "monitoring.cpp",
+    "node_report.cpp",
+    "pile_overrides.cpp",
+    "propose_group_key.cpp",
+    "register_node.cpp",
+    "request_controller_info.cpp",
+    "scrub.cpp",
+    "select_groups.cpp",
+    "self_heal.cpp",
+    "shred.cpp",
+    "stat_processor.cpp",
+    "storage_stats_calculator.cpp",
+    "sys_view.cpp",
+    "update_group_latencies.cpp",
+    "update_last_seen_ready.cpp",
+    "update_seen_operational.cpp",
+    "util.cpp",
+    "virtual_group.cpp",
+  ]
+}
+
+library("group_mapper") {
+  public_deps = [
+    # ":bscontroller",
+    "//ydb/core/base",
+    "//ydb/core/blobstorage/base",
+    "//ydb/core/protos",
+    "//ydb/core/tablet_flat",
+    # "//ydb/library/actors/core",
+  ]
+
+  deps = [
+    # "//ydb/core/control/lib",
+  ]
+
+  sources = [
+    "group_layout_checker.cpp",
+    "group_mapper.cpp",
+    "types.cpp",
+  ]
+}

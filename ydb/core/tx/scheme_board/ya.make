@@ -28,6 +28,8 @@ SRCS(
 
 GENERATE_ENUM_SERIALIZATION(subscriber.h)
 
+# gn: peerdir ydb/core/persqueue/writer:partition_chooser
+
 END()
 
 RECURSE_FOR_TESTS(

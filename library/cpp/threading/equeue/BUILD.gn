@@ -1,0 +1,3 @@
+library("equeue") {
+  sources = [ "equeue.cpp" ]
+}

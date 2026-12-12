@@ -1,0 +1,5 @@
+python_library("workload") {
+  library_name = "ydb.tests.stress.viewer.workload"
+  sources = [ "__init__.py" ]
+  imports = [ "//contrib/python/requests" ]
+}

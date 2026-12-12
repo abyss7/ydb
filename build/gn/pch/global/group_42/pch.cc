@@ -1,0 +1,14 @@
+#pragma once
+#include <__stddef_ptrdiff_t.h>
+#include <__undef_macros>
+#include "library/cpp/getopt/small/formatted_output.h"
+#include "ydb/core/tx/schemeshard/ut_helpers/helpers.h"
+#include "ydb/core/ydb_convert/table_profiles.h"
+#include "ydb/services/metadata/abstract/request_features.h"
+#include "ydb/core/formats/arrow/accessor/abstract/minmax_utils.h"
+#include "ydb/core/blobstorage/base/blobstorage_database_space_events.h"
+#include "ydb/core/tx/replication/controller/public_events.h"
+#include "ydb/core/blobstorage/base/blobstorage_shred_events.h"
+#include "ydb/library/signals/agent.h"
+#include "ydb/core/tx/schemeshard/olap/common/common.h"
+#include "ydb/core/tx/tiering/tier/identifier.h"

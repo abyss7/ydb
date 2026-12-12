@@ -15,4 +15,6 @@ SRCS(
     adapter.cpp
 )
 
+# gn: into ydb/core/formats/arrow
+
 END()

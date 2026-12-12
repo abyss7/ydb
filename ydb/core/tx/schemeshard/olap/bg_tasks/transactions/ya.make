@@ -9,4 +9,6 @@ PEERDIR(
     ydb/core/tx/schemeshard/olap/bg_tasks/protos
 )
 
+# gn: into ydb/core/tx/schemeshard
+
 END()

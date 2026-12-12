@@ -1,0 +1,7 @@
+protobuf_library("grpc") {
+  sources = [ "streaming_service.proto" ]
+
+  generate_grpc_services = true
+
+  protoc_fatal_warnings = true
+}

@@ -1,0 +1,6 @@
+protobuf_library("proto") {
+  sources = [
+    "http_config.proto",
+    "source.proto",
+  ]
+}

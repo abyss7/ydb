@@ -13,4 +13,6 @@ PEERDIR(
     ydb/public/sdk/cpp/src/client/types
 )
 
+# gn: peerdir ydb/public/sdk/cpp/src/client/driver
+
 END()

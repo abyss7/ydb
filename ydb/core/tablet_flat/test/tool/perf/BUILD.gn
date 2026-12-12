@@ -1,0 +1,31 @@
+linked_executable("table-perf") {
+  testonly = true
+
+  deps = [
+    "//library/cpp/charset",
+    "//library/cpp/getopt",
+    "//library/cpp/testing/unittest",
+    "//ydb/core/tablet_flat",
+    "//ydb/core/tablet_flat/protos",
+    "//ydb/core/tablet_flat/test/libs/rows",
+    "//ydb/core/tablet_flat/test/libs/table",
+    "//yql/essentials/public/udf/service/exception_policy",  # peerdir only
+    "//yql/essentials/sql/pg_dummy",  # peerdir only
+  ]
+
+  sources = [
+    "colons.cpp",
+    "main.cpp",
+  ]
+
+  link_select = [
+    "YqlServicePolicy=exception_policy",
+    "allocator=tcmalloc",
+    "minikql_codegen=no_llvm",
+    "retro_spans=spans",
+    "topic_rpc=persqueue_v1",
+    "wasm=wasm_default",
+    "yql_pg_runtime=pg_dummy",
+    "yql_pg_sql_translator=pg_dummy",
+  ]
+}

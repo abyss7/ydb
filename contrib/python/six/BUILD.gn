@@ -1,0 +1,4 @@
+python_library("six") {
+    sources = []
+    imports = [ "//contrib/python/six/py3" ]
+}

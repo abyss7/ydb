@@ -1,0 +1,4 @@
+python_library("certifi") {
+  sources = []
+  imports = [ "//contrib/python/certifi/py3" ]
+}

@@ -1,0 +1,31 @@
+library("show_create") {
+  public_deps = [
+    # "//ydb/core/kqp/runtime",
+    "//ydb/core/protos",
+    # "//ydb/library/actors/core",
+  ]
+
+  deps = [
+    # "//library/cpp/json",
+    # "//ydb/core/base",
+    # "//ydb/core/scheme",
+    "//ydb/core/sys_view/common",
+    "//ydb/core/sys_view/show_create/formatters",
+    "//ydb/core/tx/columnshard/engines/scheme/defaults/protos",  # peerdir only
+    # "//ydb/core/tx/scheme_cache",
+    # "//ydb/core/tx/schemeshard",
+    # "//ydb/core/tx/sequenceproxy",  # peerdir only
+    # "//ydb/core/tx/sequenceproxy:public",
+    # "//ydb/core/tx/tx_proxy",  # peerdir only
+    # "//ydb/core/tx/tx_proxy:public",
+    "//ydb/core/ydb_convert",
+    # "//ydb/library/yql/dq/actors/compute",
+    "//ydb/public/api/protos",
+    "//ydb/public/lib/ydb_cli/dump/util",
+  ]
+
+  sources = [
+    "create_external_table_formatter.cpp",
+    "show_create.cpp",
+  ]
+}

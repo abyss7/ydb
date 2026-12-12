@@ -12,4 +12,6 @@ PEERDIR(
     ydb/core/fq/libs/quota_manager/events
 )
 
+# gn: move into parent
+
 END()

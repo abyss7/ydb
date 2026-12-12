@@ -11,4 +11,6 @@ PEERDIR(
     library/cpp/lwtrace
 )
 
+# gn: into ydb/core/tx/columnshard
+
 END()

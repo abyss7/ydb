@@ -1,0 +1,17 @@
+library("threading") {
+  public_deps = [ "//library/cpp/yt/system" ]
+
+  deps = [
+    "//library/cpp/yt/assert",  # peerdir only
+    # "//library/cpp/yt/cpu_clock",  # peerdir only
+    "//library/cpp/yt/error",
+    "//library/cpp/yt/exception",  # peerdir only
+    "//library/cpp/yt/memory",
+    "//library/cpp/yt/misc",
+  ]
+
+  sources = [
+    "execution_stack.cpp",
+    "public.cpp",
+  ]
+}

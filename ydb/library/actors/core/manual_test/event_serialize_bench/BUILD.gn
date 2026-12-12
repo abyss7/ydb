@@ -1,0 +1,25 @@
+linked_executable("event_serialize_bench") {
+  deps = [
+    "//library/cpp/monlib/dynamic_counters",
+    "//ydb/library/actors/core",
+    "//ydb/library/actors/dnsresolver",
+    "//ydb/library/actors/interconnect",
+    "//ydb/library/actors/interconnect/poller",
+  ]
+
+  sources = [
+    "bench.proto",
+    "main.cpp",
+  ]
+
+  link_select = [
+    "YqlServicePolicy=stub",
+    "allocator=tcmalloc",
+    "minikql_codegen=no_llvm",
+    "retro_spans=spans",
+    "topic_rpc=persqueue_v1",
+    "wasm=wasm_default",
+    "yql_pg_runtime=pg_dummy",
+    "yql_pg_sql_translator=pg_dummy",
+  ]
+}

@@ -16,4 +16,6 @@ PEERDIR(
     ydb/core/formats/arrow/serializer
 )
 
+# gn: into ydb/core/formats/arrow
+
 END()

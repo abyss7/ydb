@@ -4,7 +4,7 @@ SRCS(
     write.cpp
     write_data.cpp
     manager.cpp
-    events.cpp
+    events.cpp  # gn: events
 )
 
 PEERDIR(
@@ -19,5 +19,7 @@ PEERDIR(
     ydb/core/tx/columnshard/operations/common
     library/cpp/lwtrace
 )
+
+# gn: events headers events.h
 
 END()

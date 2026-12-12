@@ -1,0 +1,11 @@
+config("public_config") {
+    include_dirs = [ "include" ]
+}
+
+contrib_library("type_traits") {
+    public_deps = [
+        "//contrib/restricted/boost/config",
+    ]
+
+    public_configs = [ ":public_config" ]
+}

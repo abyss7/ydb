@@ -15,4 +15,6 @@ PEERDIR(
 
 GENERATE_ENUM_SERIALIZATION(columns_set.h)
 
+# gn: into ydb/core/tx/columnshard/engines/reader/common_reader/iterator
+
 END()

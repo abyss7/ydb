@@ -1,0 +1,14 @@
+protobuf_library("protos") {
+  public_deps = [ "//ydb/public/api/protos/annotations" ]
+
+  sources = [ "validation_test.proto" ]
+
+  protoc_fatal_warnings = true
+
+  extra_plugins = [
+    {
+      name = "validation"
+      target = "//ydb/public/lib/validation"
+    },
+  ]
+}

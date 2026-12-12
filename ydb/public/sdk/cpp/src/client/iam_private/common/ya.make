@@ -9,4 +9,6 @@ PEERDIR(
     ydb/public/sdk/cpp/include/ydb-cpp-sdk/client/iam/common
 )
 
+# gn: move into parent
+
 END()

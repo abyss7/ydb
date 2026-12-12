@@ -1,0 +1,33 @@
+group("test_util") {
+  public_deps = [
+    # ":wilson",
+    # "//library/cpp/threading/future",
+    # "//ydb/library/actors/core",
+  ]
+}
+
+library("wilson") {
+  public_deps = [
+    # "//contrib/libs/grpc",
+    "//contrib/proto/opentelemetry",
+    "//library/cpp/json",
+    # "//library/cpp/string_utils/base64",
+    "//ydb/library/actors/core",
+  ]
+
+  deps = [
+    # "//contrib/libs/protobuf",
+    # "//contrib/proto/opentelemetry/opentelemetry/proto/collector/trace/v1",
+    "//library/cpp/string_utils/url",
+    "//ydb/library/actors/protos",
+    # "//ydb/library/actors/wilson/protos",  # peerdir only
+  ]
+
+  sources = [
+    "wilson_event.cpp",
+    "wilson_profile_span.cpp",
+    "wilson_span.cpp",
+    "wilson_trace.cpp",
+    "wilson_uploader.cpp",
+  ]
+}

@@ -14,4 +14,6 @@ PEERDIR(
     ydb/core/tx/tiering
 )
 
+# gn: into ydb/core/tx/columnshard
+
 END()

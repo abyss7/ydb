@@ -1,0 +1,4 @@
+python_library("enable_v3_new_behavior") {
+  library_name = "kikimr.public.sdk.python.ydb_v3_new_behavior"
+  sources = [ "__init__.py" ]
+}

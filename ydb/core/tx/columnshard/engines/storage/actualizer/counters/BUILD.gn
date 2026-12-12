@@ -1,0 +1,12 @@
+library("counters") {
+  public_deps = [
+    # "//ydb/core/tx/columnshard/engines/portions",
+    # "//ydb/library/signals",
+  ]
+
+  deps = [
+    # "//ydb/library/actors/core",  # peerdir only
+  ]
+
+  sources = [ "counters.cpp" ]
+}

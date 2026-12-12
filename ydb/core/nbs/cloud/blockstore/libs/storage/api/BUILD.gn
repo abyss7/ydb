@@ -1,0 +1,14 @@
+library("api") {
+  public_deps = [
+    "//ydb/core/base",
+    "//ydb/core/nbs/cloud/blockstore/libs/kikimr",
+    "//ydb/core/nbs/cloud/blockstore/public/api/protos",
+    "//ydb/core/protos",
+    # "//ydb/library/actors/core",
+  ]
+
+  sources = [
+    "service.cpp",
+    "ss_proxy.cpp",
+  ]
+}

@@ -1,0 +1,10 @@
+protobuf_library("proto") {
+  public_deps = [ "//ydb/core/protos" ]
+
+  sources = [
+    "events.proto",
+    "records.proto",
+  ]
+
+  protoc_fatal_warnings = true
+}

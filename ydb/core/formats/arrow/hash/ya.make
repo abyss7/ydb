@@ -13,5 +13,7 @@ SRCS(
     calcer.cpp
 )
 
+# gn: into ydb/core/formats/arrow
+
 END()
 

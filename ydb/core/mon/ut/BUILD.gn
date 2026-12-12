@@ -1,0 +1,39 @@
+unittest_executable("ut") {
+  deps = [
+    "//library/cpp/http/misc",
+    "//library/cpp/http/simple",
+    "//library/cpp/json",
+    "//library/cpp/monlib/consumers",
+    "//library/cpp/monlib/dynamic_counters",
+    "//library/cpp/monlib/encode/spack",
+    "//library/cpp/monlib/metrics",
+    "//library/cpp/testing/unittest",
+    "//ydb/core/base",
+    "//ydb/core/mon",
+    "//ydb/core/mon:ut_utils",
+    "//ydb/core/testlib",
+    "//ydb/core/testlib/audit_helpers",
+    "//ydb/core/testlib/default",  # peerdir only
+    "//ydb/library/aclib",  # peerdir only
+    "//ydb/library/actors/core",  # peerdir only
+    "//ydb/library/security",
+  ]
+
+  sources = [
+    "//ydb/core/mon/mon_audit_ut.cpp",
+    "//ydb/core/mon/mon_ut.cpp",
+  ]
+
+  include_dirs = [ "//ydb/core/mon" ]
+
+  link_select = [
+    "YqlServicePolicy=exception_policy",
+    "allocator=tcmalloc",
+    "minikql_codegen=llvm16",
+    "retro_spans=spans",
+    "topic_rpc=persqueue_v1",
+    "wasm=engine",
+    "yql_pg_runtime=pg_dummy",
+    "yql_pg_sql_translator=pg_dummy",
+  ]
+}

@@ -1,0 +1,4 @@
+python_library("urllib3") {
+  sources = []
+  imports = [ "//contrib/python/urllib3/py3" ]
+}

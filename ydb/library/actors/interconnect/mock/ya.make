@@ -11,4 +11,6 @@ PEERDIR(
     ydb/library/actors/interconnect
 )
 
+# gn: into ydb/library/actors/interconnect
+
 END()

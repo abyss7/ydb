@@ -1,0 +1,7 @@
+library("observer") {
+  public_deps = [
+    # "//library/cpp/deprecated/atomic",
+  ]
+
+  sources = [ "observer.cpp" ]
+}

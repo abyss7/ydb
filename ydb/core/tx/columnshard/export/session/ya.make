@@ -20,4 +20,6 @@ PEERDIR(
 
 GENERATE_ENUM_SERIALIZATION(session.h)
 
+# gn: into ydb/core/tx/columnshard
+
 END()

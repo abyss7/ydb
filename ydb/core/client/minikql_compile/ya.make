@@ -5,7 +5,7 @@ SRCS(
     compile_context.h
     compile_result.cpp
     compile_result.h
-    db_key_resolver.cpp
+    db_key_resolver.cpp  # gn: db_key_resolver
     db_key_resolver.h
     mkql_compile_service.cpp
     yql_expr_minikql.cpp
@@ -23,6 +23,8 @@ PEERDIR(
     yql/essentials/minikql
     yql/essentials/providers/common/mkql
 )
+
+# gn: db_key_resolver headers db_key_resolver.h
 
 END()
 

@@ -1,0 +1,3 @@
+library("runtime") {
+  sources = [ "runtime_data.cpp" ]
+}

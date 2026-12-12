@@ -1,0 +1,15 @@
+library("cbo") {
+  public_deps = [ "//yql/essentials/core" ]
+
+  deps = [
+    # "//library/cpp/iterator",
+    # "//yql/essentials/utils",
+  ]
+
+  sources = [
+    "cbo_hints.cpp",
+    "cbo_optimizer_new.cpp",
+  ]
+
+  serialize_enum_headers = [ "cbo_optimizer_new.h" ]
+}

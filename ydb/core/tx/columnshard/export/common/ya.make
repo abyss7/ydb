@@ -10,4 +10,6 @@ PEERDIR(
     ydb/core/protos
 )
 
+# gn: move into parent
+
 END()

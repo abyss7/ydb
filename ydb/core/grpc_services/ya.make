@@ -5,6 +5,7 @@ ADDINCL(
 )
 
 SRCS(
+    service_topic.h  # gn: slot topic_rpc
     db_metadata_cache.h
     query/service_query.h
     grpc_mon.cpp
@@ -51,7 +52,7 @@ SRCS(
     rpc_list_operations.cpp
     rpc_load_rows.cpp
     rpc_rate_limiter_api.cpp
-    rpc_read_columns.cpp
+    rpc_read_columns.cpp  # gn: into ydb/services/ydb
     rpc_read_rows.cpp
     rpc_read_table.cpp
     rpc_remove_directory.cpp
@@ -69,7 +70,7 @@ SRCS(
     # Own TU: this file reaches into ydb/core/client/server, which already
     # PEERDIRs this library. Joining it would force every grpc_services
     # dependent to resolve msgbus symbols.
-    legacy/rpc_legacy.cpp
+    legacy/rpc_legacy.cpp  # gn: into ydb/core/client/server
 )
 
 JOIN_SRCS(
@@ -133,7 +134,7 @@ JOIN_SRCS(
 JOIN_SRCS(
     all_misc_2_m4.cpp
     rpc_dynamic_config.cpp
-    query/rpc_fetch_script_results.cpp
+    query/rpc_fetch_script_results.cpp  # gn: into ydb/core/kqp/proxy_service
 )
 
 JOIN_SRCS(
@@ -180,7 +181,7 @@ JOIN_SRCS(
     all_misc_6_m1.cpp
     table_settings.cpp
     rpc_test_shard.cpp
-    rpc_topic_deferred_publish.cpp
+    rpc_topic_deferred_publish.cpp  # gn: into ydb/services/persqueue_v1
 )
 
 JOIN_SRCS(
@@ -222,7 +223,7 @@ PEERDIR(
     ydb/core/scheme
     ydb/core/sys_view
     ydb/core/tx
-    ydb/core/tx/datashard
+    ydb/core/tx/datashard  # gn: :read_events
     ydb/core/tx/sharding
     ydb/core/tx/data_events
     ydb/core/tx/schemeshard/olap/bg_tasks/events
@@ -270,6 +271,9 @@ IF (OS_LINUX AND YDB_EMBEDDED_NBS_ENABLED)
         ydb/core/nbs/cloud/storage/core/libs/common
     )
 ENDIF()
+
+# gn: topic_rpc headers service_topic.h service_topic_deferred_publish.h
+# gn: peerdir ydb/core/fq/libs/control_plane_storage:util ydb/core/tx/tx_proxy:read_table
 
 END()
 

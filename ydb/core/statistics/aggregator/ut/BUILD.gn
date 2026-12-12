@@ -1,0 +1,59 @@
+unittest_executable("ut") {
+  deps = [
+    "//library/cpp/testing/unittest",
+    "//ydb/core/base",
+    "//ydb/core/grpc_services/base",
+    "//ydb/core/grpc_services/local_rpc",
+    "//ydb/core/kqp/common/events",
+    "//ydb/core/kqp/executer_actor",
+    "//ydb/core/kqp/node_service",
+    "//ydb/core/protos",
+    "//ydb/core/scheme",
+    "//ydb/core/scheme_types",
+    "//ydb/core/statistics",
+    "//ydb/core/statistics/aggregator",
+    "//ydb/core/statistics/service",
+    "//ydb/core/statistics:ut_common",
+    "//ydb/core/testlib",
+    "//ydb/core/testlib/actors",
+    "//ydb/core/testlib/pg",  # peerdir only
+    "//ydb/core/tx/conveyor_composite/usage",
+    "//ydb/core/tx/datashard",
+    "//ydb/core/tx/scheme_board",
+    "//ydb/core/tx/scheme_cache",
+    "//ydb/library/actors/testlib",
+    "//ydb/library/yql/udfs/statistics_internal",  # peerdir only
+    "//ydb/public/api/grpc",
+    "//ydb/public/lib/scheme_types",
+    "//ydb/public/sdk/cpp/src/client/params",  # peerdir only
+    "//ydb/public/sdk/cpp/src/client/query",
+    "//ydb/public/sdk/cpp/src/client/table",
+    "//yql/essentials/core/histogram",
+    "//yql/essentials/parser/pg_wrapper/interface/type_desc",
+    "//yql/essentials/types/dynumber",
+    "//yql/essentials/udfs/common/digest",  # peerdir only
+    "//yql/essentials/udfs/common/hyperloglog",  # peerdir only
+  ]
+
+  sources = [
+    "ut_analyze.cpp",
+    "ut_analyze_op.cpp",
+    "ut_analyze_sampling.cpp",
+    "ut_base_statistics_counters.cpp",
+    "ut_key_range_predicate.cpp",
+    "ut_traverse.cpp",
+  ]
+
+  include_dirs = [ "//ydb/core/statistics/aggregator" ]
+
+  link_select = [
+    "YqlServicePolicy=exception_policy",
+    "allocator=tcmalloc",
+    "minikql_codegen=llvm16",
+    "retro_spans=spans",
+    "topic_rpc=persqueue_v1",
+    "wasm=engine",
+    "yql_pg_runtime=pg_wrapper",
+    "yql_pg_sql_translator=pg",
+  ]
+}

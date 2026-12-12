@@ -23,4 +23,6 @@ SRCS(
 
 GENERATE_ENUM_SERIALIZATION(accessor.h)
 
+# gn: into ydb/core/formats/arrow
+
 END()

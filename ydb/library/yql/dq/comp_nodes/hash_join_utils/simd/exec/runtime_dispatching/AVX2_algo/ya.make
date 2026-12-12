@@ -6,6 +6,8 @@ CFLAGS(-mavx2)
 
 SRCS(avx2_algo.cpp)
 
+# gn: move into parent
+
 END()
 
 ENDIF()

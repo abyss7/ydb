@@ -1,0 +1,41 @@
+unittest_executable("ut_split_merge") {
+  deps = [
+    "//library/cpp/containers/stack_vector",
+    "//library/cpp/getopt",  # peerdir only
+    "//library/cpp/regex/pcre",  # peerdir only
+    "//library/cpp/svnversion",  # peerdir only
+    "//library/cpp/testing/unittest",
+    "//ydb/core/protos",
+    "//ydb/core/scheme",
+    "//ydb/core/scheme_types",
+    "//ydb/core/tablet_flat",
+    "//ydb/core/testlib/actors",
+    "//ydb/core/testlib/pg",  # peerdir only
+    "//ydb/core/tx",  # peerdir only
+    "//ydb/core/tx/schemeshard",  # peerdir only
+    "//ydb/core/tx/schemeshard/ut_helpers",
+    "//ydb/public/lib/value",
+    "//yql/essentials/public/udf/service/exception_policy",  # peerdir only
+  ]
+
+  sources = [
+    "ut_find_split_key.cpp",
+    "ut_split_merge.cpp",
+    "ut_table_partitions_format.cpp",
+  ]
+
+  include_dirs = [
+    "//ydb/core/tx/schemeshard",  # peerdir only
+  ]
+
+  link_select = [
+    "YqlServicePolicy=exception_policy",
+    "allocator=tcmalloc",
+    "minikql_codegen=llvm16",
+    "retro_spans=spans",
+    "topic_rpc=persqueue_v1",
+    "wasm=engine",
+    "yql_pg_runtime=pg_wrapper",
+    "yql_pg_sql_translator=pg",
+  ]
+}

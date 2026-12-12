@@ -15,4 +15,6 @@ PEERDIR(
     ydb/library/actors/core
 )
 
+# gn: into ydb/core/tx/columnshard/engines/portions
+
 END()

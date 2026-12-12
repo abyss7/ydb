@@ -1,7 +1,7 @@
 LIBRARY()
 
 SRCS(
-    kqp_gateway.cpp
+    kqp_gateway.cpp  # gn: interface
     kqp_ic_gateway.cpp
     kqp_metadata_loader.cpp
 )
@@ -33,6 +33,8 @@ PEERDIR(
 )
 
 YQL_LAST_ABI_VERSION()
+
+# gn: interface headers kqp_gateway.h
 
 END()
 

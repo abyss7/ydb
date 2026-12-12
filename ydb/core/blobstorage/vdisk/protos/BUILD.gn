@@ -1,0 +1,12 @@
+protobuf_library("protos") {
+  deps = [
+    # "//ydb/core/protos",  # peerdir only
+  ]
+
+  sources = [
+    "events.proto",
+    "space_report.proto",
+  ]
+
+  protoc_fatal_warnings = true
+}

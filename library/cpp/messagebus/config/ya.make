@@ -10,4 +10,6 @@ SRCS(
     session_config.cpp
 )
 
+# gn: move into parent
+
 END()

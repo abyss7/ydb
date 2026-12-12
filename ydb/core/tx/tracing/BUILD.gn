@@ -1,0 +1,5 @@
+group("tracing") {
+  public_deps = [
+    # "//ydb/core/tx/tracing/usage",  # peerdir only
+  ]
+}

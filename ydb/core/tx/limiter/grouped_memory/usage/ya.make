@@ -14,4 +14,6 @@ PEERDIR(
     ydb/core/tx/limiter/grouped_memory/service
 )
 
+# gn: into ydb/core/tx/limiter/grouped_memory/service
+
 END()

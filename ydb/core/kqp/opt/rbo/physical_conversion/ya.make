@@ -23,4 +23,6 @@ PEERDIR(
     ydb/core/kqp/opt/peephole
 )
 
+# gn: into ydb/core/kqp/opt/rbo
+
 END()

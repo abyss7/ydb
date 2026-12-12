@@ -10,4 +10,6 @@ PEERDIR(
     ydb/core/tx/tracing/usage
 )
 
+# gn: into ydb/core/tx/tracing/usage
+
 END()

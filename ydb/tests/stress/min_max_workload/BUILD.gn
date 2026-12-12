@@ -1,0 +1,13 @@
+python_library("min_max_workload__modules") {
+  library_name = "ydb.tests.stress.min_max_workload"
+  sources = [ "__main__.py" ]
+  imports = [
+    "//ydb/tests/stress/common",
+    "//ydb/tests/stress/min_max_workload/workload",
+  ]
+}
+
+python_binary("min_max_workload") {
+  imports = [ ":min_max_workload__modules" ]
+  entry_point = "ydb.tests.stress.min_max_workload.__main__"
+}

@@ -1,0 +1,153 @@
+# =============================================================================
+# Imports
+# =============================================================================
+
+import("//build/gn/base.gni")
+import("//build/gn/contrib.gni")
+import("//build/gn/flatbuffers.gni")
+import("//build/gn/link_slots.gni")
+import("//build/gn/testing.gni")
+import("//build/gn/source_kinds.gni")
+import("//build/gn/protobuf.gni")
+import("//build/gn/python.gni")
+import("//build/gn/resources.gni")
+import("//build/gn/rodata.gni")
+import("//build/gn/pch/global/enum_serialization.gni")
+import("//build/gn/pch/global/groups.gni")
+
+import("//build/gn/config/${host_os}/deps.gni")
+
+# =============================================================================
+# Arguments
+# =============================================================================
+
+declare_args() {
+  build_type = "debug"
+  compiler = "clang"
+  library_type = "shared_library"
+
+  # bin dir of the clang/lld to build with: by default the one ya make uses,
+  # if ya has fetched it (~/.ya/tools, see build/gn/scripts/find_ya_clang.py);
+  # "" -- the system clang-18 and lld-18
+  clang_bin_path = exec_script("//build/gn/scripts/find_ya_clang.py",
+                               [ rebase_path("//") ],
+                               "trim string")
+
+  # compression of debug sections in objects and linked files: "zstd", "zlib" or "none"
+  # (zstd needs gdb >= 13, system gdb 9 understands only zlib)
+  debug_compression = "zstd"
+
+  # clang time traces next to each object, read by build_time_report.py and pch_update:
+  # "none", "json", "lz4" (fast, needs lz4 CLI), "zstd" (denser, needs zstd CLI).
+  # Compression finishes in the compile job; its time is included in .ninja_log.
+  time_trace = "none"
+
+  # events shorter than this (in microseconds) are not recorded
+  time_trace_granularity = 500
+
+  # precompiled headers:
+  #   "global" -- //build/gn/pch/global:pch_<name> for the C++ targets of each
+  #     group of pch_groups (//build/gn/pch/global/groups.gni), none for the rest; the build tools
+  #     have none, see tool_toolchain;
+  #   "none"
+  pch_mode = "none"
+
+  # compile through dist-clang, tagged with the git branch of the sources
+  # (or the short commit when detached)
+  distclang = false
+
+  # how many link steps (link, solink) may run at once, half of the machine
+  # cores by default: a link takes much more memory than a compile, so they
+  # stay outside the global ninja -j race, see //build/gn/toolchain/linux
+  link_pool_size = exec_script("//build/gn/scripts/cpu_count.py", [ "2" ], "value")
+}
+
+if (distclang) {
+  cc_wrapper = "dist-clang --restat --tag=\$\$(cd " + rebase_path("//") + " 2>/dev/null && { git symbolic-ref --short -q HEAD || git rev-parse --short HEAD; } 2>/dev/null)"
+} else {
+  cc_wrapper = ""
+}
+
+assert(link_pool_size >= 1, "link_pool_size must be >= 1")
+
+assert(pch_mode == "none" || pch_mode == "global",
+       "unknown pch_mode: ${pch_mode} (expected none or global)")
+
+assert(build_type == "debug" || build_type == "relwithdebinfo" || build_type == "release",
+       "unknown build_type specified: ${build_type}")
+
+assert(debug_compression == "zstd" || debug_compression == "zlib" || debug_compression == "none",
+       "unknown debug_compression specified: ${debug_compression}")
+
+assert(time_trace == "none" || time_trace == "json" || time_trace == "lz4" || time_trace == "zstd",
+       "time_trace must be a string: none, json, lz4 or zstd (replace true with json, false with none)")
+
+assert(compiler == "clang",
+       "unknown compiler specified: ${compiler}")
+
+assert(library_type == "shared_library" || library_type == "static_library",
+       "unknown library specified: ${library_type}")
+
+# =============================================================================
+# Configurations and dependencies
+# =============================================================================
+
+_default_configs = [
+  "//build/gn/config:base",
+  "//build/gn/config:no_stdlibs",
+  "//build/gn/config:threads",
+  "//build/gn/config:${build_type}",
+  "//build/gn/config:${library_type}",
+  "//build/gn/config/${host_os}:base",
+  "//build/gn/config:std_string",
+  "//build/gn/config:ydb_embedded_nbs",
+  "//build/gn/config:no_undefined",
+  "//build/gn/config:yql_abi",
+  "//build/gn/config:path_prefix_map",
+]
+if (host_cpu == "x64") {
+  _default_configs += [ "//build/gn/config:cpu_baseline" ]
+}
+if (time_trace != "none") {
+  _default_configs += [ "//build/gn/config:time_trace" ]
+}
+
+_default_deps = [
+  "//util",
+  "//contrib/libs/cxxsupp/libcxx",
+]
+
+foreach(_target_type, [
+  "static_library",
+  "shared_library",
+  "executable",
+  "source_set",
+]) {
+  set_defaults(_target_type) {
+    configs = _default_configs
+    deps = _default_deps + platform_deps
+  }
+}
+
+# =============================================================================
+# Toolchains
+# =============================================================================
+
+_default_toolchain = "//build/gn/toolchain/${host_os}:${compiler}"
+set_default_toolchain(_default_toolchain)
+
+# The build tools the global PCH waits for -- protoc and its plugins,
+# enum_parser, ragel6 and yasm (of util), the code generators of the headers in
+# it -- and all they link: none of them may use the PCH. With pch_mode =
+# "global" they are built by a toolchain of their own, the same but with no
+# PCH (the templates use the global one only in the default toolchain, and
+# the tools' own tools stay in it); otherwise by the default one, nothing is
+# built twice. Such a tool is `<label>($tool_toolchain)`, its binary is in
+# get_label_info(<that>, "root_out_dir"). The other tools (bison, flatc,
+# llvm-tblgen, python...) are built where they are used: a PCH that waits for
+# one of them is a cycle `gn gen` reports.
+if (pch_mode == "global") {
+  tool_toolchain = "//build/gn/toolchain/${host_os}:${compiler}_no_global_pch"
+} else {
+  tool_toolchain = _default_toolchain
+}

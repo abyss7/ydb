@@ -1,0 +1,17 @@
+library("tx_reader") {
+  public_deps = [
+    "//ydb/core/tablet_flat",
+    "//ydb/core/tx/columnshard/counters",
+    # "//ydb/library/actors/core",
+  ]
+
+  deps = [
+    # "//ydb/library/actors/struct_log",
+  ]
+
+  sources = [
+    "abstract.cpp",
+    "composite.cpp",
+    "lambda.cpp",
+  ]
+}

@@ -1,0 +1,14 @@
+library("common") {
+  public_deps = [
+    "//ydb/core/protos",
+    "//ydb/core/scheme",
+    # "//ydb/core/scheme_types",
+  ]
+
+  deps = [
+    "//yql/essentials/parser/pg_wrapper",
+    # "//yql/essentials/parser/pg_wrapper/interface/type_desc",
+  ]
+
+  sources = [ "validation.cpp" ]
+}

@@ -12,4 +12,6 @@ PEERDIR(
     ydb/core/sys_view/common
 )
 
+# gn: move into parent
+
 END()

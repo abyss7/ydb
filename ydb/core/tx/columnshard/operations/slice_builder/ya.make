@@ -15,4 +15,8 @@ PEERDIR(
     ydb/core/tx/columnshard/tracing
 )
 
+# gn: move into parent
+# gn: peerdir ydb/core/tx/columnshard:write_actor
+# gn: peerdir ydb/core/tx/columnshard/operations:events
+
 END()

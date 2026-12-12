@@ -1,0 +1,25 @@
+library("resource_subscriber") {
+  public_deps = [
+    # "//library/cpp/monlib/dynamic_counters",
+    # "//ydb/core/tablet",
+    # "//ydb/core/tx/columnshard",
+    # "//ydb/library/accessor",
+    # "//ydb/library/actors/core",
+    # "//ydb/library/actors/struct_log",
+    "//ydb/library/signals",
+  ]
+
+  deps = [
+    # "//ydb/core/protos",  # peerdir only
+    "//ydb/core/tablet_flat",  # peerdir only
+    # "//ydb/core/tx/columnshard/engines/protos",  # peerdir only
+  ]
+
+  sources = [
+    "actor.cpp",
+    "container.cpp",
+    "counters.cpp",
+    "events.cpp",
+    "task.cpp",
+  ]
+}

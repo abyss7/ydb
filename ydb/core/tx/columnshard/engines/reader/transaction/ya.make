@@ -13,4 +13,6 @@ PEERDIR(
     ydb/core/tx/columnshard/engines/reader/common
 )
 
+# gn: into ydb/core/tx/columnshard
+
 END()

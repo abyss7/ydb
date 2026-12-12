@@ -1,0 +1,7 @@
+python_library("serializability") {
+  library_name = "ydb.tests.library.serializability"
+  sources = [
+    "__init__.py",
+    "checker.py",
+  ]
+}

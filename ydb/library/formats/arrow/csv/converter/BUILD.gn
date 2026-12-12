@@ -1,0 +1,13 @@
+library("converter") {
+  public_deps = [
+    "//contrib/libs/apache/arrow",
+    "//ydb/public/api/protos",
+  ]
+
+  deps = [
+    "//ydb/public/lib/scheme_types",
+    # "//yql/essentials/types/uuid",
+  ]
+
+  sources = [ "csv_arrow.cpp" ]
+}

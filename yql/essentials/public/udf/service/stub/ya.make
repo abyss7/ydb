@@ -10,4 +10,6 @@ PEERDIR(
     yql/essentials/public/udf
 )
 
+# gn: default provider
+
 END()

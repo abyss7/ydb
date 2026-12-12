@@ -19,6 +19,8 @@ PEERDIR(
     ydb/public/api/protos
 )
 
+# gn: anti-cycle facade
+
 END()
 
 RECURSE_FOR_TESTS(

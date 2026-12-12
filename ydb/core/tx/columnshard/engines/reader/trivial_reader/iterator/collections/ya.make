@@ -13,4 +13,6 @@ PEERDIR(
     ydb/core/tx/columnshard/engines/predicate
 )
 
+# gn: into ydb/core/tx/columnshard/engines/reader/trivial_reader/iterator
+
 END()

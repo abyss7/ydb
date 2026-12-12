@@ -31,21 +31,6 @@ TCopyGuard::TCopyGuard(IWebAssemblyCompartment* compartment, uintptr_t offset)
     , CopiedOffset_(offset)
 { }
 
-// Y_WEAK is a no-op on Windows (COFF); omitting the stub avoids duplicate
-// symbols with the strong override in library/wasm/engine.
-#if defined(__GNUC__)
-Y_WEAK TCopyGuard::~TCopyGuard()
-{
-    if (Compartment_ != nullptr && CopiedOffset_ != 0) {
-        try {
-            Compartment_->FreeBytes(CopiedOffset_);
-        } catch (...) {
-            // FreeBytes may throw; never throw from dtor.
-        }
-    }
-}
-#endif
-
 TCopyGuard::TCopyGuard(TCopyGuard&& other) noexcept
 {
     std::swap(Compartment_, other.Compartment_);

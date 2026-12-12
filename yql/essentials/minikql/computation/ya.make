@@ -1,6 +1,9 @@
 YQL_LIBRARY()
 
 SRCS(
+    mkql_computation_node.h  # gn: slot minikql_codegen
+    mkql_computation_node_graph_saveload.h  # gn: slot minikql_codegen
+    mkql_computation_node_holders_codegen.h  # gn: slot minikql_codegen
     mkql_block_builder.cpp
     mkql_block_impl.cpp
     mkql_block_reader.cpp

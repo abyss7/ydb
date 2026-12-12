@@ -1,0 +1,43 @@
+library("api") {
+  public_deps = [
+    # "//library/cpp/yt/assert",
+    "//library/cpp/yt/memory",
+    # "//library/cpp/yt/misc",
+  ]
+
+  deps = [ "//library/cpp/yt/error" ]
+
+  sources = [
+    "bytecode.cpp",
+    "data_transfer.cpp",
+    "memory_pool.cpp",
+    "type_builder.cpp",
+  ]
+
+  link_slot_interface = "wasm"
+
+  link_slot_headers = [
+    "compartment.h",
+    "data_transfer.h",
+    "function.h",
+    "memory_pool.h",
+    "type_builder.h",
+  ]
+
+  link_slot_self = true
+}
+
+library("wasm_default") {
+  deps = [
+    # ":api",
+    # "//library/cpp/yt/assert",
+  ]
+
+  sources = [
+    "compartment.cpp",
+    "function.cpp",
+    "stubs.cpp",
+  ]
+
+  link_slot_provides = [ "wasm" ]
+}

@@ -1,0 +1,9 @@
+python_library("python") {
+  library_name = "ydb.public.sdk.python"
+  sources = []
+  imports = [
+    "//contrib/python/ydb/py3",
+    "//ydb/public/api/grpc/draft:draft_py",
+    "//ydb/public/api/grpc:grpc_py",
+  ]
+}

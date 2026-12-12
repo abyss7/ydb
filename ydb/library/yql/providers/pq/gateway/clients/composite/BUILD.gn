@@ -1,0 +1,22 @@
+library("composite") {
+  public_deps = [
+    # "//library/cpp/monlib/dynamic_counters",
+    "//ydb/library/actors/core",
+    "//ydb/library/yql/dq/common",
+    # "//ydb/library/yql/providers/abstract/message_stream",
+  ]
+
+  deps = [
+    "//library/cpp/protobuf/interop",
+    # "//library/cpp/threading/future",
+    # "//ydb/library/accessor",
+    "//ydb/library/services",
+    "//ydb/library/signals",
+    # "//ydb/library/yql/providers/abstract",  # peerdir only
+    "//ydb/library/yql/providers/pq/common",
+    # "//ydb/library/yql/providers/pq/gateway/abstract",  # peerdir only
+    # "//ydb/library/yverify_stream",
+  ]
+
+  sources = [ "yql_pq_composite_read_session.cpp" ]
+}

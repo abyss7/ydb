@@ -8,4 +8,6 @@ PEERDIR(
     ydb/core/tx/columnshard/common
 )
 
+# gn: move into parent
+
 END()

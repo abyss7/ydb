@@ -59,18 +59,4 @@ namespace NYdb::NWasm {
 
 ////////////////////////////////////////////////////////////////////////////////
 
-// Y_WEAK is a no-op on Windows (COFF); omitting the stub avoids duplicate
-// symbols with the strong override in library/wasm/engine.
-#if defined(__GNUC__)
-Y_WEAK TWebAssemblyRuntimeType GetTypeId(
-    bool /*intrinsic*/,
-    EWebAssemblyValueType /*returnType*/,
-    TRange<EWebAssemblyValueType> /*argumentTypes*/)
-{
-    YT_UNIMPLEMENTED();
-}
-#endif
-
-////////////////////////////////////////////////////////////////////////////////
-
 } // namespace NYdb::NWasm

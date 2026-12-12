@@ -16,10 +16,12 @@ PEERDIR(
     ydb/core/tx/columnshard/hooks/abstract
     ydb/core/base
     ydb/core/formats/arrow/reader
-    ydb/core/tx/columnshard/engines/storage/optimizer/lbuckets/planner
-    ydb/core/tx/columnshard/engines/storage/optimizer/lcbuckets/planner
+    ydb/core/tx/columnshard/engines/storage/optimizer/lbuckets/planner  # gn: plugin
+    ydb/core/tx/columnshard/engines/storage/optimizer/lcbuckets/planner  # gn: plugin
 )
 
 GENERATE_ENUM_SERIALIZATION(granule.h)
+
+# gn: into ydb/core/tx/columnshard/engines
 
 END()

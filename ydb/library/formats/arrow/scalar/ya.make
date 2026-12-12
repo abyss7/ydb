@@ -11,4 +11,6 @@ SRCS(
     serialization.cpp
 )
 
+# gn: move into parent
+
 END()

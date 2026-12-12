@@ -6,7 +6,7 @@ SRCS(
     in_memory_control_plane_storage.cpp
     probes.cpp
     request_validators.cpp
-    util.cpp
+    util.cpp  # gn: util
     validators.cpp
     ydb_control_plane_storage.cpp
     ydb_control_plane_storage_bindings.cpp
@@ -48,6 +48,9 @@ PEERDIR(
 )
 
 YQL_LAST_ABI_VERSION()
+
+# gn: service_id headers control_plane_storage.h
+# gn: util headers util.h
 
 END()
 

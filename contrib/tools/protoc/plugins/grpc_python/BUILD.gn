@@ -1,0 +1,17 @@
+config("private_config") {
+    defines = [ "GRPC_USE_ABSL=0" ]
+    include_dirs = [
+        "//contrib/libs/grpc",
+        "//contrib/libs/grpc/include",
+    ]
+}
+
+contrib_tool("grpc_python") {
+    deps = [ "//contrib/libs/protoc" ]
+    sources = [
+        "//contrib/libs/grpc/src/compiler/proto_parser_helper.cc",
+        "//contrib/libs/grpc/src/compiler/python_generator.cc",
+        "//contrib/libs/grpc/src/compiler/python_plugin.cc",
+    ]
+    configs = [ ":private_config" ]
+}

@@ -1,0 +1,15 @@
+protobuf_library("protos") {
+  public_deps = [
+    "//ydb/core/fq/libs/config/protos",
+    "//ydb/library/yql/dq/actors/protos",
+    "//ydb/public/api/protos",
+    "//ydb/public/api/protos/annotations",
+  ]
+
+  sources = [
+    "dq_effects.proto",
+    "fq_private.proto",
+  ]
+
+  protoc_fatal_warnings = true
+}

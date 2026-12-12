@@ -63,4 +63,6 @@ PEERDIR(
     library/cpp/resource
 )
 
+# gn: move into parent
+
 END()

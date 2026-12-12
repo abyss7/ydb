@@ -1,0 +1,35 @@
+executable("pch_update") {
+    sources = [
+        "baseline.cpp",
+        "common.cpp",
+        "dia.cpp",
+        "elf.cpp",
+        "export.cpp",
+        "extract.cpp",
+        "facts.cpp",
+        "gni.cpp",
+        "job_run.cpp",
+        "jobs.cpp",
+        "main.cpp",
+        "ninja.cpp",
+        "preflight.cpp",
+        "selector.cpp",
+        "self_test.cpp",
+        "stats.cpp",
+        "trace.cpp",
+        "workflow.cpp",
+    ]
+    # The PCH tool must build independently of util and its selected PCH.
+    deps -= [ "//util" ]
+    deps += [
+        "//contrib/libs/lz4",
+        "//contrib/libs/rapidjson",
+        "//contrib/libs/zlib",
+        "//contrib/libs/zstd",
+    ]
+    configs -= [
+        "//build/gn/config:std_string",
+        "//build/gn/config:ydb_embedded_nbs",
+        "//build/gn/config:yql_abi",
+    ]
+}

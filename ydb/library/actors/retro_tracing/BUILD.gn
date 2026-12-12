@@ -1,0 +1,6 @@
+group("retro_tracing") {
+  public_deps = [
+    # "//ydb/library/actors/retro_tracing/collector",  # peerdir only
+    # "//ydb/library/actors/retro_tracing/span",  # peerdir only
+  ]
+}

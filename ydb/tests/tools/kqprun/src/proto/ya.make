@@ -7,4 +7,6 @@ SRCS(
     storage_meta.proto
 )
 
+# gn: move into parent
+
 END()

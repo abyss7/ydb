@@ -1,0 +1,29 @@
+unittest_executable("ut") {
+  deps = [
+    "//library/cpp/testing/unittest",
+    "//ydb/library/actors/core",
+    "//ydb/library/actors/helpers",
+    "//ydb/library/actors/interconnect",  # peerdir only
+    "//ydb/library/actors/testlib",
+  ]
+
+  sources = [
+    "cpu_count_ut.cpp",
+    "harmonizer_ut.cpp",
+    "history_ut.cpp",
+    "shared_info_ut.cpp",
+  ]
+
+  include_dirs = [ "//ydb/library/actors/core/harmonizer" ]
+
+  link_select = [
+    "YqlServicePolicy=stub",
+    "allocator=tcmalloc",
+    "minikql_codegen=no_llvm",
+    "retro_spans=spans",
+    "topic_rpc=persqueue_v1",
+    "wasm=wasm_default",
+    "yql_pg_runtime=pg_dummy",
+    "yql_pg_sql_translator=pg_dummy",
+  ]
+}

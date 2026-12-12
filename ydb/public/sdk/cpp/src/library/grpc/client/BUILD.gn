@@ -1,0 +1,17 @@
+library("client") {
+  public_deps = [
+    "//contrib/libs/grpc",
+    "//ydb/public/sdk/cpp/src/library/time",
+  ]
+
+  deps = [
+    "//contrib/libs/openssl",
+    "//library/cpp/containers/stack_vector",
+    # "//library/cpp/openssl/holders",
+  ]
+
+  sources = [
+    "grpc_client_low.cpp",
+    "grpc_common.cpp",
+  ]
+}

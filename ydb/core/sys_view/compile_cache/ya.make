@@ -14,4 +14,6 @@ PEERDIR(
     ydb/library/ydb_issue
 )
 
+# gn: move into parent
+
 END()

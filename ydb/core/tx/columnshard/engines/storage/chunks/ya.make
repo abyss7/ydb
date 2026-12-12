@@ -15,6 +15,8 @@ PEERDIR(
     ydb/library/formats/arrow/splitter
 )
 
+# gn: into ydb/core/tx/columnshard/engines/portions
+
 END()
 
 RECURSE_FOR_TESTS(

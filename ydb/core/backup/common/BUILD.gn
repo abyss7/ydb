@@ -1,0 +1,34 @@
+library("common") {
+  public_deps = [
+    "//ydb/core/base",
+    "//ydb/core/protos",
+    # "//ydb/library/yverify_stream",
+  ]
+
+  deps = [
+    ":proto",
+    "//contrib/libs/openssl",
+    "//library/cpp/json",
+    "//ydb/core/util",
+    "//ydb/public/api/protos",
+  ]
+
+  sources = [
+    "checksum.cpp",
+    "encryption.cpp",
+    "feature_flags.cpp",
+    "fields_wrappers.cpp",
+    "metadata.cpp",
+    "omit_backup.cpp",
+  ]
+
+  serialize_enum_headers = [ "metadata.h" ]
+}
+
+protobuf_library("proto") {
+  public_deps = [ "//ydb/public/api/protos/annotations" ]
+
+  sources = [ "proto/encrypted_file.proto" ]
+
+  protoc_fatal_warnings = true
+}

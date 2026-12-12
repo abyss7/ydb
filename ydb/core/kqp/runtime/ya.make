@@ -1,12 +1,13 @@
 YQL_LIBRARY()
 
 SRCS(
+    kqp_sys_view_source.h  # gn: into ydb/core/kqp/compute_actor
     kqp_arrow_memory_pool.cpp
     kqp_buffer_lock_actor.cpp
     kqp_buffer_lookup_actor.cpp
     kqp_compute.cpp
     kqp_full_text_source.cpp
-    kqp_sys_view_source.cpp
+    kqp_sys_view_source.cpp  # gn: into ydb/core/kqp/compute_actor
     kqp_fulltext_analyze.cpp
     kqp_stream_enumerate.cpp
     kqp_program_builder.cpp
@@ -84,9 +85,11 @@ PEERDIR(
     ydb/library/yverify_stream
     ydb/public/sdk/cpp/src/client/params
     yql/essentials/minikql/comp_nodes
-    yql/essentials/minikql/computation/llvm16
+    yql/essentials/minikql/computation/llvm16  # gn: public dep
     yql/essentials/utils
 )
+
+# gn: peerdir ydb/core/tx/datashard:read_events
 
 END()
 

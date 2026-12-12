@@ -1,0 +1,16 @@
+python_library("federation_discovery__modules") {
+  library_name = "ydb.public.tools.federation_discovery_recipe.bin"
+  sources = [ "main.py" ]
+  imports = [
+    "//contrib/python/grpcio",
+    "//ydb/public/api/grpc:grpc_py",
+    "//ydb/public/api/protos:protos_py",
+  ]
+}
+
+python_binary("federation_discovery") {
+  testonly = true
+
+  imports = [ ":federation_discovery__modules" ]
+  entry_point = "ydb.public.tools.federation_discovery_recipe.bin.main:main"
+}

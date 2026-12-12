@@ -1,0 +1,62 @@
+library("granule") {
+  deps = [
+    "//ydb/core/tx/columnshard",
+    # "//ydb/core/tx/columnshard/normalizer/abstract",
+  ]
+
+  sources = [
+    "granule/clean_granule.cpp",
+    "granule/normalizer.cpp",
+  ]
+}
+
+group("normalizer") {
+  public_deps = [
+    ":granule",  # peerdir only
+    ":schema_version",  # peerdir only
+    ":tables",  # peerdir only
+    ":tablet",  # peerdir only
+    # "//ydb/core/tx/columnshard/normalizer/abstract",  # peerdir only
+    # "//ydb/core/tx/columnshard/normalizer/insert_table",
+    "//ydb/core/tx/columnshard/normalizer/portion",  # peerdir only
+  ]
+}
+
+library("schema_version") {
+  deps = [
+    "//ydb/core/tx/columnshard",
+    # "//ydb/core/tx/columnshard/normalizer/abstract",
+  ]
+
+  sources = [ "schema_version/version.cpp" ]
+}
+
+library("tables") {
+  deps = [
+    "//ydb/core/tx/columnshard",
+    # "//ydb/core/tx/columnshard/normalizer/abstract",
+  ]
+
+  sources = [ "tables/normalizer.cpp" ]
+}
+
+library("tablet") {
+  public_deps = [
+    "//ydb/core/tx/columnshard",
+    # "//ydb/core/tx/columnshard/normalizer/abstract",
+  ]
+
+  deps = [
+    # "//library/cpp/json",
+    # "//library/cpp/string_utils/base64",
+    "//ydb/core/protos",
+    # "//ydb/core/tx/columnshard/blobs_action",
+  ]
+
+  sources = [
+    "tablet/broken_txs.cpp",
+    "tablet/clean_orphaned_operations.cpp",
+    "tablet/clean_stale_backup_transactions.cpp",
+    "tablet/gc_counters.cpp",
+  ]
+}

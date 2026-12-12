@@ -1,7 +1,7 @@
 LIBRARY()
 
 SRCS(
-    actor2.cpp
+    actor2.cpp  # gn: into ydb/core/tx/columnshard
     events.cpp
 )
 
@@ -14,5 +14,7 @@ PEERDIR(
     ydb/core/tx/columnshard/data_sharing/protos
     ydb/core/tx/columnshard/blobs_action/protos
 )
+
+# gn: move into parent
 
 END()

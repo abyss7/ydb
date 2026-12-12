@@ -10,4 +10,6 @@ SRCS(
     blobstorage_hullcompdelete.h
 )
 
+# gn: move into parent
+
 END()

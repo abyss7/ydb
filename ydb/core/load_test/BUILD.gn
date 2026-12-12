@@ -1,0 +1,74 @@
+library("load_test") {
+  public_deps = [
+    # "//contrib/libs/protobuf",
+    # "//contrib/restricted/abseil-cpp",
+    # "//library/cpp/containers/absl",
+    # "//library/cpp/monlib/dynamic_counters",
+    # "//ydb/core/base",
+    "//ydb/core/protos",
+    "//ydb/library/actors/core",
+  ]
+
+  deps = [
+    # "//library/cpp/histogram/hdr",
+    # "//library/cpp/http/fetch",
+    # "//library/cpp/json",
+    # "//library/cpp/monlib/dynamic_counters/percentile",
+    # "//library/cpp/monlib/service",
+    # "//library/cpp/monlib/service/pages",
+    "//library/cpp/protobuf/json",
+    "//library/cpp/svnversion",
+    # "//library/cpp/time_provider",
+    # "//ydb/core/base/services",
+    "//ydb/core/blobstorage/base",
+    "//ydb/core/blobstorage/ddisk",
+    "//ydb/core/keyvalue",
+    "//ydb/core/load_test/blobstorage",  # peerdir only
+    "//ydb/core/load_test/common",
+    "//ydb/core/load_test/ddisk",  # peerdir only
+    "//ydb/core/load_test/interconnect",  # peerdir only
+    "//ydb/core/load_test/keyvalue",  # peerdir only
+    "//ydb/core/load_test/kqp",
+    "//ydb/core/load_test/ycsb",
+    "//ydb/core/mind/hive",
+    "//ydb/core/mon",
+    # "//ydb/core/nbs/cloud/blockstore/libs/common",  # peerdir only
+    "//ydb/core/nbs/cloud/blockstore/libs/common/block_range",
+    "//ydb/core/nbs/cloud/blockstore/libs/service",
+    "//ydb/core/nbs/cloud/blockstore/libs/storage/api",
+    "//ydb/core/nbs/cloud/blockstore/tools/testing/loadtest/lib",
+    # "//ydb/core/nbs/cloud/storage/core/libs/common",
+    # "//ydb/core/nbs/cloud/storage/core/libs/diagnostics",
+    # "//ydb/core/nbs/cloud/storage/core/protos",  # peerdir only
+    # "//ydb/core/scheme",
+    # "//ydb/core/tablet",
+    "//ydb/core/tablet_flat",
+    # "//ydb/core/tx/scheme_cache",
+    # "//ydb/core/util",
+    # "//ydb/library/actors/interconnect",
+    # "//ydb/library/actors/wilson",
+    "//ydb/library/mkql_proto/protos",
+    # "//ydb/library/wilson_ids",
+    # "//ydb/library/workload/abstract",
+    "//ydb/library/workload/kv",
+    "//ydb/library/workload/stock",
+    # "//ydb/public/lib/base",
+    "//ydb/public/sdk/cpp/src/client/proto",
+    "//ydb/public/sdk/cpp/src/client/result",
+    # "//ydb/public/sdk/cpp/src/library/operation_id",  # peerdir only
+  ]
+
+  sources = [
+    "aggregated_result.cpp",
+    "archive.cpp",
+    "config_examples.cpp",
+    "nbs2_load_actor.cpp",
+    "nbs_dbg_like_alloc_helper.cpp",
+    "nbs_dbg_like_load.cpp",
+    "nbs_dbg_like_load_service.cpp",
+    "nbs_dbg_like_load_tablet.cpp",
+    "service_actor.cpp",
+  ]
+
+  serialize_enum_headers = [ "nbs_dbg_like_load_defs.h" ]
+}

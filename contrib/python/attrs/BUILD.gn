@@ -1,0 +1,4 @@
+python_library("attrs") {
+    sources = []
+    imports = [ "//contrib/python/attrs/py3" ]
+}

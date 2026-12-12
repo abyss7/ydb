@@ -13,4 +13,6 @@ PEERDIR(
     ydb/core/tx/columnshard/engines/writer
 )
 
+# gn: move into parent
+
 END()

@@ -13,4 +13,6 @@ PEERDIR(
     ydb/core/tx/columnshard/tablet
 )
 
+# gn: into ydb/core/tx/columnshard
+
 END()

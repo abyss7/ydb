@@ -1,0 +1,56 @@
+library("compute") {
+  public_deps = [
+    # "//contrib/libs/protobuf",
+    "//library/cpp/html/escape",
+    # "//library/cpp/monlib/dynamic_counters",
+    # "//library/cpp/time_provider",
+    "//ydb/library/actors/core",
+    # "//ydb/library/actors/interconnect",
+    "//ydb/library/actors/wilson",
+    "//ydb/library/services",
+    # "//ydb/library/wilson_ids",
+    "//ydb/library/ydb_issue",
+    "//ydb/library/yql/dq/actors",
+    "//ydb/library/yql/dq/actors/common",
+    # "//ydb/library/yql/dq/actors/compute/events",
+    "//ydb/library/yql/dq/actors/protos",
+    "//ydb/library/yql/dq/actors/spilling",
+    # "//ydb/library/yql/dq/actors/task_runner",
+    # "//ydb/library/yql/dq/common",
+    "//ydb/library/yql/dq/comp_nodes/operator_memory_quota",
+    "//ydb/library/yql/dq/proto",
+    "//ydb/library/yql/dq/runtime",
+    # "//ydb/library/yql/dq/runtime/streaming",
+    # "//ydb/library/yql/providers/dq/counters",
+    "//yql/essentials/core/issue",
+    # "//yql/essentials/minikql",
+    # "//yql/essentials/minikql/aligned_page_pool",
+    # "//yql/essentials/minikql/comp_nodes",
+    # "//yql/essentials/minikql/computation",
+    # "//yql/essentials/minikql/runtime_settings",
+    # "//yql/essentials/minikql:alloc",
+    # "//yql/essentials/public/issue",
+    # "//yql/essentials/utils",
+  ]
+
+  deps = [
+    # "//ydb/core/quoter/public",
+    # "//ydb/library/actors/wilson/protos",  # peerdir only
+    # "//ydb/library/ydb_issue/proto",  # peerdir only
+    # "//ydb/library/yql/dq/tasks",  # peerdir only
+  ]
+
+  sources = [
+    "dq_async_compute_actor.cpp",
+    "dq_checkpoints_states.cpp",
+    "dq_compute_actor.cpp",
+    "dq_compute_actor_async_io_factory.cpp",
+    "dq_compute_actor_channels.cpp",
+    "dq_compute_actor_checkpoints.cpp",
+    "dq_compute_actor_metrics.cpp",
+    "dq_compute_actor_stats.cpp",
+    "dq_compute_issues_buffer.cpp",
+    "dq_request_context.cpp",
+    "dq_task_runner_exec_ctx.cpp",
+  ]
+}

@@ -19,4 +19,6 @@ PROVIDES(YT_CODEC_CODEGEN)
 
 YQL_LAST_ABI_VERSION()
 
+# gn: default provider
+
 END()

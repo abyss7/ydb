@@ -8,5 +8,7 @@ PEERDIR()
 
 EXCLUDE_TAGS(GO_PROTO)
 
+# gn: move into parent
+
 END()
 

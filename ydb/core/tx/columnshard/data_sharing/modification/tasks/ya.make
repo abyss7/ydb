@@ -11,4 +11,6 @@ PEERDIR(
     ydb/core/tx/columnshard/data_sharing/destination/transactions
 )
 
+# gn: move into parent
+
 END()

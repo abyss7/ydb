@@ -12,4 +12,7 @@ PEERDIR(
     ydb/library/actors/retro_tracing
 )
 
+PROVIDES(retro_spans)
+# gn: default provider
+
 END()

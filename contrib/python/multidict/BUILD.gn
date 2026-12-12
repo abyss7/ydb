@@ -1,0 +1,25 @@
+python_c_extension("_multidict") {
+    module_name = "multidict._multidict"
+    init_func = "PyInit__multidict"
+    sources = [ "multidict/_multidict.c" ]
+}
+
+python_library("multidict") {
+    sources = [
+        "multidict/__init__.py",
+        "multidict/_abc.py",
+        "multidict/_compat.py",
+        "multidict/_multidict_py.py",
+    ]
+    deps = [ ":_multidict" ]
+    resource_files = [
+        {
+            prefix = "contrib/python/multidict/"
+            files = [
+                ".dist-info/METADATA",
+                ".dist-info/top_level.txt",
+                "multidict/py.typed",
+            ]
+        },
+    ]
+}

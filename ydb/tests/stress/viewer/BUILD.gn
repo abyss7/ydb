@@ -1,0 +1,13 @@
+python_library("viewer__modules") {
+  library_name = "ydb.tests.stress.viewer"
+  sources = [ "__main__.py" ]
+  imports = [
+    "//ydb/tests/stress/common",
+    "//ydb/tests/stress/viewer/workload",
+  ]
+}
+
+python_binary("viewer") {
+  imports = [ ":viewer__modules" ]
+  entry_point = "ydb.tests.stress.viewer.__main__"
+}

@@ -1,0 +1,18 @@
+gtest_executable("unittests") {
+  deps = [
+    "//contrib/restricted/wavm_llvm16",
+    "//library/cpp/testing/gtest",
+    "//ydb/library/wasm/api",
+    "//ydb/library/wasm/engine",
+  ]
+
+  sources = [
+    "disable_system_libraries.cpp",
+    "wasm_ut.cpp",
+  ]
+
+  link_select = [
+    "allocator=tcmalloc",
+    "wasm=engine",
+  ]
+}

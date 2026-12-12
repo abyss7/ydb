@@ -1,0 +1,10 @@
+#pragma once
+#include "contrib/libs/llvm16/include/llvm/IR/Dominators.h"
+#include "contrib/libs/llvm16/include/llvm/IR/Instructions.h"
+#include "contrib/libs/llvm16/include/llvm/Analysis/LoopAnalysisManager.h"
+#include "contrib/libs/llvm16/include/llvm/IR/IntrinsicInst.h"
+#include "contrib/libs/llvm16/include/llvm/Analysis/GlobalsModRef.h"
+#include "contrib/libs/llvm16/include/llvm/Analysis/AssumptionCache.h"
+#include "contrib/libs/llvm16/include/llvm/IR/DebugInfo.h"
+#include "contrib/libs/llvm16/include/llvm/IR/ConstantFolder.h"
+#include "contrib/libs/llvm16/include/llvm/IR/IRBuilder.h"

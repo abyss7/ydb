@@ -23,4 +23,6 @@ PEERDIR(
     yql/essentials/public/udf
 )
 
+# gn: move into parent
+
 END()

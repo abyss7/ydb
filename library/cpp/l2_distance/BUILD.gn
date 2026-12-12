@@ -1,0 +1,8 @@
+library("l2_distance") {
+  deps = [
+    # "//contrib/libs/cblas",
+    "//library/cpp/sse",
+  ]
+
+  sources = [ "l2_distance.cpp" ]
+}

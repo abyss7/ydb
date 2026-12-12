@@ -1,0 +1,142 @@
+# Link steps get a pool of their own: a link takes much more memory than a
+# compile, so only link_pool_size of them may run at once, while ninja -j still
+# applies to everything else. One pool for every toolchain that links, hence
+# the explicit toolchain: the pool lives in the default one.
+if (current_toolchain == default_toolchain) {
+  pool("link_pool") {
+    depth = link_pool_size
+  }
+}
+
+template("clang_toolchain") {
+  not_needed([ "invoker" ])
+
+  toolchain(target_name) {
+    if (clang_bin_path != "") {
+      cc = "$clang_bin_path/clang"
+      cxx = "$clang_bin_path/clang++"
+      ar = "$clang_bin_path/llvm-ar"
+      ld = "$cxx -fuse-ld=$clang_bin_path/ld.lld"
+    } else {
+      cc = "clang-18"
+      cxx = "clang++-18"
+      ar = "ar"
+      ld = "clang++-18 -fuse-ld=/usr/bin/ld.lld-18"
+    }
+
+    _ya_cache = getenv("YA_CACHE_DIR")
+    if (_ya_cache == "") {
+      _ya_cache = getenv("HOME") + "/.ya"
+    }
+    sysroot = "--sysroot=$_ya_cache/tools/v4/243881345"
+
+    _abs_root = string_replace(string_replace(rebase_path("//.") + "/", "/./", "/"), "//", "/")
+    _post_compile = rebase_path("//build/gn/scripts/post_compile.py", root_build_dir)
+    _pch_launcher_args = ""
+    if (pch_mode == "global") {
+      # Clang reads relocatable PCH imports from cwd, not from -isysroot.
+      # Rebase path arguments before running from the source/relocation root.
+      _pch_launcher_args = "--global-pch"
+    }
+
+    tool("stamp") {
+      command = "touch {{output}}"
+      description = "STAMP {{output}}"
+    }
+
+    tool("copy") {
+      command = "ln -f {{source}} {{output}} 2>/dev/null || (rm -rf {{output}} && cp -af {{source}} {{output}})"
+      description = "COPY {{source}} {{output}}"
+    }
+
+    tool("asm") {
+      command_launcher = cc_wrapper
+      depfile = "{{output}}.d"
+      command = "$cc --start-no-unused-arguments {{defines}} --end-no-unused-arguments {{include_dirs}} {{asmflags}} -c {{source}} -o {{output}}"
+      depsformat = "gcc"
+      description = "ASM {{output}}"
+      outputs = [
+        "{{source_out_dir}}/{{target_output_name}}.{{source_file_part}}.o",
+      ]
+    }
+
+    tool("cc") {
+      command_launcher = "python3 \"$_post_compile\" \"$_abs_root\" --time-trace=$time_trace $cc_wrapper --"
+      depfile = "{{output}}.d"
+      command = "$cc $sysroot -MD -MF $depfile {{defines}} {{include_dirs}} {{cflags}} {{cflags_c}} -c {{source}} -o {{output}}"
+      depsformat = "gcc"
+      description = "CC {{output}}"
+      restat = true
+      outputs = [
+        "{{source_out_dir}}/{{target_output_name}}.{{source_file_part}}.o",
+      ]
+    }
+
+    tool("cxx") {
+      command_launcher = "python3 \"$_post_compile\" \"$_abs_root\" $_pch_launcher_args --time-trace=$time_trace $cc_wrapper --"
+      depfile = "{{output}}.d"
+      command = "$cxx $sysroot -MD -MF $depfile {{defines}} {{include_dirs}} {{cflags}} {{cflags_cc}} -c {{source}} -o {{output}}"
+      depsformat = "gcc"
+      description = "CXX {{output}}"
+      restat = true
+      outputs = [
+        "{{source_out_dir}}/{{target_output_name}}.{{source_file_part}}.o",
+      ]
+    }
+
+    tool("alink") {
+      command = "rm -f {{output}} && $ar rcs {{output}} {{inputs}}"
+      description = "AR {{output}}"
+      outputs = [
+        "{{target_out_dir}}/{{target_output_name}}{{output_extension}}",
+      ]
+      default_output_extension = ".a"
+      output_prefix = "lib"
+    }
+
+    tool("solink") {
+      pool = ":link_pool($default_toolchain)"
+
+      soname = "{{target_output_name}}{{output_extension}}"
+      sofile = "{{root_out_dir}}/$soname"
+      tocname = sofile + ".TOC"
+      temporary_tocname = tocname + ".tmp"
+
+      link_command = "$ld $sysroot -shared {{ldflags}} -o $sofile -Wl,-soname=$soname -Wl,--whole-archive {{inputs}} -Wl,--no-whole-archive {{solibs}} {{libs}}"
+      toc_command = "{ readelf -d $sofile | grep SONAME ; nm -gD -f p $sofile | cut -f1-2 -d' '; } > $temporary_tocname"
+      replace_command = "if ! cmp -s $temporary_tocname $tocname; then mv $temporary_tocname $tocname; fi"
+
+      command = "$link_command && $toc_command && $replace_command"
+      description = "SOLINK {{output}}"
+      default_output_extension = ".so"
+      output_prefix = "lib"
+
+      restat = true
+
+      outputs = [
+        sofile,
+        tocname,
+      ]
+
+      link_output = sofile
+      depend_output = tocname
+    }
+
+    tool("link") {
+      pool = ":link_pool($default_toolchain)"
+
+      outfile = "{{root_out_dir}}/{{target_output_name}}{{output_extension}}"
+      command = "$ld $sysroot -rdynamic {{ldflags}} -o $outfile -Wl,--whole-archive -Wl,--start-group {{inputs}} {{solibs}} -Wl,--end-group -Wl,--no-whole-archive {{libs}}"
+      description = "LINK $outfile"
+      outputs = [
+        outfile,
+      ]
+    }
+  }
+}
+
+clang_toolchain("clang") {
+}
+
+clang_toolchain("clang_no_global_pch") {
+}

@@ -14,6 +14,8 @@ PEERDIR(
 
 GENERATE_ENUM_SERIALIZATION(export_actor.h)
 
+# gn: into ydb/core/tx/columnshard
+
 END()
 
 RECURSE_FOR_TESTS(

@@ -1,0 +1,24 @@
+unittest_executable("ut_target_discoverer") {
+  deps = [
+    "//library/cpp/testing/unittest",
+    "//ydb/core/protos",
+    "//ydb/core/tx/replication/controller",
+    "//ydb/core/tx/replication/ut_helpers",
+    "//ydb/core/tx/replication/ydb_proxy",
+  ]
+
+  sources = [ "//ydb/core/tx/replication/controller/target_discoverer_ut.cpp" ]
+
+  include_dirs = [ "//ydb/core/tx/replication/controller" ]
+
+  link_select = [
+    "YqlServicePolicy=exception_policy",
+    "allocator=tcmalloc",
+    "minikql_codegen=llvm16",
+    "retro_spans=spans",
+    "topic_rpc=persqueue_v1",
+    "wasm=engine",
+    "yql_pg_runtime=pg_wrapper",
+    "yql_pg_sql_translator=pg",
+  ]
+}

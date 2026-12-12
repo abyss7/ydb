@@ -15,4 +15,6 @@ SRCS(
     MergingAggregatedBlockInputStream.cpp
 )
 
+# gn: into ydb/library/arrow_clickhouse
+
 END()

@@ -1,0 +1,18 @@
+python_library("common_test_cases") {
+  testonly = true
+
+  library_name =
+      "ydb.library.yql.providers.generic.connector.tests.common_test_cases"
+  sources = [
+    "base.py",
+    "select_missing_database.py",
+    "select_missing_table.py",
+    "select_positive_common.py",
+  ]
+  imports = [
+    "//ydb/library/yql/providers/generic/connector/api/service/protos:protos_py",
+    "//ydb/library/yql/providers/generic/connector/tests/utils",
+    "//ydb/public/api/protos:protos_py",
+    "//yql/essentials/providers/common/proto:proto_py",
+  ]
+}

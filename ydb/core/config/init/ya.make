@@ -28,6 +28,8 @@ GENERATE_ENUM_SERIALIZATION(init.h)
 
 YQL_LAST_ABI_VERSION()
 
+# gn: peerdir library/cpp/svnversion
+
 END()
 
 RECURSE_FOR_TESTS(

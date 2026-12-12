@@ -1,0 +1,45 @@
+config("private_config") {
+  include_dirs = [ "yaml" ]
+}
+
+python_cython_extension("_yaml") {
+  source = "yaml/_yaml.pyx"
+  module_name = "yaml._yaml"
+  cython_language = "c"
+  cython_include_dirs = [ "." ]
+  configs = [ ":private_config" ]
+  deps = [ "//contrib/libs/yaml" ]
+}
+
+python_library("py3") {
+  deps = [ ":_yaml" ]
+  sources = [
+    "_yaml/__init__.py",
+    "yaml/__init__.py",
+    "yaml/composer.py",
+    "yaml/constructor.py",
+    "yaml/cyaml.py",
+    "yaml/dumper.py",
+    "yaml/emitter.py",
+    "yaml/error.py",
+    "yaml/events.py",
+    "yaml/loader.py",
+    "yaml/nodes.py",
+    "yaml/parser.py",
+    "yaml/reader.py",
+    "yaml/representer.py",
+    "yaml/resolver.py",
+    "yaml/scanner.py",
+    "yaml/serializer.py",
+    "yaml/tokens.py",
+  ]
+  resource_files = [
+    {
+      prefix = "contrib/python/PyYAML/py3/"
+      files = [
+        ".dist-info/METADATA",
+        ".dist-info/top_level.txt",
+      ]
+    },
+  ]
+}

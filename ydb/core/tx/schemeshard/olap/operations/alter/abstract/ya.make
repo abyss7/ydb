@@ -17,4 +17,6 @@ PEERDIR(
     ydb/public/sdk/cpp/src/client/types/credentials
 )
 
+# gn: into ydb/core/tx/schemeshard
+
 END()

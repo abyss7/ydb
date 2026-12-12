@@ -11,4 +11,6 @@ PEERDIR(
     ydb/core/tx/columnshard/data_sharing/source/transactions
 )
 
+# gn: into ydb/core/tx/columnshard
+
 END()

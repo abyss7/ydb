@@ -1,8 +1,9 @@
 YQL_LIBRARY()
 
 SRCS(
+    udf_terminator.h  # gn: slot YqlServicePolicy self
     udf_allocator.cpp
-    udf_allocator.h
+    udf_allocator.h  # gn: slot YqlServicePolicy self
     udf_counter.cpp
     udf_counter.h
     udf_data_type.cpp

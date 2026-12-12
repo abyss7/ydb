@@ -11,4 +11,6 @@ PEERDIR(
     ydb/core/tx/datashard
 )
 
+# gn: move into parent
+
 END()

@@ -12,4 +12,7 @@ PEERDIR(
     ydb/core/sys_view/common
 )
 
+# gn: move into parent
+# gn: peerdir ydb/services/workload_manager/actors:scheme_actors
+
 END()

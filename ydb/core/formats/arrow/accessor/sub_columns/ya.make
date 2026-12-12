@@ -44,6 +44,8 @@ CFLAGS(
     -Wno-assume
 )
 
+# gn: peerdir ydb/library/formats/arrow/modifier library/cpp/json
+
 END()
 
 RECURSE(

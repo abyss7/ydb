@@ -869,7 +869,7 @@ PEERDIR(
     ydb/core/scheme
     ydb/core/sys_view/common
     ydb/core/tx/schemeshard
-    ydb/core/tx/tx_proxy
+    ydb/core/tx/tx_proxy  # gn: :public
     ydb/core/util
     ydb/core/viewer/json
     ydb/core/viewer/yaml

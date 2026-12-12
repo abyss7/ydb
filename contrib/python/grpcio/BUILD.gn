@@ -1,0 +1,4 @@
+python_library("grpcio") {
+    sources = []
+    imports = [ "//contrib/python/grpcio/py3" ]
+}

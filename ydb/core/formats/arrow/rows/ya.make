@@ -13,4 +13,6 @@ PEERDIR(
     ydb/core/formats/arrow/reader
 )
 
+# gn: into ydb/core/formats/arrow
+
 END()

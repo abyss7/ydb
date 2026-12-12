@@ -1,0 +1,7 @@
+python_library("py3") {
+    sources = [ "six.py" ]
+    resource_files = [ {
+        prefix = "contrib/python/six/py3/"
+        files = [ ".dist-info/METADATA", ".dist-info/top_level.txt" ]
+    } ]
+}

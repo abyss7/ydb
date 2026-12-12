@@ -2,7 +2,7 @@ LIBRARY()
 
 SRCS(
     kqp_node_service.cpp
-    kqp_node_state.cpp
+    kqp_node_state.cpp  # gn: state
     kqp_query_control_plane.cpp
 )
 
@@ -22,5 +22,7 @@ PEERDIR(
 )
 
 YQL_LAST_ABI_VERSION()
+
+# gn: state headers kqp_node_state.h
 
 END()

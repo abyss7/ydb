@@ -18,4 +18,6 @@ PEERDIR(
     ydb/core/audit
 )
 
+# gn: move into parent
+
 END()

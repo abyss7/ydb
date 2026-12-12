@@ -36,4 +36,6 @@ SRCS(
     rng64.c
 )
 
+# gn: into ydb/library/workload/tpch
+
 END()

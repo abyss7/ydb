@@ -1,0 +1,17 @@
+library("ut_helpers") {
+  testonly = true
+
+  public_deps = [
+    "//ydb/public/api/protos",
+    "//ydb/public/sdk/cpp/src/library/grpc/client",
+  ]
+
+  deps = [
+    "//library/cpp/testing/unittest",
+    "//library/cpp/threading/future",
+    "//ydb/public/api/grpc",
+    # "//ydb/public/api/grpc/draft",  # peerdir only
+  ]
+
+  sources = [ "ut_helpers_query.cpp" ]
+}

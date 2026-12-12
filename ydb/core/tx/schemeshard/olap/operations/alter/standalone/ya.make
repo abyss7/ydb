@@ -12,4 +12,6 @@ PEERDIR(
     ydb/core/tx/schemeshard/olap/table
 )
 
+# gn: into ydb/core/tx/schemeshard
+
 END()

@@ -13,4 +13,6 @@ PEERDIR(
     library/cpp/monlib/dynamic_counters
 )
 
+# gn: move into parent
+
 END()

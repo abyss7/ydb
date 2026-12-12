@@ -1,0 +1,17 @@
+library("usage") {
+  public_deps = [
+    "//ydb/core/base",
+    # "//ydb/library/accessor",
+    # "//ydb/library/actors/core",
+    # "//ydb/library/conclusion",
+  ]
+
+  deps = [ "//ydb/core/protos" ]
+
+  sources = [
+    "abstract.cpp",
+    "config.cpp",
+    "events.cpp",
+    "service.cpp",
+  ]
+}

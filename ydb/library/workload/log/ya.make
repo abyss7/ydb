@@ -18,4 +18,6 @@ RESOURCE(
 
 GENERATE_ENUM_SERIALIZATION(log.h)
 
+# gn: move into parent
+
 END()

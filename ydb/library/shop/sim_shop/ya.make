@@ -22,4 +22,6 @@ PEERDIR(
     library/cpp/protobuf/util
 )
 
+# gn: move into parent
+
 END()

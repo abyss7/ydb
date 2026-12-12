@@ -1,0 +1,11 @@
+#pragma once
+#include "contrib/libs/protobuf/src/google/protobuf/struct.pb.h"
+#include "ydb/library/workload/vector/vector.h"
+#include "ydb/public/lib/ydb_cli/common/scoped_driver.h"
+#include "ydb/public/lib/ydb_cli/common/format.h"
+#include "ydb/public/sdk/cpp/include/ydb-cpp-sdk/client/export/export.h"
+#include "ydb/public/sdk/cpp/include/ydb-cpp-sdk/client/import/import.h"
+#include "ydb/public/sdk/cpp/include/ydb-cpp-sdk/client/monitoring/monitoring.h"
+#include "ydb/public/lib/ydb_cli/commands/ydb_workload.h"
+#include "ydb/public/lib/ydb_cli/commands/topic_workload/topic_workload_reader_transaction_support.h"
+#include "ydb/public/api/protos/ydb_value.pb.h"

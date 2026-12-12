@@ -25,6 +25,7 @@
 
 #include <cstdint>
 #include <util/generic/string.h>
+#include <util/stream/output.h>
 #include <util/string/cast.h>
 #include <type_traits>
 #include <utility>
@@ -54,6 +55,10 @@
 #include "src/core/lib/transport/metadata_compression_traits.h"
 #include "src/core/lib/transport/parsed_metadata.h"
 #include "src/core/lib/transport/simple_slice_based_metadata.h"
+
+// Declare the specialization before metadata logging can instantiate Out.
+template <>
+void Out<grpc_status_code>(IOutputStream& os, grpc_status_code status);
 
 namespace grpc_core {
 

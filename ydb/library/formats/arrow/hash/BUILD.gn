@@ -1,0 +1,5 @@
+library("hash") {
+  public_deps = [ "//contrib/libs/xxhash" ]
+
+  sources = [ "xx_hash.cpp" ]
+}

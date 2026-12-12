@@ -9,4 +9,6 @@ PEERDIR(
     ydb/core/tablet_flat
 )
 
+# gn: into ydb/core/tx/schemeshard
+
 END()

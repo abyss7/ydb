@@ -19,4 +19,6 @@ PEERDIR(
     yt/yql/providers/yt/lib/full_capture
 )
 
+# gn: into yt/yql/providers/yt/provider
+
 END()

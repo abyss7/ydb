@@ -17,4 +17,6 @@ SRCS(
     server.cpp
 )
 
+# gn: move into parent
+
 END()

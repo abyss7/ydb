@@ -1,0 +1,18 @@
+library("usage") {
+  public_deps = [
+    # "//library/cpp/json",
+    # "//ydb/library/accessor",
+    "//ydb/library/actors/core",
+  ]
+
+  deps = [
+    # "//ydb/core/protos",  # peerdir only
+    "//ydb/library/services",
+  ]
+
+  sources = [
+    "//ydb/core/tx/tracing/service/actor.cpp",
+    "//ydb/core/tx/tracing/service/global.cpp",
+    "tracing.cpp",
+  ]
+}

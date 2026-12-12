@@ -11,6 +11,8 @@ PEERDIR(
     library/cpp/string_utils/relaxed_escaper
 )
 
+# gn: move into parent
+
 END()
 
 RECURSE_FOR_TESTS(

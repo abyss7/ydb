@@ -1,0 +1,18 @@
+library("https") {
+  public_deps = [
+    "//yt/yt/core",
+    "//yt/yt/core/http",
+  ]
+
+  deps = [
+    # "//library/cpp/http/io",  # peerdir only
+    "//library/cpp/openssl/io",
+    # "//yt/yt/library/profiling",
+  ]
+
+  sources = [
+    "client.cpp",
+    "config.cpp",
+    "server.cpp",
+  ]
+}

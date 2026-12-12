@@ -26,11 +26,13 @@ PEERDIR(
     ydb/library/aclib
     ydb/library/actors/core
     ydb/services/metadata
-    ydb/services/metadata/request
+    ydb/services/metadata/request  # gn: :interface :config
     ydb/services/udf_store
     ydb/services/udf_store/compile_controller/protos
 )
 
 YQL_LAST_ABI_VERSION()
+
+# gn: events headers events.h
 
 END()

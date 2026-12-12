@@ -17,4 +17,6 @@ PEERDIR(
     ydb/public/sdk/cpp/src/client/types
 )
 
+# gn: into ydb/public/sdk/cpp/src/client/query
+
 END()

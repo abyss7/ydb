@@ -1,0 +1,23 @@
+config("public_config") {
+  include_dirs = [ "include" ]
+}
+
+config("private_config") {
+  defines = [ "HAVE_CONFIG_H" ]
+  include_dirs = [ "src" ]
+}
+
+system_library("yaml") {
+  configs = [ ":private_config" ]
+  public_configs = [ ":public_config" ]
+  sources = [
+    "src/api.c",
+    "src/dumper.c",
+    "src/emitter.c",
+    "src/loader.c",
+    "src/parser.c",
+    "src/reader.c",
+    "src/scanner.c",
+    "src/writer.c",
+  ]
+}

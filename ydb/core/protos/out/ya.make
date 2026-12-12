@@ -13,4 +13,6 @@ PEERDIR(
     ydb/core/protos
 )
 
+# gn: into ydb/core/protos
+
 END()

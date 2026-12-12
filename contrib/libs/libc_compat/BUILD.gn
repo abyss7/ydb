@@ -1,0 +1,34 @@
+import("//build/gn/config/linux/deps.gni")
+
+config("public_config") {
+    include_dirs = [
+        "include/readpassphrase",
+        "memfd_create",
+        "random",
+        "reallocarray",
+    ]
+}
+
+config("private_config") {
+    cflags = [
+        "-Wno-#warnings",
+        "-Wno-implicit-function-declaration",
+    ]
+}
+
+system_library("libc_compat") {
+    sources = [
+        "explicit_bzero.c",
+        "memfd_create/memfd_create.c",
+        "random/getentropy.c",
+        "random/getrandom.c",
+        "readpassphrase.c",
+        "reallocarray/reallocarray.c",
+        "string.c",
+        "strlcat.c",
+        "strlcpy.c",
+    ]
+
+    public_configs = [ ":public_config" ]
+    configs = [ ":private_config" ]
+}

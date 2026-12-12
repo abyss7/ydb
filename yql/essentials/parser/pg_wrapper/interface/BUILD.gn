@@ -1,0 +1,66 @@
+library("interface") {
+  public_deps = [
+    ":yql_pg_sql_translator",
+    # "//contrib/libs/apache/arrow",
+    # "//yql/essentials/core/pg_settings",
+    # "//yql/essentials/minikql",
+    "//yql/essentials/parser/pg_catalog",
+    # "//yql/essentials/parser/pg_wrapper/interface/type_desc",
+    "//yql/essentials/providers/common/codec/yt_arrow_converter_interface",
+    # "//yql/essentials/public/issue",
+    # "//yql/essentials/public/udf",
+    "//yql/essentials/public/udf/arrow",
+  ]
+
+  deps = [
+    # "//library/cpp/disjoint_sets",
+    # "//yql/essentials/ast",  # peerdir only
+    # "//yql/essentials/core/cbo",  # peerdir only
+  ]
+
+  sources = [ "interface.cpp" ]
+
+  link_slot_interface = "yql_pg_runtime"
+
+  link_slot_headers = [
+    "arrow.h",
+    "codec.h",
+    "comp_factory.h",
+    "compare.h",
+    "config.h",
+    "context.h",
+    "in_range.h",
+    "pack.h",
+    "raw_parser.h",
+    "sign.h",
+    "utils.h",
+  ]
+
+  link_slot_codegen = [
+    "//yql/essentials/public/issue/protos",
+    "//yql/essentials/public/types",
+  ]
+
+  link_slot_module_interfaces = [ "yql_pg_sql_translator" ]
+}
+
+slot_interface_group("yql_pg_sql_translator") {
+  public_deps = [
+    # ":interface",
+    "//yql/essentials/ast",
+    # "//yql/essentials/core/cbo",
+    # "//yql/essentials/parser/pg_catalog",
+    # "//yql/essentials/public/issue",
+  ]
+
+  link_slot_interface = "yql_pg_sql_translator"
+
+  link_slot_headers = [
+    "optimizer.h",
+    "parser.h",
+  ]
+
+  link_slot_flags_from = [ "interface.cpp" ]
+
+  link_slot_codegen = [ "//yql/essentials/public/issue/protos" ]
+}

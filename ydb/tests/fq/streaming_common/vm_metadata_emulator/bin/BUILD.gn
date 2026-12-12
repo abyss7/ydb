@@ -1,0 +1,10 @@
+python_library("vm_metadata_emulator__modules") {
+  library_name = "ydb.tests.fq.streaming_common.vm_metadata_emulator.bin"
+  sources = [ "main.py" ]
+}
+
+python_binary("vm_metadata_emulator") {
+  imports = [ ":vm_metadata_emulator__modules" ]
+  entry_point =
+      "ydb.tests.fq.streaming_common.vm_metadata_emulator.bin.main:main"
+}

@@ -1,0 +1,19 @@
+group("model") {
+  deps = [
+    # "//ydb/core/tablet_flat/test/libs/rows",  # peerdir only
+  ]
+}
+
+library("table") {
+  public_deps = [
+    # "//ydb/core/scheme",
+    "//ydb/core/tablet_flat",
+  ]
+
+  deps = [
+    # ":model",  # peerdir only
+    "//ydb/core/tablet_flat/test/libs/rows",
+  ]
+
+  sources = [ "misc.cpp" ]
+}

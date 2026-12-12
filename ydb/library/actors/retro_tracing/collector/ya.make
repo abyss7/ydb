@@ -1,6 +1,7 @@
 LIBRARY()
 
 SRCS(
+    retro_span_deserialization.h  # gn: slot retro_spans self
     events.cpp
     retro_collector.cpp
     retro_span_deserialization.cpp

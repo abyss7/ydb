@@ -1,0 +1,19 @@
+protobuf_library("protos") {
+  public_deps = [
+    "//library/cpp/lwtrace/protos",
+    "//ydb/core/nbs/cloud/storage/core/protos",
+  ]
+
+  sources = [
+    "headers.proto",
+    "io.proto",
+    "partition.proto",
+  ]
+
+  extra_plugins = [
+    {
+      name = "validation"
+      target = "//ydb/public/lib/validation"
+    },
+  ]
+}

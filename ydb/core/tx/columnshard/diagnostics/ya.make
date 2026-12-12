@@ -21,4 +21,6 @@ RESOURCE(
     plotly-2.35.2.min.js plotly-2.35.2.min.js
 )
 
+# gn: into ydb/core/tx/columnshard
+
 END()

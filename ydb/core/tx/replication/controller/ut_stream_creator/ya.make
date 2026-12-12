@@ -20,4 +20,6 @@ SRCS(
 
 YQL_LAST_ABI_VERSION()
 
+# gn: peerdir ydb/core/tx/replication/ydb_proxy/local_proxy
+
 END()

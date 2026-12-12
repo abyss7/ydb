@@ -1,12 +1,13 @@
 LIBRARY()
 
 SRCS(
+    kqp_translate.h  # gn: into ydb/core/kqp/provider
     kqp_explain_prepared.cpp
     kqp_gateway_proxy.cpp
     kqp_host.cpp
     kqp_runner.cpp
-    kqp_transform.cpp
-    kqp_translate.cpp
+    kqp_transform.cpp  # gn: transform
+    kqp_translate.cpp  # gn: into ydb/core/kqp/provider
     kqp_statement_rewrite.cpp
 )
 
@@ -48,5 +49,7 @@ PEERDIR(
 )
 
 YQL_LAST_ABI_VERSION()
+
+# gn: transform headers kqp_transform.h
 
 END()

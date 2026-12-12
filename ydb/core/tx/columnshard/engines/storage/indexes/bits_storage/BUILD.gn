@@ -1,0 +1,15 @@
+library("bits_storage") {
+  public_deps = [ "//ydb/library/conclusion" ]
+
+  deps = [
+    "//ydb/core/protos",
+    "//ydb/library/actors/core",
+  ]
+
+  sources = [
+    "abstract.cpp",
+    "array_power2.cpp",
+    "bitset.cpp",
+    "fix_string.cpp",
+  ]
+}

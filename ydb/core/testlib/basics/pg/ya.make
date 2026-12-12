@@ -6,4 +6,6 @@ PEERDIR(
     yql/essentials/parser/pg_wrapper
 )
 
+# gn: move into parent
+
 END()

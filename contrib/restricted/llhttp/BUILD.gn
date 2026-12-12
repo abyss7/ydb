@@ -1,0 +1,12 @@
+config("public_config") {
+    include_dirs = [ "include" ]
+}
+
+system_library("llhttp") {
+    public_configs = [ ":public_config" ]
+    sources = [
+        "src/api.c",
+        "src/http.c",
+        "src/llhttp.c",
+    ]
+}

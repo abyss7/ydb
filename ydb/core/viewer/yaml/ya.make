@@ -11,4 +11,6 @@ PEERDIR(
     ydb/core/viewer/protos
 )
 
+# gn: move into parent
+
 END()

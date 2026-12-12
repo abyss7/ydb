@@ -63,6 +63,8 @@ CFLAGS(
     -Wno-unused-parameter
 )
 
+# gn: peerdir ydb/library/formats/arrow/modifier
+
 END()
 
 

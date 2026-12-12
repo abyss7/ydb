@@ -1,0 +1,40 @@
+unittest_executable("ut") {
+  deps = [
+    "//contrib/libs/jwt-cpp",  # peerdir only
+    "//library/cpp/json",
+    "//library/cpp/testing/unittest",
+    "//ydb/core/base",
+    "//ydb/core/testlib/actors",
+    "//ydb/library/actors/core",
+    "//ydb/library/security",
+    "//ydb/library/testlib/service_mocks",
+    "//ydb/mvp/core",
+    "//ydb/mvp/core/ut/protos",
+    "//ydb/mvp/core:protos",
+    "//ydb/public/api/grpc",
+  ]
+
+  sources = [
+    "//ydb/mvp/core/cracked_page_ut.cpp",
+    "//ydb/mvp/core/mvp_security_printer_ut.cpp",
+    "//ydb/mvp/core/mvp_startup_options_migration_ut.cpp",
+    "//ydb/mvp/core/mvp_startup_options_ut.cpp",
+    "//ydb/mvp/core/mvp_startup_options_validation_ut.cpp",
+    "//ydb/mvp/core/mvp_test_runtime.cpp",
+    "//ydb/mvp/core/mvp_tokens.cpp",
+    "//ydb/mvp/core/mvp_ut.cpp",
+  ]
+
+  include_dirs = [ "//ydb/mvp/core" ]
+
+  link_select = [
+    "YqlServicePolicy=stub",
+    "allocator=tcmalloc",
+    "minikql_codegen=no_llvm",
+    "retro_spans=spans",
+    "topic_rpc=persqueue_v1",
+    "wasm=wasm_default",
+    "yql_pg_runtime=pg_dummy",
+    "yql_pg_sql_translator=pg_dummy",
+  ]
+}

@@ -1,0 +1,7 @@
+library("levenshtein_diff") {
+  deps = [
+    # "//util",  # peerdir only
+  ]
+
+  sources = [ "levenshtein_diff.cpp" ]
+}

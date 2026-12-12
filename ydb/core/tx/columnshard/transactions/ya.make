@@ -17,4 +17,6 @@ PEERDIR(
 YQL_LAST_ABI_VERSION()
 GENERATE_ENUM_SERIALIZATION(tx_controller.h)
 
+# gn: into ydb/core/tx/columnshard
+
 END()

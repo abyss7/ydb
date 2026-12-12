@@ -1,0 +1,6 @@
+# Enum compilation targets excluded from global PCH assignment (explicit
+# specializations conflict with prior template instantiations).
+enum_serialization_pch_exclude = [
+  "//ydb/core/base:base_enum_objs",
+  "//ydb/library/actors/core:core_enum_objs",
+]

@@ -8,7 +8,7 @@ SRCS(
     initialization.cpp
     kqp_common.cpp
     parsing.cpp
-    request_features.cpp
+    request_features.cpp  # gn: request_features
 )
 
 GENERATE_ENUM_SERIALIZATION(kqp_common.h)
@@ -21,5 +21,7 @@ PEERDIR(
     ydb/public/sdk/cpp/src/client/resources
     yql/essentials/core/expr_nodes
 )
+
+# gn: request_features headers request_features.h
 
 END()

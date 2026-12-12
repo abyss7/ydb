@@ -2,6 +2,7 @@ LIBRARY()
 
 IF (OS_LINUX)
     SRCS(
+        rdma_cq.cpp  # gn: into ydb/library/actors/interconnect/rdma/cq_actor
         ctx.cpp
         ctx_open.cpp
         link_manager.cpp

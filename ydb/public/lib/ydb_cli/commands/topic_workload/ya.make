@@ -40,6 +40,8 @@ PEERDIR(
     library/cpp/histogram/hdr
 )
 
+# gn: into ydb/public/lib/ydb_cli/commands
+
 END()
 
 RECURSE_FOR_TESTS(

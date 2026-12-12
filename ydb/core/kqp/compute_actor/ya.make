@@ -4,7 +4,7 @@ SRCS(
     kqp_compute_actor_factory.cpp
     kqp_compute_actor.cpp
     kqp_compute_actor_helpers.cpp
-    kqp_compute_events.cpp
+    kqp_compute_events.cpp  # gn: events
     kqp_compute_state.cpp
     kqp_pure_compute_actor.cpp
     kqp_scan_compute_stat.cpp
@@ -42,5 +42,7 @@ PEERDIR(
 
 GENERATE_ENUM_SERIALIZATION(kqp_compute_state.h)
 YQL_LAST_ABI_VERSION()
+
+# gn: events headers kqp_compute_events.h
 
 END()

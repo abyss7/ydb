@@ -1,0 +1,20 @@
+library("crypto") {
+  public_deps = [
+    "//ydb/core/blobstorage/crypto/chacha_512",
+    # "//ydb/library/actors/util",
+  ]
+
+  deps = [
+    "//contrib/libs/t1ha",
+    # "//library/cpp/sse",
+  ]
+
+  sources = [
+    "chacha.cpp",
+    "chacha_vec.cpp",
+    "crypto.cpp",
+    "poly1305.cpp",
+    "poly1305_vec.cpp",
+    "secured_block.cpp",
+  ]
+}

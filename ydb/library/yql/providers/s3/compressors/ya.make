@@ -36,6 +36,8 @@ ELSE()
     )
 ENDIF()
 
+# gn: peerdir contrib/libs/brotli:enc
+
 END()
 
 RECURSE_FOR_TESTS(

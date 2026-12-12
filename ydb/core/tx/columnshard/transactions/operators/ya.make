@@ -15,4 +15,6 @@ PEERDIR(
     ydb/core/tx/columnshard/transactions/operators/ev_write
 )
 
+# gn: into ydb/core/tx/columnshard
+
 END()

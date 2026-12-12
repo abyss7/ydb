@@ -1,0 +1,8 @@
+library("tracing") {
+  public_deps = [ "//library/cpp/lwtrace" ]
+
+  sources = [
+    "data_source_probes.cpp",
+    "probes.cpp",
+  ]
+}

@@ -1,0 +1,4 @@
+python_library("idna") {
+  sources = []
+  imports = [ "//contrib/python/idna/py3" ]
+}

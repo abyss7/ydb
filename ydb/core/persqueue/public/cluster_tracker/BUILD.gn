@@ -1,0 +1,22 @@
+library("cluster_tracker") {
+  public_deps = [
+    # "//library/cpp/containers/absl",
+    # "//library/cpp/monlib/dynamic_counters",
+    "//ydb/core/base",
+    # "//ydb/library/actors/core",
+  ]
+
+  deps = [
+    # "//ydb/core/grpc_services/cancelation",  # peerdir only
+    "//ydb/core/kqp/common",
+    # "//ydb/core/persqueue/events",  # peerdir only
+    "//ydb/core/persqueue/public",
+    "//ydb/public/sdk/cpp/src/client/result",
+  ]
+
+  sources = [
+    "cluster_list.cpp",
+    "cluster_select.cpp",
+    "cluster_tracker.cpp",
+  ]
+}

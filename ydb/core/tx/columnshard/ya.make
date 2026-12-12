@@ -1,7 +1,7 @@
 LIBRARY()
 
 SRCS(
-    background_controller.cpp
+    background_controller.cpp  # gn: background_controller
     blob.cpp
     blob_cache.cpp
     columnshard_find_empty_history_intervals.cpp
@@ -27,8 +27,8 @@ SRCS(
     defs.cpp
     inflight_request_tracker.cpp
     scan_snapshot_guard.cpp
-    tables_manager.cpp
-    write_actor.cpp
+    tables_manager.cpp  # gn: into ydb/core/tx/columnshard/engines
+    write_actor.cpp  # gn: write_actor
 )
 
 GENERATE_ENUM_SERIALIZATION(columnshard.h)
@@ -45,7 +45,7 @@ PEERDIR(
     ydb/core/protos
     ydb/core/tablet
     ydb/core/tablet_flat
-    ydb/core/tx/columnshard/backup
+    ydb/core/tx/columnshard/backup  # gn: plugin
     ydb/core/tx/columnshard/blobs_action
     ydb/core/tx/columnshard/blobs_action/storages_manager
     ydb/core/tx/columnshard/blobs_reader
@@ -55,15 +55,15 @@ PEERDIR(
     ydb/core/tx/columnshard/data_accessor
     ydb/core/tx/columnshard/data_accessor/in_mem
     ydb/core/tx/columnshard/data_locks
-    ydb/core/tx/columnshard/data_sharing
+    ydb/core/tx/columnshard/data_sharing  # gn: plugin
     ydb/core/tx/columnshard/diagnostics
     ydb/core/tx/columnshard/engines
     ydb/core/tx/columnshard/engines/reader/abstract
     ydb/core/tx/columnshard/engines/writer
-    ydb/core/tx/columnshard/export
+    ydb/core/tx/columnshard/export  # gn: plugin
     ydb/core/tx/columnshard/loading
     ydb/core/tx/columnshard/maintenance/cut_history
-    ydb/core/tx/columnshard/normalizer
+    ydb/core/tx/columnshard/normalizer  # gn: plugin
     ydb/core/tx/columnshard/operations
     ydb/core/tx/columnshard/overload_manager
     ydb/core/tx/columnshard/flow_control_manager
@@ -98,6 +98,9 @@ IF (OS_WINDOWS)
 ENDIF()
 
 YQL_LAST_ABI_VERSION()
+
+# gn: background_controller headers background_controller.h
+# gn: peerdir ydb/core/tx/columnshard/operations/slice_builder ydb/core/tx/schemeshard:find_subdomain_path_id
 
 END()
 

@@ -5,4 +5,6 @@ PEERDIR(
     yql/essentials/sql/pg_dummy
 )
 
+# gn: move into parent
+
 END()

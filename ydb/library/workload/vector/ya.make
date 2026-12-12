@@ -25,6 +25,8 @@ PEERDIR(
 
 GENERATE_ENUM_SERIALIZATION_WITH_HEADER(vector_enums.h)
 
+# gn: into ydb/public/lib/ydb_cli/commands
+
 END()
 
 RECURSE_FOR_TESTS(

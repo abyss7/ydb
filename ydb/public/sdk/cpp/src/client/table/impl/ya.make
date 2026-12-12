@@ -26,4 +26,6 @@ PEERDIR(
     ydb/public/sdk/cpp/src/library/string_utils/helpers
 )
 
+# gn: into ydb/public/sdk/cpp/src/client/table
+
 END()

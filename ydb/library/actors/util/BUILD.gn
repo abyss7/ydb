@@ -1,0 +1,30 @@
+config("util_public_config") {
+  cflags = [ "-Wno-nontrivial-memcall" ]
+}
+
+library("util") {
+  public_deps = [
+    "//library/cpp/containers/stack_vector",
+    "//library/cpp/deprecated/atomic",
+    "//library/cpp/random_provider",
+    "//library/cpp/sse",
+  ]
+
+  deps = [ "//library/cpp/containers/absl" ]
+
+  sources = [
+    "affinity.cpp",
+    "cpu_topology.cpp",
+    "memory_track.cpp",
+    "memory_tracker.cpp",
+    "mutex_guarded_deterministic_random_provider.cpp",
+    "rc_buf.cpp",
+    "rope.cpp",
+    "shared_data.cpp",
+    "should_continue.cpp",
+    "spinparkpad.cpp",
+    "threadparkpad.cpp",
+  ]
+
+  public_configs = [ ":util_public_config" ]
+}

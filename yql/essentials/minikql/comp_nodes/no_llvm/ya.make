@@ -8,4 +8,6 @@ INCLUDE(../ya.make.inc)
 
 PEERDIR(yql/essentials/minikql/invoke_builtins/no_llvm)
 
+# gn: default provider
+
 END()
