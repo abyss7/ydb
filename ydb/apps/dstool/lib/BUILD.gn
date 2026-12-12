@@ -25,6 +25,7 @@ python_library("lib") {
     "dstool_cmd_group_show_usage_by_tablets.py",
     "dstool_cmd_group_state.py",
     "dstool_cmd_group_take_snapshot.py",
+    "dstool_cmd_group_update_s3.py",
     "dstool_cmd_group_virtual_cancel.py",
     "dstool_cmd_group_virtual_create.py",
     "dstool_cmd_group_virtual_reconfigure.py",
@@ -64,6 +65,7 @@ python_library("lib") {
     "//ydb/core/protos:protos_py",
     "//ydb/public/api/grpc/draft:draft_py",
     "//ydb/public/api/grpc:grpc_py",
+    "//ydb/public/api/protos/annotations:annotations_py",
     "//ydb/public/api/protos:protos_py",
   ]
 }

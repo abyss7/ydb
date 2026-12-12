@@ -18,6 +18,9 @@ library("groupinfo") {
     "blobstorage_groupinfo.cpp",
     "blobstorage_groupinfo_blobmap.cpp",
     "blobstorage_groupinfo_partlayout.cpp",
+    "blobstorage_groupinfo_quorum_mirror3dc.cpp",
+    "blobstorage_groupinfo_quorum_mirror3of4.cpp",
+    "blobstorage_groupinfo_quorum_ordinary.cpp",
     "group_blob_cipher.cpp",
   ]
 }

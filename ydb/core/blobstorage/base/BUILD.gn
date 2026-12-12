@@ -20,6 +20,7 @@ library("base") {
     # "//library/cpp/lwtrace",  # peerdir only
     # "//library/cpp/monlib/service/pages",
     # "//ydb/library/actors/wilson",  # peerdir only
+    "//ydb/library/protobuf_printer",
   ]
 
   sources = [

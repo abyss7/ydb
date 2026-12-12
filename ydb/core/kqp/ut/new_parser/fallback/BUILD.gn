@@ -1,0 +1,61 @@
+unittest_executable("fallback") {
+  deps = [
+    "//library/cpp/json",
+    "//library/cpp/random_provider",
+    "//library/cpp/testing/common",
+    "//library/cpp/testing/unittest",
+    "//library/cpp/time_provider",
+    "//ydb/core/kqp",  # peerdir only
+    "//ydb/core/kqp/common/simple",
+    "//ydb/core/kqp/counters",
+    "//ydb/core/kqp/host",
+    "//ydb/core/kqp/host/new_parser",
+    "//ydb/core/kqp/host/new_parser/rbo",
+    "//ydb/core/kqp/opt/rbo",
+    "//ydb/core/kqp/provider",
+    "//ydb/core/kqp/ut/common",
+    "//ydb/core/scheme",
+    "//ydb/library/yql/udfs/statistics_internal",  # peerdir only
+    "//ydb/public/sdk/cpp/src/client/proto",
+    "//yql/essentials/core",
+    "//yql/essentials/core/type_ann",
+    "//yql/essentials/minikql",
+    "//yql/essentials/minikql/invoke_builtins",
+    "//yql/essentials/parser/pg_wrapper",  # peerdir only
+    "//yql/essentials/public/langver",
+    "//yql/essentials/public/udf/service/exception_policy",  # peerdir only
+    "//yql/essentials/sql/pg",  # peerdir only
+    "//yql/essentials/udfs/common/digest",  # peerdir only
+    "//yql/essentials/udfs/common/hyperloglog",  # peerdir only
+    "//yql/essentials/udfs/common/url_base",  # peerdir only
+  ]
+
+  sources = [
+    "kqp_native_metadata_ut.cpp",
+    "kqp_new_parser_fallback_ut.cpp",
+    "kqp_optimizer_pragma_ut.cpp",
+    "kqp_parameter_table_ut.cpp",
+    "kqp_rbo_lowering_ut.cpp",
+    "kqp_yql_coverage_ut.cpp",
+  ]
+
+  include_dirs = [
+    "//ydb/core/kqp",  # peerdir only
+  ]
+
+  data = [
+    "//ydb/core/kqp/ut/new_parser/corpus/data/",
+    "data/",
+  ]
+
+  link_select = [
+    "YqlServicePolicy=exception_policy",
+    "allocator=tcmalloc",
+    "minikql_codegen=llvm16",
+    "retro_spans=spans",
+    "topic_rpc=persqueue_v1",
+    "wasm=engine",
+    "yql_pg_runtime=pg_wrapper",
+    "yql_pg_sql_translator=pg",
+  ]
+}

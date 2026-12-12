@@ -3,6 +3,7 @@ library("table_creator") {
     "//ydb/core/base",
     "//ydb/core/protos",
     "//ydb/core/tx/scheme_cache",
+    # "//ydb/library/aclib",
     # "//ydb/library/actors/core",
     "//ydb/library/services",
     # "//ydb/public/lib/scheme_types",
@@ -18,5 +19,8 @@ library("table_creator") {
     "//ydb/public/api/protos",
   ]
 
-  sources = [ "table_creator.cpp" ]
+  sources = [
+    "acl.cpp",
+    "table_creator.cpp",
+  ]
 }

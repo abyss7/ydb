@@ -37,7 +37,7 @@ library("server") {
     # "//library/cpp/threading/future",  # peerdir only
     # "//ydb/core/actorlib_impl",  # peerdir only
     # "//ydb/core/base/services",
-    # "//ydb/core/blobstorage/base",
+    "//ydb/core/blobstorage/base",
     "//ydb/core/client/metadata",
     # "//ydb/core/client/scheme_cache_lib",  # peerdir only
     # "//ydb/core/cms",

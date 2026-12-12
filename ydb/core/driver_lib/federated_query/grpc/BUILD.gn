@@ -1,0 +1,7 @@
+library("grpc") {
+  public_deps = [ "//ydb/core/driver_lib/federated_query" ]
+
+  deps = [ "//ydb/services/fq" ]
+
+  sources = [ "grpc_factory.cpp" ]
+}

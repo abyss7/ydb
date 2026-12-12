@@ -1,0 +1,14 @@
+library("rbo") {
+  public_deps = [
+    "//ydb/core/kqp/host/new_parser",
+    "//ydb/core/kqp/opt/rbo",
+  ]
+
+  deps = [
+    "//ydb/core/kqp/tracing",
+    # "//yql/essentials/ast",
+    # "//yql/essentials/core",
+  ]
+
+  sources = [ "kqp_rbo_lowering.cpp" ]
+}

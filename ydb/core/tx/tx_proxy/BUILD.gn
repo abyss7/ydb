@@ -148,6 +148,7 @@ library("upload_rows") {
     "//ydb/core/scheme",
     "//ydb/core/tx/columnshard/engines/scheme/defaults/protos",
     "//ydb/core/tx/columnshard/flow_control_manager",
+    "//ydb/core/tx/data_events",
     # "//ydb/core/tx/datashard",
     "//ydb/core/tx/long_tx_service/public",
     "//ydb/core/tx/scheme_cache",
@@ -158,6 +159,7 @@ library("upload_rows") {
     # "//ydb/library/wilson_ids",
     "//ydb/library/ydb_issue",
     "//ydb/public/api/protos",
+    # "//ydb/services/workload_manager",
   ]
 
   deps = [
@@ -165,11 +167,11 @@ library("upload_rows") {
     "//contrib/libs/apache/arrow",
     "//ydb/core/kqp/predictor",
     # "//ydb/core/tx/columnshard",
-    "//ydb/core/tx/data_events",
     # "//ydb/core/tx/schemeshard",
     "//ydb/library/actors/prof",
     "//ydb/library/actors/wilson",
     "//ydb/library/services",
+    # "//ydb/services/workload_manager/common",
   ]
 
   sources = [
@@ -178,6 +180,7 @@ library("upload_rows") {
     "upload_rows.cpp",
     "upload_rows_common_impl.cpp",
     "upload_rows_counters.cpp",
+    "upload_workload_manager.cpp",
   ]
 
   serialize_enum_headers = [ "upload_rows_counters.h" ]

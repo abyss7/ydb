@@ -1,5 +1,8 @@
 library("user_data") {
-  sources = [ "yql_user_data.cpp" ]
+  sources = [
+    "file_name.cpp",
+    "yql_user_data.cpp",
+  ]
 
   serialize_enum_headers = [ "yql_user_data.h" ]
 }

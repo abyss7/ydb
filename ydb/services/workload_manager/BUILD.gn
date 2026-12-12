@@ -20,9 +20,12 @@ library("workload_manager") {
     "//ydb/core/kqp/query_data",
     "//ydb/library/yql/providers/pq/common",
     "//ydb/library/yql/providers/pq/proto",
+    # "//ydb/library/yverify_stream",
   ]
 
   sources = [
+    "bulk_upsert_classifier.cpp",
+    "classifier_base.cpp",
     "has_full_scan_matcher.cpp",
     "has_path_matcher.cpp",
     "has_shared_reading_matcher.cpp",

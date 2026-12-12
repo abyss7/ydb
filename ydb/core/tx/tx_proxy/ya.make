@@ -5,6 +5,7 @@ ADDINCL(
 )
 
 SRCS(
+    upload_workload_manager.cpp  # gn: upload_rows
     mon.cpp  # gn: public
     proxy_impl.cpp
     schemereq.cpp
@@ -26,7 +27,7 @@ SRCS(
 # gn: erase_rows headers erase_rows.h
 # gn: public headers mon.h proxy.h
 # gn: read_table headers read_table_impl.h
-# gn: upload_rows headers long_tx_write_flow_control.h upload_rows.h upload_rows_common_impl.h upload_rows_counters.h
+# gn: upload_rows headers long_tx_write_flow_control.h upload_rows.h upload_rows_common_impl.h upload_rows_counters.h upload_workload_manager.h
 
 GENERATE_ENUM_SERIALIZATION(read_table_impl.h)
 GENERATE_ENUM_SERIALIZATION(upload_rows_counters.h)

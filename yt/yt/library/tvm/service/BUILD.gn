@@ -12,6 +12,8 @@ library("service") {
 
   sources = [
     "config.cpp",
+    "configure_tvm_manager.cpp",
+    "tvm_manager.cpp",
     "tvm_service_common.cpp",
     "tvm_service_dummy.cpp",
   ]

@@ -1,0 +1,36 @@
+unittest_executable("ut") {
+  deps = [
+    "//library/cpp/testing/unittest",
+    "//ydb/core/kqp/host/new_parser",
+    "//ydb/core/kqp/host/new_parser/grammar/ansi",
+    "//ydb/core/kqp/host/new_parser/grammar/default",
+    "//yql/essentials/ast",
+    "//yql/essentials/core",
+    "//yql/essentials/core/type_ann",
+    "//yql/essentials/parser/pg_wrapper",  # peerdir only
+    "//yql/essentials/providers/config",
+    "//yql/essentials/public/udf/service/exception_policy",  # peerdir only
+  ]
+
+  sources = [
+    "kqp_ast_ut.cpp",
+    "kqp_expr_lowering_ut.cpp",
+    "kqp_name_resolver_ut.cpp",
+    "kqp_new_parser_ut.cpp",
+    "kqp_pragma_ut.cpp",
+    "kqp_type_annotation_ut.cpp",
+  ]
+
+  include_dirs = [ "//ydb/core/kqp/host/new_parser" ]
+
+  link_select = [
+    "YqlServicePolicy=exception_policy",
+    "allocator=tcmalloc",
+    "minikql_codegen=no_llvm",
+    "retro_spans=spans",
+    "topic_rpc=persqueue_v1",
+    "wasm=wasm_default",
+    "yql_pg_runtime=pg_wrapper",
+    "yql_pg_sql_translator=pg_dummy",
+  ]
+}

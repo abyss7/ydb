@@ -189,24 +189,6 @@ void TOperationsManager::CommitTransactionOnComplete(TColumnShard& owner, const 
     OnTransactionFinishOnComplete(commited, lock, txId);
 }
 
-void TOperationsManager::AbortTransactionOnExecute(
-    TColumnShard& owner, const ui64 txId, const ui64 lockId, NTabletFlatExecutor::TTransactionContext& txc) {
-    YDB_LOG_CREATE_CONTEXT_COMP(NKikimrServices::TX_COLUMNSHARD_TX,
-        {"txId", txId},
-        {"lockId", lockId});
-
-    auto& lock = GetLockVerified(lockId);
-    lock.SetAborted(txId);
-
-    TVector<TWriteOperation::TPtr> aborted;
-    for (auto&& opPtr : lock.GetWriteOperations()) {
-        opPtr->AbortOnExecute(owner, txc);
-        aborted.emplace_back(opPtr);
-    }
-
-    OnTransactionFinishOnExecute(aborted, lock, txId, txc);
-}
-
 void TOperationsManager::AbortTransactionOnComplete(TColumnShard& owner, const ui64 txId, const ui64 lockId) {
     YDB_LOG_CREATE_CONTEXT_COMP(NKikimrServices::TX_COLUMNSHARD_TX,
         {"txId", txId},

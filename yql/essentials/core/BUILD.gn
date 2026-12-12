@@ -47,6 +47,7 @@ library("core") {
     "//library/cpp/string_utils/base64",
     "//library/cpp/type_info/tz",
     # "//yql/essentials/core/type_ann",
+    # "//yql/essentials/core/user_data",
     "//yql/essentials/minikql/dom",
     "//yql/essentials/minikql/jsonpath/parser",
     # "//yql/essentials/public/decimal",

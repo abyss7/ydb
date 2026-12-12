@@ -5,6 +5,7 @@ unittest_executable("ut_dst_creator") {
     "//ydb/core/base",
     "//ydb/core/persqueue/common/proxy",
     "//ydb/core/persqueue/events",
+    "//ydb/core/persqueue/public",
     "//ydb/core/persqueue/public/cluster_tracker",
     "//ydb/core/persqueue/public/partition_key_range",
     "//ydb/core/protos",

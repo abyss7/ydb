@@ -10,6 +10,7 @@ unittest_executable("ut_rw") {
     "//library/cpp/svnversion",  # peerdir only
     "//library/cpp/testing/hook",
     "//library/cpp/testing/unittest",
+    "//library/cpp/time_provider",
     "//ydb/core/base",
     "//ydb/core/cms/console/events",
     "//ydb/core/control/lib",
@@ -25,6 +26,7 @@ unittest_executable("ut_rw") {
     "//ydb/core/testlib/default",  # peerdir only
     "//ydb/core/tx",
     "//ydb/core/tx/columnshard",
+    "//ydb/core/tx/columnshard/bg_tasks/events",
     "//ydb/core/tx/columnshard/blobs_action/common",
     "//ydb/core/tx/columnshard/common",
     "//ydb/core/tx/columnshard/counters",
@@ -32,6 +34,8 @@ unittest_executable("ut_rw") {
     "//ydb/core/tx/columnshard/engines/portions",
     "//ydb/core/tx/columnshard/engines/predicate",
     "//ydb/core/tx/columnshard/engines/protos",
+    "//ydb/core/tx/columnshard/engines/reader/actor",
+    "//ydb/core/tx/columnshard/engines/scheme",
     "//ydb/core/tx/columnshard/engines/writer:buffer",
     "//ydb/core/tx/columnshard/flow_control_manager",
     "//ydb/core/tx/columnshard/hooks/abstract",
@@ -80,6 +84,7 @@ unittest_executable("ut_rw") {
     "ut_not_proposed_transactions.cpp",
     "ut_scan_snapshot_guard_integration.cpp",
     "ut_snapshot_ordering.cpp",
+    "ut_snapshot_ordering_unit.cpp",
     "ut_stale_backup_transactions_normalizer.cpp",
   ]
 

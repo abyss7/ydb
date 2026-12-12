@@ -12,6 +12,7 @@ unittest_executable("ut") {
   ]
 
   sources = [
+    "bridge_list_ut.cpp",
     "bridge_ut.cpp",
     "cluster_ut.cpp",
     "completion_ut.cpp",

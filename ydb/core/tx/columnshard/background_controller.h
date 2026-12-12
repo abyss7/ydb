@@ -5,6 +5,7 @@
 #include <ydb/core/tx/columnshard/common/path_id.h>
 #include <ydb/core/tx/columnshard/counters/counters_manager.h>
 #include <ydb/core/tx/priorities/usage/abstract.h>
+#include <ydb/library/actors/core/log.h>
 
 #include <functional>
 
@@ -73,7 +74,7 @@ public:
     }
 
     void TryScheduleCompaction() const {
-        AFL_VERIFY(TryScheduleCompactionCallback);
+        YDB_LOG_VERIFY(TryScheduleCompactionCallback);
         TryScheduleCompactionCallback();
     }
 

@@ -38,12 +38,9 @@ library("src") {
     # "//ydb/core/kqp/executer_actor",
     "//ydb/core/kqp/rm_service",
     # "//ydb/core/kqp/script_executions/common",
-    "//ydb/core/kqp/script_executions/table_queries",
     # "//ydb/core/testlib",
     # "//ydb/core/testlib/actors",
     # "//ydb/core/testlib/basics",
-    # "//ydb/core/tx/cdc_aggregator/public",
-    "//ydb/core/tx/cdc_aggregator/service",
     "//ydb/core/tx/replication/service",
     # "//ydb/core/util",  # peerdir only
     # "//ydb/library/actors/wilson",

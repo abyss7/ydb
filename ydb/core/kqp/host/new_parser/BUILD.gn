@@ -1,0 +1,33 @@
+library("new_parser") {
+  public_deps = [
+    "//yql/essentials/ast",
+    "//yql/essentials/public/issue",
+    "//yql/essentials/sql/settings",
+  ]
+
+  deps = [
+    # "//contrib/libs/antlr4_cpp_runtime",  # peerdir only
+    # "//library/cpp/time_provider",
+    "//ydb/core/kqp/host/new_parser/grammar/ansi",
+    "//ydb/core/kqp/host/new_parser/grammar/default",
+    "//ydb/core/kqp/tracing",
+    "//yql/essentials/core",
+    # "//yql/essentials/core/expr_nodes",
+    "//yql/essentials/core/sql_types",
+    "//yql/essentials/core/type_ann",
+    "//yql/essentials/minikql",
+    "//yql/essentials/parser/common",
+    "//yql/essentials/parser/common/antlr4",
+    "//yql/essentials/public/udf",
+  ]
+
+  sources = [
+    "kqp_ast_builder.cpp",
+    "kqp_expr_lowering.cpp",
+    "kqp_name_resolver.cpp",
+    "kqp_new_parser.cpp",
+    "kqp_pragma.cpp",
+    "kqp_query_sharing.cpp",
+    "kqp_type_annotation.cpp",
+  ]
+}

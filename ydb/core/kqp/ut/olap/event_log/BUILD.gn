@@ -1,0 +1,41 @@
+unittest_executable("event_log") {
+  deps = [
+    "//library/cpp/testing/unittest",
+    "//ydb/core/audit",
+    "//ydb/core/audit/audit_config",
+    "//ydb/core/audit/heartbeat_actor",
+    "//ydb/core/kqp",  # peerdir only
+    "//ydb/core/kqp/event_log",
+    "//ydb/core/kqp/ut/common",  # peerdir only
+    "//ydb/core/kqp/ut/olap/combinatory",  # peerdir only
+    "//ydb/core/kqp/ut/olap/helpers",
+    "//ydb/core/protos",  # peerdir only
+    "//ydb/core/security",  # peerdir only
+    "//ydb/core/testlib",  # peerdir only
+    "//ydb/core/tx/columnshard",  # peerdir only
+    "//ydb/core/tx/columnshard/hooks/testing",  # peerdir only
+    "//ydb/core/tx/columnshard/test_helper",  # peerdir only
+    "//ydb/core/wrappers",  # peerdir only
+    "//ydb/library/actors/core",
+    "//ydb/public/lib/yson_value",
+    "//ydb/public/sdk/cpp/src/client/query",
+    "//yql/essentials/sql/pg_dummy",  # peerdir only
+  ]
+
+  sources = [ "write_ut.cpp" ]
+
+  include_dirs = [
+    "//ydb/core/kqp",  # peerdir only
+  ]
+
+  link_select = [
+    "YqlServicePolicy=exception_policy",
+    "allocator=tcmalloc",
+    "minikql_codegen=llvm16",
+    "retro_spans=spans",
+    "topic_rpc=persqueue_v1",
+    "wasm=engine",
+    "yql_pg_runtime=pg_dummy",
+    "yql_pg_sql_translator=pg_dummy",
+  ]
+}

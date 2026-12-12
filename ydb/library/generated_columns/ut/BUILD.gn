@@ -1,0 +1,31 @@
+unittest_executable("ut") {
+  deps = [
+    "//library/cpp/testing/unittest",
+    "//ydb/library/generated_columns",
+    "//yql/essentials/minikql",
+    "//yql/essentials/minikql/codegen/no_llvm",  # peerdir only
+    "//yql/essentials/minikql/comp_nodes/no_llvm",  # peerdir only
+    "//yql/essentials/minikql/computation/no_llvm",  # peerdir only
+    "//yql/essentials/minikql/invoke_builtins",
+    "//yql/essentials/minikql/invoke_builtins/no_llvm",  # peerdir only
+    "//yql/essentials/parser/pg_wrapper",  # peerdir only
+    "//yql/essentials/public/udf/service/exception_policy",  # peerdir only
+    "//yql/essentials/sql/pg",  # peerdir only
+    "//yt/yql/providers/yt/codec/codegen/no_llvm",  # peerdir only
+  ]
+
+  sources = [ "row_program_ut.cpp" ]
+
+  include_dirs = [ "//ydb/library/generated_columns" ]
+
+  link_select = [
+    "YqlServicePolicy=exception_policy",
+    "allocator=tcmalloc",
+    "minikql_codegen=no_llvm",
+    "retro_spans=spans",
+    "topic_rpc=persqueue_v1",
+    "wasm=wasm_default",
+    "yql_pg_runtime=pg_wrapper",
+    "yql_pg_sql_translator=pg",
+  ]
+}

@@ -140,19 +140,6 @@ void TWriteOperation::FromProto(const NKikimrTxColumnShard::TInternalOperationDa
     BulkFlag = proto.GetIsBulk();
 }
 
-void TWriteOperation::AbortOnExecute(TColumnShard& owner, NTabletFlatExecutor::TTransactionContext& txc) const {
-    Y_ABORT_UNLESS(Status != EOperationStatus::Draft);
-    StopWriting(TStringBuilder{} << "Transaction was aborted for column shard" << owner.TabletID() << " and lock id " << LockId);
-    TBlobGroupSelector dsGroupSelector(owner.Info());
-    NOlap::TDbWrapper dbTable(txc.DB, &dsGroupSelector);
-
-    auto abortSnapshot = owner.SnapshotOrdering.GetSnapshotForInternalModification();
-    for (auto&& i : InsertWriteIds) {
-        owner.MutableIndexAs<NOlap::TColumnEngineForLogs>().MutableGranuleVerified(PathId.InternalPathId).AbortPortionOnExecute(txc, i,
-            abortSnapshot);
-    }
-}
-
 void TWriteOperation::AbortOnComplete(TColumnShard& owner) const {
     Y_ABORT_UNLESS(Status != EOperationStatus::Draft);
     for (auto&& i : InsertWriteIds) {

@@ -12,10 +12,6 @@ library("events") {
     # "//yql/essentials/public/issue",
   ]
 
-  deps = [
-    # "//ydb/core/base",
-  ]
-
   sources = [ "events.cpp" ]
 
   serialize_enum_headers = [

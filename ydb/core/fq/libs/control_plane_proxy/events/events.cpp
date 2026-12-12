@@ -7,4 +7,4 @@ NActors::TActorId ControlPlaneProxyActorId() {
     return NActors::TActorId(0, name);
 }
 
-} // namespace NFq
+}   // namespace NFq

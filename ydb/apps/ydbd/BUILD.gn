@@ -3,6 +3,7 @@ linked_executable("ydbd") {
 
   deps = [
     "//ydb/apps/ydbd/export",
+    "//ydb/core/driver_lib/federated_query/grpc",
     "//ydb/core/driver_lib/run",  # peerdir only
     "//ydb/core/driver_lib/run:main",
     "//ydb/core/driver_lib/version",  # peerdir only

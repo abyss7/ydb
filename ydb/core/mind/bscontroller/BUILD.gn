@@ -41,6 +41,7 @@ library("bscontroller") {
   ]
 
   sources = [
+    "backup_credentials.cpp",
     "blob_checker.cpp",
     "blob_checker_actors.cpp",
     "blob_checker_events.cpp",

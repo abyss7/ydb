@@ -1,12 +1,16 @@
 unittest_executable("ut_vdisk_internals") {
   deps = [
     "//ydb/core/blobstorage/base",
+    "//ydb/core/blobstorage/pdisk",
     "//ydb/core/blobstorage/ut_blobstorage/lib",
     "//ydb/core/blobstorage/vdisk/chunk_keeper",
     "//ydb/core/protos",
   ]
 
-  sources = [ "//ydb/core/blobstorage/ut_blobstorage/vdisk_internals.cpp" ]
+  sources = [
+    "//ydb/core/blobstorage/ut_blobstorage/vdisk_internals.cpp",
+    "//ydb/core/blobstorage/ut_blobstorage/vdisk_multiput.cpp",
+  ]
 
   include_dirs = [ "//ydb/core/blobstorage/ut_blobstorage" ]
 

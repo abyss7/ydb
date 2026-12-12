@@ -5,6 +5,7 @@ library("finalization") {
   ]
 
   deps = [
+    # "//ydb/core/fq/libs/checkpoint_storage/events",
     # "//ydb/core/fq/libs/events",
     "//ydb/core/kqp/common/events",
     # "//ydb/core/kqp/common/simple",
@@ -19,6 +20,7 @@ library("finalization") {
     "//ydb/library/actors/core",
     # "//ydb/library/actors/interconnect",
     "//ydb/library/table_creator",
+    # "//ydb/library/yql/dq/actors/compute",
     # "//ydb/library/yql/providers/s3/actors",
     "//ydb/library/yql/providers/s3/proto",
     # "//yql/essentials/providers/common/provider",

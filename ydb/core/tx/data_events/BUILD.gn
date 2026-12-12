@@ -5,6 +5,7 @@ library("data_events") {
     "//ydb/core/base",
     "//ydb/core/formats/arrow",
     "//ydb/core/protos",
+    # "//ydb/core/resource_pools",
     "//ydb/core/scheme",
     # "//ydb/core/tx/columnshard",
     "//ydb/core/tx/columnshard/common",

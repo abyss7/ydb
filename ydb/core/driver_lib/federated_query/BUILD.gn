@@ -1,0 +1,7 @@
+group("federated_query") {
+  public_deps = [
+    # "//library/cpp/monlib/dynamic_counters",
+    # "//ydb/library/actors/core",
+    "//ydb/library/grpc/server",
+  ]
+}

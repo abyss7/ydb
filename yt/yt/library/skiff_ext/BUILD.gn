@@ -6,6 +6,7 @@ library("skiff_ext") {
   ]
 
   sources = [
+    "parse_avro_schema.cpp",
     "schema_match.cpp",
     "serialize.cpp",
   ]

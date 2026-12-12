@@ -27,6 +27,7 @@ library("checkpoint_storage") {
     # "//ydb/core/fq/libs/control_plane_storage",  # peerdir only
     # "//ydb/core/fq/libs/control_plane_storage:util",
     "//ydb/core/protos",
+    "//ydb/library/table_creator",
     # "//ydb/library/yql/dq/proto",  # peerdir only
     # "//ydb/library/yverify_stream",
     "//ydb/public/sdk/cpp/adapters/issue",

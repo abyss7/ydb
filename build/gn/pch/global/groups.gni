@@ -4109,7 +4109,6 @@ pch_groups = [
       "//ydb/core/persqueue/public/ru_quoter:ru_quoter",
       "//ydb/core/persqueue/public/schema:schema",
       "//ydb/core/persqueue/public:public",
-      "//ydb/core/tx/cdc_aggregator/service:service",
       "//ydb/services/persqueue_v1/actors/schema/common:common",
     ]
     deps = [
@@ -7573,7 +7572,6 @@ pch_groups = [
       "//ydb/core/persqueue/writer:partition_chooser",
       "//ydb/core/sys_view/service:service",
       "//ydb/core/tx/balance_coverage:balance_coverage",
-      "//ydb/core/tx/cdc_aggregator/public:public",
       "//ydb/core/tx/columnshard/bg_tasks/events:events",
       "//ydb/core/tx/conveyor/service:service",
       "//ydb/core/tx/conveyor/usage:usage",

@@ -1,0 +1,40 @@
+unittest_executable("ut_schema_sync") {
+  deps = [
+    "//library/cpp/testing/unittest",
+    "//ydb/core/base",
+    "//ydb/core/protos",
+    "//ydb/core/protos/schemeshard",
+    "//ydb/core/tablet_flat/test/libs/table",
+    "//ydb/core/testlib",
+    "//ydb/core/tx/replication/controller",
+    "//ydb/core/tx/replication/service",
+    "//ydb/core/tx/replication/ut_helpers",
+    "//ydb/core/tx/schemeshard",
+    "//ydb/library/mkql_proto/protos",
+    "//ydb/public/api/protos",
+    "//ydb/public/lib/yson_value",
+    "//ydb/public/sdk/cpp/src/client/draft",
+    "//ydb/public/sdk/cpp/src/client/table",
+  ]
+
+  sources = [
+    "//ydb/core/tx/replication/controller/schema_sync_drop_ut.cpp",
+    "//ydb/core/tx/replication/controller/schema_sync_late_join_ut.cpp",
+    "//ydb/core/tx/replication/controller/schema_sync_rounds_ut.cpp",
+    "//ydb/core/tx/replication/controller/schema_sync_states_ut.cpp",
+    "//ydb/core/tx/replication/controller/schema_sync_ut.cpp",
+  ]
+
+  include_dirs = [ "//ydb/core/tx/replication/controller" ]
+
+  link_select = [
+    "YqlServicePolicy=exception_policy",
+    "allocator=tcmalloc",
+    "minikql_codegen=llvm16",
+    "retro_spans=spans",
+    "topic_rpc=persqueue_v1",
+    "wasm=engine",
+    "yql_pg_runtime=pg_wrapper",
+    "yql_pg_sql_translator=pg",
+  ]
+}

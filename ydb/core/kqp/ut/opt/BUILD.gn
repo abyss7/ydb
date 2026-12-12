@@ -21,6 +21,7 @@ unittest_executable("opt") {
     "//yql/essentials/parser/pg_catalog",
     "//yql/essentials/parser/pg_wrapper",
     "//yql/essentials/parser/pg_wrapper/interface",
+    "//yql/essentials/public/issue/protos",
     "//yql/essentials/sql/pg",  # peerdir only
     "//yql/essentials/udfs/common/re2",  # peerdir only
     "//yql/essentials/utils/log",

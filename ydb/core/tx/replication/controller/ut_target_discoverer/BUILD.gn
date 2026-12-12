@@ -2,12 +2,18 @@ unittest_executable("ut_target_discoverer") {
   deps = [
     "//library/cpp/testing/unittest",
     "//ydb/core/protos",
+    "//ydb/core/testlib/actors",
+    "//ydb/core/testlib/basics",
     "//ydb/core/tx/replication/controller",
     "//ydb/core/tx/replication/ut_helpers",
     "//ydb/core/tx/replication/ydb_proxy",
+    "//ydb/library/actors/core",
   ]
 
-  sources = [ "//ydb/core/tx/replication/controller/target_discoverer_ut.cpp" ]
+  sources = [
+    "//ydb/core/tx/replication/controller/schema_poller_ut.cpp",
+    "//ydb/core/tx/replication/controller/target_discoverer_ut.cpp",
+  ]
 
   include_dirs = [ "//ydb/core/tx/replication/controller" ]
 

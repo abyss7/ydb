@@ -5,6 +5,7 @@ library("background_controller") {
     "//ydb/core/tx/columnshard/engines/changes/abstract",
     "//ydb/core/tx/columnshard/engines/portions",
     # "//ydb/core/tx/priorities/usage",
+    # "//ydb/library/actors/core",
   ]
 
   deps = [

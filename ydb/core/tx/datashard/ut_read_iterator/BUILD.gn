@@ -29,6 +29,7 @@ unittest_executable("ut_read_iterator") {
     "//ydb/library/ut",
     "//ydb/public/lib/yson_value",  # peerdir only
     "//ydb/public/sdk/cpp/src/client/result",
+    "//yql/essentials/public/issue/protos",
     "//yql/essentials/public/udf/service/exception_policy",  # peerdir only
   ]
 

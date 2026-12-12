@@ -447,6 +447,10 @@ public:
         case TOperationId::SET_NOT_NULL:
             break;
         case TOperationId::SCRIPT_EXECUTION:
+            if (!CheckScriptExecutionApi()) {
+                return;
+            }
+
             SendListScriptExecutions();
             return;
         case TOperationId::ANALYZE:

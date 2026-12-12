@@ -3,6 +3,7 @@ library("host") {
     ":transform",
     "//ydb/core/kqp/federated_query",
     # "//ydb/core/kqp/gateway:interface",
+    "//ydb/core/kqp/host/new_parser",
     "//ydb/core/kqp/opt/logical",
     "//ydb/core/kqp/provider",
     "//ydb/core/kqp/tracing",
@@ -25,6 +26,7 @@ library("host") {
     "//ydb/core/kqp/common/pg_policy",
     # "//ydb/core/kqp/common/simple",
     # "//ydb/core/kqp/gateway/utils",  # peerdir only
+    "//ydb/core/kqp/host/new_parser/rbo",
     "//ydb/core/kqp/opt",
     # "//ydb/core/kqp/opt/cbo/solver",
     "//ydb/core/kqp/opt/peephole",
@@ -39,6 +41,7 @@ library("host") {
     "//ydb/core/path_aliasing",  # peerdir only
     "//ydb/core/protos",
     "//ydb/core/protos/schemeshard",
+    # "//ydb/core/scheme",
     # "//ydb/core/tablet_flat/base",
     "//ydb/core/tx/columnshard/engines/scheme/defaults/common",
     # "//ydb/core/tx/columnshard/engines/storage/indexes/helper",
@@ -90,6 +93,7 @@ library("host") {
     "kqp_explain_prepared.cpp",
     "kqp_gateway_proxy.cpp",
     "kqp_host.cpp",
+    "kqp_native_metadata.cpp",
     "kqp_runner.cpp",
     "kqp_statement_rewrite.cpp",
   ]

@@ -1,6 +1,46 @@
 #include "columnshard_impl.h"
 
+#include "defs.h"
+#include "engines/column_engine_logs.h"
+#include "engines/db_wrapper.h"
+
+#include <ydb/library/actors/struct_log/log_stack.h>
+
+#include <util/string/builder.h>
+
 namespace NKikimr::NColumnShard {
+
+// Abort execution needs the tablet's snapshot ordering.
+void TWriteOperation::AbortOnExecute(TColumnShard& owner, NTabletFlatExecutor::TTransactionContext& txc) const {
+    Y_ABORT_UNLESS(Status != EOperationStatus::Draft);
+    StopWriting(TStringBuilder{} << "Transaction was aborted for column shard" << owner.TabletID() << " and lock id " << LockId);
+    TBlobGroupSelector dsGroupSelector(owner.Info());
+    NOlap::TDbWrapper dbTable(txc.DB, &dsGroupSelector);
+
+    const auto abortSnapshot = owner.SnapshotOrdering.GetSnapshotForWriteAbort(owner.GetProgressTxController());
+    for (auto&& i : InsertWriteIds) {
+        owner.MutableIndexAs<NOlap::TColumnEngineForLogs>().MutableGranuleVerified(PathId.InternalPathId).AbortPortionOnExecute(txc, i,
+            abortSnapshot);
+    }
+}
+
+void TOperationsManager::AbortTransactionOnExecute(
+    TColumnShard& owner, const ui64 txId, const ui64 lockId, NTabletFlatExecutor::TTransactionContext& txc) {
+    YDB_LOG_CREATE_CONTEXT_COMP(NKikimrServices::TX_COLUMNSHARD_TX,
+        {"txId", txId},
+        {"lockId", lockId});
+
+    auto& lock = GetLockVerified(lockId);
+    lock.SetAborted(txId);
+
+    TVector<TWriteOperation::TPtr> aborted;
+    for (auto&& opPtr : lock.GetWriteOperations()) {
+        opPtr->AbortOnExecute(owner, txc);
+        aborted.emplace_back(opPtr);
+    }
+
+    OnTransactionFinishOnExecute(aborted, lock, txId, txc);
+}
 
 class TAbortWriteTransaction: public NTabletFlatExecutor::TTransactionBase<TColumnShard> {
 private:

@@ -4,6 +4,7 @@ SRCS(
     kqp_explain_prepared.cpp
     kqp_gateway_proxy.cpp
     kqp_host.cpp
+    kqp_native_metadata.cpp
     kqp_runner.cpp
     kqp_transform.cpp  # gn: transform
     kqp_translate.cpp  # gn: into ydb/core/kqp/provider
@@ -20,6 +21,8 @@ PEERDIR(
     ydb/core/kqp/common/simple
     ydb/core/kqp/federated_query
     ydb/core/kqp/gateway/utils
+    ydb/core/kqp/host/new_parser
+    ydb/core/kqp/host/new_parser/rbo
     ydb/core/kqp/opt
     ydb/core/kqp/opt/cbo/solver
     ydb/core/kqp/provider
@@ -57,3 +60,5 @@ PEERDIR(
 YQL_LAST_ABI_VERSION()
 
 END()
+
+RECURSE_FOR_TESTS(ut)

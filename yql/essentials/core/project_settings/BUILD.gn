@@ -1,7 +1,8 @@
 library("project_settings") {
-  public_deps = [
-    "//library/cpp/yson/node",
-    # "//yql/essentials/public/langver",
+  public_deps = [ "//library/cpp/yson/node" ]
+
+  deps = [
+    # "//yql/essentials/core/user_data",
   ]
 
   sources = [ "yql_project_settings.cpp" ]

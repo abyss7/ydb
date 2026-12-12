@@ -14,6 +14,9 @@ unittest_executable("ut_bridge") {
     "//ydb/core/protos",
     "//ydb/core/sys_view/common",
     "//ydb/core/tablet",
+    "//ydb/core/wrappers",
+    "//yql/essentials/minikql",
+    "//yql/essentials/minikql/invoke_builtins",
   ]
 
   sources = [

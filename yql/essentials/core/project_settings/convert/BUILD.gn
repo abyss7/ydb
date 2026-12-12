@@ -5,7 +5,6 @@ library("convert") {
     "//library/cpp/json/yson",
     # "//library/cpp/yson/node",
     "//yql/essentials/core/project_settings/proto",
-    "//yql/essentials/public/langver",  # peerdir only
     "//yql/essentials/utils",
   ]
 

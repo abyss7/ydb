@@ -3,13 +3,18 @@ unittest_executable("ut") {
     "//library/cpp/testing/unittest",
     "//ydb/core/base",
     "//ydb/core/grpc_services/base",
+    "//ydb/core/grpc_services/local_rpc",
     "//ydb/core/path_aliasing",
     "//ydb/core/protos",
     "//ydb/core/testlib",
+    "//ydb/public/api/protos",
     "//yql/essentials/sql/pg_dummy",  # peerdir only
   ]
 
-  sources = [ "path_aliasing_ut.cpp" ]
+  sources = [
+    "local_grpc_ut.cpp",
+    "path_aliasing_ut.cpp",
+  ]
 
   include_dirs = [ "//ydb/core/grpc_services/base" ]
 
