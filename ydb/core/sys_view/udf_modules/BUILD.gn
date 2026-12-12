@@ -1,11 +1,13 @@
 library("udf_modules") {
   public_deps = [
-    # "//ydb/core/kqp/runtime",
+    "//ydb/core/kqp/runtime",
     "//ydb/core/protos",
     # "//ydb/library/actors/core",
   ]
 
   deps = [
+    "//ydb/core/formats/arrow",  # peerdir only
+    "//ydb/core/mind:tenant_node_enumeration",  # peerdir only
     "//ydb/core/sys_view/common",
     "//ydb/library/query_actor",
   ]

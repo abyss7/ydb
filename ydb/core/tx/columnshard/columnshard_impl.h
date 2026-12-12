@@ -7,6 +7,7 @@
 #include "defs.h"
 #include "inflight_request_tracker.h"
 #include "tables_manager.h"
+#include "write_actor.h"
 
 #include "bg_tasks/events/local.h"
 #include "blobs_action/events/delete_blobs.h"
@@ -51,6 +52,7 @@
 #include <ydb/services/metadata/abstract/common.h>
 #include <ydb/services/metadata/service.h>
 
+#include <functional>
 #include <memory>
 
 namespace NKikimrConfig {
@@ -158,7 +160,6 @@ class TTiersManagerInitializer;
 
 extern bool gAllowLogBatchingDefaultValue;
 
-IActor* CreateWriteActor(ui64 tabletId, IWriteController::TPtr writeController, const TInstant deadline);
 IActor* CreateColumnShardScan(const TActorId& scanComputeActor, ui32 scanId, ui64 txId);
 
 struct TSettings {
@@ -473,6 +474,7 @@ private:
 
     std::unique_ptr<TTxController> ProgressTxController;
     std::unique_ptr<TOperationsManager> OperationsManager;
+    std::function<void(ui64, const std::shared_ptr<NOlap::NTxInteractions::ITxEventWriter>&)> AddEventForLockCallback;
     std::shared_ptr<NOlap::NDataSharing::TSessionsManager> SharingSessionsManager;
     std::shared_ptr<NOlap::IStoragesManager> StoragesManager;
     std::shared_ptr<NOlap::NBackground::TSessionsManager> BackgroundSessionsManager;
@@ -571,7 +573,13 @@ private:
     NOlap::TSnapshot GetMinSnapshotForNewReads() const;
     bool MayStartScanAt(const NOlap::TSnapshot& snapshot, const NColumnShard::TSchemeShardLocalPathId& schemeShardLocalPathId) const;
     std::unique_ptr<NOlap::ISnapshotHolders> GetSnapshotHolders() const;
-    ui64 GetOutdatedStep() const;
+    ui64 GetOutdatedStep() const {
+        ui64 step = LastPlannedStep;
+        if (MediatorTimeCastEntry) {
+            step = Max(step, MediatorTimeCastEntry->Get(TabletID()));
+        }
+        return step;
+    }
 
     TDuration GetTxCompleteLag() const {
         ui64 mediatorTime = MediatorTimeCastEntry ? MediatorTimeCastEntry->Get(TabletID()) : 0;
@@ -704,6 +712,12 @@ public:
     TOperationsManager& GetOperationsManager() const {
         AFL_VERIFY(OperationsManager);
         return *OperationsManager;
+    }
+
+    // Keep reader constructors independent of the operations manager implementation.
+    void AddEventForLock(ui64 lockId, const std::shared_ptr<NOlap::NTxInteractions::ITxEventWriter>& writer) {
+        AFL_VERIFY(AddEventForLockCallback);
+        AddEventForLockCallback(lockId, writer);
     }
 
     bool HasIndex() const {

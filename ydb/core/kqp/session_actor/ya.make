@@ -15,7 +15,9 @@ PEERDIR(
     ydb/core/kqp/tracing
     ydb/core/docapi
     ydb/core/kqp/common
+    ydb/core/kqp/common/compilation
     ydb/core/kqp/federated_query
+    ydb/core/kqp/topics
     ydb/core/path_aliasing
     ydb/library/security
     ydb/public/sdk/cpp/src/library/operation_id
@@ -25,7 +27,7 @@ PEERDIR(
 
 YQL_LAST_ABI_VERSION()
 
-# gn: worker_common headers kqp_worker_common.h
+# gn: worker_common headers kqp_worker_common.h kqp_worker_settings.h
 # gn: worker_common peerdir ydb/core/kqp/query_data
 
 END()

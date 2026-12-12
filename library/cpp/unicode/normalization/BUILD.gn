@@ -1,4 +1,4 @@
-contrib_library("normalization") {
+library("normalization") {
   sources = [
     "generated/composition.cpp",
     "generated/decomposition.cpp",

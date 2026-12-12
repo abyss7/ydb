@@ -20,6 +20,7 @@ SRCS(
     hullbase_barrier.cpp  # gn: base_types
     hullbase_barrier.h
     hullbase_block.h
+    hullbase_data_parts.h
     hullbase_logoblob.h
     hullbase_rec.h
     hullds_arena.h
@@ -29,7 +30,7 @@ SRCS(
     hullds_settings.h
 )
 
-# gn: base_types headers blobstorage_blob.h hullbase_barrier.h
+# gn: base_types headers blobstorage_blob.h hullbase_barrier.h hullbase_data_parts.h
 
 END()
 

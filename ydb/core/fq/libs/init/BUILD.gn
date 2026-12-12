@@ -21,6 +21,7 @@ library("init") {
     "//ydb/core/fq/libs/compute/ydb/control_plane",
     "//ydb/core/fq/libs/control_plane_config",
     "//ydb/core/fq/libs/control_plane_proxy",
+    "//ydb/core/fq/libs/control_plane_proxy/events",  # peerdir only
     "//ydb/core/fq/libs/control_plane_storage",  # peerdir only
     "//ydb/core/fq/libs/control_plane_storage:service_id",
     "//ydb/core/fq/libs/db_id_async_resolver_impl",
@@ -35,13 +36,14 @@ library("init") {
     "//ydb/core/fq/libs/row_dispatcher/events",
     "//ydb/core/fq/libs/shared_resources",
     "//ydb/core/fq/libs/test_connection",
-    # "//ydb/core/kqp/federated_query",
+    "//ydb/core/kqp/federated_query",
     "//ydb/core/protos",
     "//ydb/library/actors/http",
     "//ydb/library/folder_service",
     "//ydb/library/security",
     # "//ydb/library/yql/dq/actors/compute",
     "//ydb/library/yql/dq/actors/input_transforms",
+    "//ydb/library/yql/dq/actors/task_runner",  # peerdir only
     "//ydb/library/yql/dq/comp_nodes",
     "//ydb/library/yql/dq/transform",
     # "//ydb/library/yql/providers/dq/actors",  # peerdir only

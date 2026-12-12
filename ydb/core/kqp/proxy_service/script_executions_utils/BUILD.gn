@@ -8,8 +8,8 @@ library("script_executions_utils") {
   deps = [
     # "//contrib/libs/protobuf",
     # "//library/cpp/blockcodecs",
-    # "//library/cpp/protobuf/interop",
-    # "//ydb/core/tx/datashard",
+    "//library/cpp/protobuf/interop",
+    "//ydb/core/tx/datashard",
     # "//ydb/library/yverify_stream",
   ]
 

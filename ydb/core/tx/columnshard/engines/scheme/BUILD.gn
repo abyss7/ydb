@@ -28,13 +28,9 @@ library("scheme") {
     "//ydb/core/base",
     # "//ydb/core/formats/arrow/accessor/common",  # peerdir only
     "//ydb/core/formats/arrow/accessor/dictionary",  # peerdir only
+    # "//ydb/core/formats/arrow/switch",
     # "//ydb/core/tx/columnshard/engines/scheme/defaults",  # peerdir only
     # "//ydb/core/tx/columnshard/engines/scheme/indexes",  # peerdir only
-    # "//ydb/core/tx/columnshard/engines/storage/indexes/count_min_sketch",
-    # "//ydb/core/tx/columnshard/engines/storage/indexes/max",
-    # "//ydb/core/tx/columnshard/engines/storage/indexes/min_max",
-    # "//ydb/core/tx/columnshard/engines/storage/indexes/portions",
-    # "//ydb/core/tx/columnshard/engines/storage/indexes/skip_index",
     # "//ydb/core/tx/columnshard/engines/storage/optimizer/abstract",
     # "//ydb/library/actors/core",
     # "//ydb/library/formats/arrow",

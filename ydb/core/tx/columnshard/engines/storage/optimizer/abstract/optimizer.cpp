@@ -81,8 +81,4 @@ ui64 IOptimizerPlanner::GetBadPortionsLimit() const {
     return 2 * GetNodePortionsCountLimit();
 }
 
-std::shared_ptr<IOptimizerPlannerConstructor> IOptimizerPlannerConstructor::BuildDefault() {
-    return BuildDefault(NKikimrConfig::TColumnShardConfig::default_instance().GetDefaultCompactionPreset());
-}
-
 }   // namespace NKikimr::NOlap::NStorageOptimizer

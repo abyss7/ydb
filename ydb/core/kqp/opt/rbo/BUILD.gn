@@ -35,6 +35,7 @@ library("rbo") {
     # "//yql/essentials/core/expr_nodes",
     "//yql/essentials/core/extract_predicate",
     "//yql/essentials/core/peephole_opt",
+    "//yql/essentials/core/services",  # peerdir only
     "//yql/essentials/core/services:pipeline",
     # "//yql/essentials/public/issue",
   ]

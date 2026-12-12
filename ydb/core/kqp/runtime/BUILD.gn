@@ -28,7 +28,7 @@ library("runtime") {
     "//ydb/library/yql/dq/actors/compute",
     "//ydb/library/yql/dq/actors/protos",
     # "//ydb/library/yql/dq/common",
-    # "//ydb/library/yql/dq/comp_nodes",
+    "//ydb/library/yql/dq/comp_nodes",
     # "//ydb/library/yql/dq/runtime",
     # "//yql/essentials/ast",
     # "//yql/essentials/minikql/computation",
@@ -38,7 +38,7 @@ library("runtime") {
   ]
 
   deps = [
-    # "//contrib/libs/fmt",
+    "//contrib/libs/fmt",
     # "//library/cpp/containers/absl",
     # "//library/cpp/monlib/service/pages",
     "//library/cpp/regex/pire",  # peerdir only
@@ -50,17 +50,19 @@ library("runtime") {
     # "//ydb/core/formats",  # peerdir only
     "//ydb/core/kqp/common",
     # "//ydb/core/kqp/common/simple",
+    "//ydb/core/kqp/topics",  # peerdir only
     "//ydb/core/kqp/tracing",
     # "//ydb/core/mon",
     # "//ydb/core/persqueue/events",
     "//ydb/core/persqueue/public",
+    "//ydb/core/scheme/mkql",
     "//ydb/core/scheme/protos",
     # "//ydb/core/tx",
     "//ydb/core/tx/datashard:range_ops",
     "//ydb/core/tx/datashard:read_events",  # peerdir only
     # "//ydb/core/tx/locks",
     # "//ydb/core/tx/scheme_board",
-    # "//ydb/core/tx/schemeshard/olap/schema",
+    "//ydb/core/tx/schemeshard/olap/columns",
     # "//ydb/core/tx/sequenceproxy:public",
     "//ydb/core/tx/sharding",
     # "//ydb/core/ydb_convert",  # peerdir only
@@ -68,7 +70,7 @@ library("runtime") {
     # "//ydb/library/actors/wilson",
     "//ydb/library/json_index",
     # "//ydb/library/mkql_proto",
-    # "//ydb/library/query_actor",
+    "//ydb/library/query_actor",
     # "//ydb/library/wilson_ids",
     # "//ydb/library/yql/dq/actors",  # peerdir only
     # "//ydb/library/yql/dq/actors/spilling",  # peerdir only
@@ -76,7 +78,7 @@ library("runtime") {
     # "//ydb/library/yql/dq/runtime/streaming",
     # "//ydb/library/yverify_stream",
     "//ydb/public/api/protos",
-    # "//ydb/public/sdk/cpp/src/client/params",
+    "//ydb/public/sdk/cpp/src/client/params",
     # "//ydb/public/sdk/cpp/src/client/proto",
     # "//ydb/services/workload_manager",
     # "//ydb/services/workload_manager/service",
@@ -88,7 +90,7 @@ library("runtime") {
     # "//yql/essentials/public/issue",
     # "//yql/essentials/public/udf",
     # "//yql/essentials/public/udf/arrow",
-    # "//yt/yt/core",
+    "//yt/yt/core",
   ]
 
   sources = [

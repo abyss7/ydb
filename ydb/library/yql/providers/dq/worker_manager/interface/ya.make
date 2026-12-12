@@ -8,6 +8,7 @@ PEERDIR(
     yql/essentials/providers/common/metrics
     ydb/library/yql/providers/dq/api/grpc
     ydb/library/yql/providers/dq/api/protos
+    ydb/library/yql/providers/dq/common
 )
 
 SRCS(

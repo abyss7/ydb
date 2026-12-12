@@ -38,7 +38,7 @@ library("executer_actor") {
     # "//ydb/core/engine",
     # "//ydb/core/engine/minikql",
     # "//ydb/core/formats",  # peerdir only
-    # "//ydb/core/fq/libs/checkpointing",
+    "//ydb/core/fq/libs/checkpointing",
     # "//ydb/core/fq/libs/checkpointing/events",
     # "//ydb/core/fq/libs/state",
     "//ydb/core/grpc_services",
@@ -57,6 +57,7 @@ library("executer_actor") {
     # "//ydb/core/persqueue/events",
     "//ydb/core/protos/schemeshard",
     # "//ydb/core/scheme",
+    "//ydb/core/scheme/mkql",
     # "//ydb/core/sys_view/common",  # peerdir only
     # "//ydb/core/tx/columnshard",
     "//ydb/core/tx/data_events/common",

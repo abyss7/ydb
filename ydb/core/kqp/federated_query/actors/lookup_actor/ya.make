@@ -9,6 +9,7 @@ PEERDIR(
     ydb/core/protos
     ydb/core/base
     ydb/core/control/lib
+    ydb/core/grpc_services
     ydb/library/aclib/protos
     ydb/library/yql/dq/actors/compute
     ydb/library/yverify_stream

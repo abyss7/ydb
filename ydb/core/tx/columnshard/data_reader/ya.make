@@ -8,6 +8,7 @@ SRCS(
     contexts.cpp
 )
 
+# gn: peerdir ydb/library/yql/dq/actors ydb/library/yql/public/ydb_issue
 PEERDIR(
     ydb/core/base
     ydb/core/tx/columnshard/blobs_action/abstract

@@ -18,6 +18,7 @@ library("node_service") {
 
   deps = [
     # "//contrib/libs/tcmalloc",
+    "//contrib/libs/tcmalloc:malloc_extension",  # peerdir only
     "//library/cpp/monlib/service/pages",
     # "//ydb/core/actorlib_impl",
     "//ydb/core/base",

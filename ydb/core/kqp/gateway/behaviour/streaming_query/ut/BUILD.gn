@@ -4,6 +4,7 @@ unittest_executable("ut") {
     "//ydb/core/base",
     "//ydb/core/kqp/gateway/behaviour/streaming_query",  # peerdir only
     "//ydb/core/protos/schemeshard",
+    "//ydb/core/tablet",
     "//ydb/core/testlib/basics",
     "//ydb/core/testlib/default",  # peerdir only
     "//ydb/core/tx/scheme_cache",

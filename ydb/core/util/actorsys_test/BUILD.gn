@@ -3,6 +3,7 @@ library("actorsys_test") {
     # "//library/cpp/deprecated/atomic",
     "//ydb/core/base",
     "//ydb/core/protos",
+    "//ydb/core/tablet",
     "//ydb/library/actors/core",
     # "//ydb/library/actors/interconnect",
     # "//ydb/library/actors/interconnect/rdma",
@@ -26,7 +27,6 @@ library("actorsys_test") {
     # "//ydb/core/control/lib",
     # "//ydb/core/driver_lib/version",  # peerdir only
     # "//ydb/core/grpc_services",
-    "//ydb/core/tablet",
     "//ydb/core/tx/scheme_board",
     # "//ydb/core/util",
     # "//ydb/library/actors/wilson",  # peerdir only

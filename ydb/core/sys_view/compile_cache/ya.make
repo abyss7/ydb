@@ -15,5 +15,6 @@ PEERDIR(
 )
 
 # gn: move into parent
+# gn: peerdir ydb/core/formats/arrow ydb/core/mind:tenant_node_enumeration
 
 END()

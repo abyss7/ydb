@@ -19,7 +19,7 @@ library("engine") {
     # "//library/cpp/containers/absl",
     # "//library/cpp/containers/stack_vector",  # peerdir only
     # "//ydb/core/base",
-    # "//ydb/core/kqp/common",
+    "//ydb/core/scheme/mkql",
     # "//ydb/core/tablet",
     "//ydb/library/actors/core",
     # "//ydb/public/lib/scheme_types",

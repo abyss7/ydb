@@ -11,7 +11,7 @@ library("compute_actor") {
     "//ydb/core/kqp/tracing",
     "//ydb/core/protos",
     # "//ydb/core/scheme",
-    # "//ydb/core/sys_view",
+    "//ydb/core/sys_view",
     "//ydb/core/tx/columnshard/hooks/abstract",
     "//ydb/core/tx/datashard",
     "//ydb/core/tx/datashard:range_ops",
@@ -63,7 +63,6 @@ library("compute_actor") {
     "kqp_compute_actor.cpp",
     "kqp_compute_actor_factory.cpp",
     "kqp_compute_actor_helpers.cpp",
-    "kqp_compute_events_stats.cpp",
     "kqp_compute_state.cpp",
     "kqp_pure_compute_actor.cpp",
     "kqp_scan_common.cpp",
@@ -79,14 +78,16 @@ library("compute_actor") {
 
 library("events") {
   public_deps = [
-    # ":compute_actor",
     # "//contrib/libs/apache/arrow",
-    # "//ydb/core/formats/arrow",
-    # "//ydb/core/kqp/common",
+    "//ydb/core/formats/arrow",
+    "//ydb/core/kqp/common",
     "//ydb/core/protos",
     # "//ydb/core/scheme",
     # "//ydb/library/formats/arrow/validation",
   ]
 
-  sources = [ "kqp_compute_events.cpp" ]
+  sources = [
+    "kqp_compute_events.cpp",
+    "kqp_compute_events_stats.cpp",
+  ]
 }

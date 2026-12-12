@@ -43,7 +43,7 @@ library("sqs_topic") {
     "//ydb/services/lib/actors",
     # "//ydb/services/lib/sharding",
     # "//ydb/services/persqueue_v1",  # link slot
-    # "//ydb/services/persqueue_v1/actors",
+    "//ydb/services/persqueue_v1/actors",
     "//ydb/services/sqs_topic/protos/receipt",
     "//ydb/services/sqs_topic/queue_url",
     "//ydb/services/sqs_topic/queue_url/holder",

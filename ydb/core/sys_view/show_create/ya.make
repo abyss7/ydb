@@ -22,6 +22,8 @@ PEERDIR(
     ydb/public/lib/ydb_cli/dump/util
 )
 
+# gn: peerdir ydb/core/formats/arrow ydb/core/kqp/common/simple ydb/core/mind:tenant_node_enumeration ydb/library/yql/dq/actors
+
 END()
 
 RECURSE(

@@ -11,11 +11,13 @@ SRCS(
     grpc_mon.cpp
     grpc_publisher_service_actor.cpp
     grpc_request_proxy.cpp
+    grpc_request_proxy_handle_methods.cpp
     grpc_request_proxy_simple.cpp
     query/rpc_execute_script.cpp
     rpc_alter_coordination_node.cpp
     rpc_alter_table.cpp
     rpc_begin_transaction.cpp
+    rpc_bistream_ping.cpp
     rpc_bridge.cpp
     rpc_bridge_get_cluster_state.cpp
     rpc_bridge_storage.cpp
@@ -23,6 +25,7 @@ SRCS(
     rpc_cluster_state.cpp
     rpc_cms.cpp
     rpc_config.cpp
+    rpc_coordination_session.cpp
     rpc_copy_table.cpp
     rpc_copy_tables.cpp
     rpc_create_coordination_node.cpp
@@ -213,6 +216,7 @@ PEERDIR(
     ydb/core/grpc_streaming
     ydb/core/health_check
     ydb/core/io_formats/ydb_dump
+    ydb/core/kesus/proxy
     ydb/core/kesus/tablet
     ydb/core/kqp/common
     ydb/core/kqp/query_plan
@@ -221,6 +225,7 @@ PEERDIR(
     ydb/core/protos
     ydb/core/statistics
     ydb/core/scheme
+    ydb/core/scheme/mkql
     ydb/core/sys_view
     ydb/core/tx
     ydb/core/tx/datashard  # gn: :read_events

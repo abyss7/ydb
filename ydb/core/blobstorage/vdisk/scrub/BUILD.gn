@@ -11,6 +11,7 @@ library("scrub") {
   ]
 
   deps = [
+    "//ydb/core/blobstorage/vdisk/hulldb/barriers",  # peerdir only
     "//ydb/core/blobstorage/vdisk/hulldb/base",
     # "//ydb/core/blobstorage/vdisk/skeleton",  # peerdir only
   ]

@@ -6,8 +6,7 @@ library("scheme_cache_lib") {
   deps = [
     # "//contrib/libs/protobuf",  # peerdir only
     # "//library/cpp/threading/future",  # peerdir only
-    "//ydb/core/client/minikql_compile",
-    "//ydb/core/client/minikql_compile:db_key_resolver",  # peerdir only
+    "//ydb/core/client/minikql_compile:db_key_resolver",
     # "//ydb/core/protos",  # peerdir only
     # "//ydb/core/scheme",  # peerdir only
     # "//ydb/core/tablet",  # peerdir only

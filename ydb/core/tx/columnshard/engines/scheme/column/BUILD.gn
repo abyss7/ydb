@@ -13,7 +13,6 @@ library("column") {
   deps = [
     # "//ydb/core/formats/arrow/accessor/common",
     "//ydb/core/formats/arrow/accessor/dictionary",
-    # "//ydb/core/tx/columnshard/engines/portions",
     # "//ydb/core/tx/columnshard/engines/protos",  # peerdir only
     # "//ydb/core/tx/columnshard/splitter/abstract",
   ]

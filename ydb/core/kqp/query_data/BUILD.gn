@@ -16,6 +16,7 @@ library("query_data") {
     # "//ydb/core/kqp/expr_nodes",
     "//ydb/core/kqp/provider",
     "//ydb/core/protos/schemeshard",
+    # "//ydb/core/scheme/mkql",  # peerdir only
     # "//ydb/library/actors/core",
     "//ydb/library/mkql_proto",
     "//ydb/library/services",

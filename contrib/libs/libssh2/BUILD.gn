@@ -38,13 +38,12 @@ contrib_library("libssh2") {
 
     sources = [
         "src/agent.c",
+        "src/agent_win.c",
         "src/bcrypt_pbkdf.c",
-        "src/chacha.c",
+        "src/blowfish.c",
         "src/channel.c",
-        "src/cipher-chachapoly.c",
         "src/comp.c",
         "src/crypt.c",
-        "src/crypto.c",
         "src/global.c",
         "src/hostkey.c",
         "src/keepalive.c",
@@ -52,16 +51,15 @@ contrib_library("libssh2") {
         "src/knownhost.c",
         "src/mac.c",
         "src/misc.c",
+        "src/openssl.c",
         "src/packet.c",
         "src/pem.c",
-        "src/poly1305.c",
         "src/publickey.c",
         "src/scp.c",
         "src/session.c",
         "src/sftp.c",
         "src/transport.c",
         "src/userauth.c",
-        "src/userauth_kbd_packet.c",
         "src/version.c",
     ]
 

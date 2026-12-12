@@ -15,7 +15,7 @@ library("datashard") {
     "//ydb/core/change_exchange",
     "//ydb/core/engine",
     "//ydb/core/engine/minikql",
-    # "//ydb/core/kqp/runtime",
+    "//ydb/core/kqp/runtime",
     "//ydb/core/protos",
     # "//ydb/core/scheme",
     # "//ydb/core/scheme_types",

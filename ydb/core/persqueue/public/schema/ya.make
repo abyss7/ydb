@@ -7,6 +7,7 @@ SRCS(
     alter_topic_operation.cpp
     check_dlq_topics.cpp
     common.cpp
+    consumers_advanced_monitoring_settings.cpp
     create_topic.cpp
     create_topic_internal.cpp
     create_topic_operation.cpp

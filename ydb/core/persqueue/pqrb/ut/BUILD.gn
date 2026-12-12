@@ -5,7 +5,6 @@ unittest_executable("ut") {
     "//library/cpp/containers/absl",
     "//library/cpp/testing/unittest",
     "//library/cpp/threading/future",
-    "//ydb/core/base",
     "//ydb/core/persqueue/common/proxy",
     "//ydb/core/persqueue/events",
     "//ydb/core/persqueue/pqrb",
@@ -15,6 +14,7 @@ unittest_executable("ut") {
     "//ydb/core/persqueue/ut/common:pq_ut_common",
     "//ydb/core/protos",
     "//ydb/core/protos/schemeshard",
+    "//ydb/core/tablet",
     "//ydb/core/testlib",
     "//ydb/core/testlib/default",  # peerdir only
     "//ydb/core/tx/scheme_cache",

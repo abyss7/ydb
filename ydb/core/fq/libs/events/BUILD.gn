@@ -16,6 +16,8 @@ library("events") {
     "//ydb/public/api/protos",  # peerdir only
   ]
 
+  sources = [ "events.cpp" ]
+
   serialize_enum_headers = [
     "event_ids.h",
     "events.h",

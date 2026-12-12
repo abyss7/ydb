@@ -23,7 +23,7 @@ library("aggregator") {
     # "//library/cpp/monlib/service/pages",
     "//ydb/core/engine/minikql",
     "//ydb/core/statistics/database",
-    # "//ydb/core/statistics/service",
+    "//ydb/core/statistics/service",
     "//ydb/core/tx",
     "//ydb/core/ydb_convert",
     "//ydb/library/query_actor",

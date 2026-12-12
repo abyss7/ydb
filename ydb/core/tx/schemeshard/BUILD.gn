@@ -11,8 +11,8 @@ library("find_subdomain_path_id") {
   deps = [
     # ":schemeshard",
     "//ydb/core/actorlib_impl",
-    # "//ydb/core/base",
     "//ydb/core/protos",
+    "//ydb/core/tablet",
     # "//ydb/library/actors/core",
   ]
 
@@ -108,8 +108,8 @@ library("schemeshard") {
     "//ydb/core/resource_pools",
     "//ydb/core/scheme/protos",
     "//ydb/core/split",
-    # "//ydb/core/statistics/service",
-    # "//ydb/core/sys_view/partition_stats",
+    "//ydb/core/statistics/service",
+    "//ydb/core/sys_view/partition_stats",
     # "//ydb/core/test_tablet",
     "//ydb/core/tx/columnshard/bg_tasks/abstract",
     # "//ydb/core/tx/columnshard/blobs_action/common",
@@ -145,8 +145,8 @@ library("schemeshard") {
     # "//ydb/library/yverify_stream",
     "//ydb/public/api/protos/annotations",
     "//ydb/public/lib/ydb_cli/dump/files",
-    # "//ydb/public/lib/ydb_cli/dump/util",
-    # "//ydb/public/sdk/cpp/src/client/draft",
+    "//ydb/public/lib/ydb_cli/dump/util",
+    "//ydb/public/sdk/cpp/src/client/draft",
     "//ydb/public/sdk/cpp/src/client/topic",
     # "//ydb/public/sdk/cpp/src/client/types/credentials",  # peerdir only
     # "//ydb/services/bg_tasks",  # peerdir only

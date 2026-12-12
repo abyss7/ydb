@@ -1,7 +1,7 @@
 unittest_executable("ut") {
   deps = [
     "//library/cpp/testing/unittest",
-    "//ydb/core/base",
+    "//ydb/core/tablet",
     "//ydb/core/testlib",
     "//ydb/core/testlib/actors",
     "//ydb/core/testlib/default",  # peerdir only

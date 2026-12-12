@@ -13,6 +13,7 @@ SRCS(
     vslots.cpp
 )
 
+# gn: peerdir ydb/core/formats/arrow ydb/core/mind:tenant_node_enumeration
 PEERDIR(
     ydb/library/actors/core
     ydb/core/base

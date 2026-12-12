@@ -1,13 +1,8 @@
 ==================== yamake2gn report: accepted problems
 
-ERROR: programs and tests depending on a module of no GN target (the dep is commented, the link fails):
-  ydb/core/fq/libs/wasm_services/ut //ydb/udfs/wasm/echo/contract
-  ydb/core/fq/libs/wasm_services/ut //ydb/udfs/wasm/profile/contract
-
 skipped (non-trivial):
   library/cpp/digest/argonish/internal/proxies/avx2 SRC_C_AVX2
   library/recipes/docker_compose unsupported Python PEERDIR: library/python/testing/recipe
-  ydb/apps/bridge_skipper/acceptance/lib unsupported Python PEERDIR: library/python/port_manager
   ydb/apps/dstool RESOURCE, STRIP
   ydb/core/erasure/ut SET
   ydb/core/external_sources/hive_metastore/ut NO_CHECK_IMPORTS
@@ -16,8 +11,8 @@ skipped (non-trivial):
   ydb/core/tx/columnshard/tools/visualize_portions unsupported Python PEERDIR: contrib/python/matplotlib
   ydb/library/actors/interconnect/ut_huge_cluster MESSAGE
   ydb/library/benchmarks/gen_queries RESOURCE
-  ydb/library/wasm/unittests/clock_fixture BUILD_ONLY_IF,DLL
   ydb/library/yql/dq/comp_nodes/ut/join_perf/bin TAG
+  ydb/library/yql/providers/dq/actors/events SET
   ydb/library/yql/providers/generic/connector/tests/utils/clients unsupported Python PEERDIR: contrib/python/pg8000
   ydb/library/yql/providers/generic/connector/tests/utils/scenario unsupported Python PEERDIR: contrib/python/clickhouse-connect
   ydb/library/yql/tools/solomon_emulator/bin unsupported Python PEERDIR: ydb/library/yql/tools/solomon_emulator/lib
@@ -30,21 +25,15 @@ skipped (non-trivial):
   ydb/public/tools/lib/cmds unsupported Python PEERDIR: library/python/testing/recipe
   ydb/public/tools/local_ydb unsupported Python PEERDIR: ydb/public/tools/lib/cmds
   ydb/public/tools/ydb_recipe FILES, SRCDIR
-  ydb/services/udf_store/wasm/async_runtime/fixture BUILD_ONLY_IF,DLL,EXPORT_ALL_DYNAMIC_SYMBOLS,LD_PLUGIN
   ydb/tests/datashard/lib unsupported Python PEERDIR: ydb/tests/library
   ydb/tests/fq/generic/utils unsupported Python PEERDIR: library/python/testing/yatest_common
   ydb/tests/fq/streaming_common unsupported Python PEERDIR: library/python/testing/yatest_common
   ydb/tests/fq/streaming_common/iam_grpc_emulator/recipe unsupported Python PEERDIR: library/python/port_manager
   ydb/tests/fq/streaming_common/vm_metadata_emulator/recipe unsupported Python PEERDIR: library/python/port_manager
   ydb/tests/fq/tools unsupported Python PEERDIR: yql/essentials/tests/common/test_framework
-  ydb/tests/functional/sdk/cpp/path_aliasing ELSE,ELSEIF,ENDIF,IF,SET
   ydb/tests/functional/sdk/cpp/path_aliasing/recipe unsupported Python PEERDIR: library/python/testing/recipe
-  ydb/tests/functional/sdk/cpp/relative_database ELSE,ELSEIF,ENDIF,IF,SET
-  ydb/tests/functional/sdk/cpp/relative_database/recipe unsupported Python PEERDIR: library/python/testing/recipe
   ydb/tests/functional/secrets/lib unsupported Python PEERDIR: ydb/tests/library/fixtures
   ydb/tests/functional/security/lib unsupported Python PEERDIR: ydb/tests/library
-  ydb/tests/functional/security/oidc/recipe unsupported Python PEERDIR: contrib/python/cryptography
-  ydb/tests/functional/snapshot_retention_with_load/runner unsupported Python PEERDIR: ydb/tests/library/snapshot_retention/workload
   ydb/tests/functional/tpc/lib unsupported Python PEERDIR: ydb/tests/library
   ydb/tests/functional/udf_store/examples/add BUILD_ONLY_IF,DLL,LD_PLUGIN,NO_LIBC,NO_RUNTIME,STRIP
   ydb/tests/functional/udf_store/examples/ctx BUILD_ONLY_IF,DLL,EXPORT_ALL_DYNAMIC_SYMBOLS,LD_PLUGIN,STRIP
@@ -65,11 +54,10 @@ skipped (non-trivial):
   ydb/tests/library/logbroker_federation unsupported Python PEERDIR: library/python/port_manager
   ydb/tests/library/sqs unsupported Python PEERDIR: ydb/tests/oss/ydb_sdk_import
   ydb/tests/library/sqs_topic unsupported Python PEERDIR: contrib/python/boto3
-  ydb/tests/library/stability unsupported Python PEERDIR: ydb/tests/library
+  ydb/tests/library/stability unsupported Python PEERDIR: ydb/tests/library/stability/utils
   ydb/tests/olap/common unsupported Python PEERDIR: contrib/python/boto3
   ydb/tests/olap/docs/generator unsupported Python PEERDIR: ydb/tests/olap/scenario/helpers
   ydb/tests/olap/lib unsupported Python PEERDIR: contrib/python/allure-pytest
-  ydb/tests/olap/load/fill_tables unsupported Python PEERDIR: ydb/tests/olap/lib
   ydb/tests/oss/canonical unsupported Python PEERDIR: library/python/testing/yatest_common
   ydb/tests/oss/launch FILES
   ydb/tests/oss/ydb_sdk_import unsupported Python PEERDIR: contrib/python/PyJWT
@@ -105,7 +93,7 @@ skipped (non-trivial):
   ydb/tests/supp unsupported Python PEERDIR: library/python/testing/recipe
   ydb/tests/tools/canondata_sync unsupported Python PEERDIR: ydb/tests/tools/canondata_sync/lib
   ydb/tests/tools/fq_runner unsupported Python PEERDIR: library/python/port_manager
-  ydb/tests/tools/kqprun/recipe RESOURCE
+  ydb/tests/tools/kqprun/recipe unsupported Python PEERDIR: library/python/port_manager
   ydb/tests/tools/local_cluster unsupported Python PEERDIR: ydb/tests/library
   ydb/tests/tools/mdb_mock unsupported Python PEERDIR: library/python/testing/recipe
   ydb/tests/tools/nemesis/driver unsupported Python PEERDIR: ydb/tests/library
@@ -125,6 +113,3 @@ skipped (non-trivial):
   ydb/tools/ydb_bench BUNDLE, RESOURCE, RESOURCE<ydb_bench/build_type=${BUILD_TYPE}>, RUN_PROGRAM
   ydb/tools/ydbd_slice RESOURCE
   ydb/tools/ydbd_slice/bin unsupported Python PEERDIR: ydb/tools/ydbd_slice
-  ydb/udfs/wasm/echo/contract RUN_PYTHON3,SET
-  ydb/udfs/wasm/profile/contract RUN_PYTHON3,SET
-  yql/essentials/udfs/common/math/ir LLVM_BC,USE_LLVM_BC16

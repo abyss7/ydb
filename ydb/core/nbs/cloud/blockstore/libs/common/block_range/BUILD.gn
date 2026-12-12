@@ -6,13 +6,11 @@ library("block_range") {
 
   deps = [
     # "//library/cpp/containers/stack_vector",
-    # "//library/cpp/testing/unittest",
   ]
 
   sources = [
     "block_range.cpp",
     "block_range_algorithms.cpp",
-    "block_range_algorithms_ut.cpp",
     "block_range_field.cpp",
     "block_range_field_bitmask.cpp",
     "block_range_field_flat_set.cpp",

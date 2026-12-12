@@ -27,6 +27,7 @@ library("session_actor") {
     # "//ydb/core/actorlib_impl",
     "//ydb/core/docapi",  # peerdir only
     # "//ydb/core/engine",
+    "//ydb/core/kqp/common/compilation",  # peerdir only
     # "//ydb/core/kqp/common/events",
     # "//ydb/core/kqp/executer_actor:shards_resolver",
     "//ydb/core/kqp/gateway",
@@ -35,6 +36,7 @@ library("session_actor") {
     "//ydb/core/kqp/opt",
     # "//ydb/core/kqp/provider",
     "//ydb/core/kqp/rm_service",
+    "//ydb/core/kqp/topics",  # peerdir only
     "//ydb/core/path_aliasing",
     "//ydb/core/protos/schemeshard",
     # "//ydb/core/sys_view/common",
@@ -53,7 +55,7 @@ library("session_actor") {
     "//ydb/library/yql/utils/actor_log",
     # "//ydb/public/sdk/cpp/src/library/operation_id",
     "//ydb/services/workload_manager",
-    # "//ydb/services/workload_manager/service",
+    "//ydb/services/workload_manager/service",
     # "//yql/essentials/public/issue",
   ]
 
@@ -69,14 +71,17 @@ library("session_actor") {
 
 library("worker_common") {
   public_deps = [
-    # ":session_actor",
     # "//library/cpp/json",
     # "//ydb/core/base",
+    # "//ydb/core/control/lib",
     "//ydb/core/docapi",
     "//ydb/core/kqp/common",
+    # "//ydb/core/kqp/counters",
+    # "//ydb/core/kqp/gateway:interface",
     # "//ydb/core/kqp/provider",
     "//ydb/core/protos",
     # "//ydb/library/actors/core",
+    # "//yql/essentials/core/pg_settings",
   ]
 
   deps = [

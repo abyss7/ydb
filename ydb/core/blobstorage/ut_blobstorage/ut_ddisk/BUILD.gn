@@ -9,6 +9,7 @@ unittest_executable("ut_ddisk") {
     "//ydb/core/nbs/cloud/blockstore/config/protos",
     "//ydb/core/protos",
     "//ydb/core/sys_view/common",
+    "//ydb/core/tablet",
   ]
 
   sources = [

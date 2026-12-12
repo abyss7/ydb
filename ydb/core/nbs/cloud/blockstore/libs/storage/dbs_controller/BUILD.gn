@@ -4,6 +4,7 @@ library("dbs_controller") {
     "//ydb/core/nbs/cloud/blockstore/libs/kikimr",
     "//ydb/core/nbs/cloud/blockstore/libs/storage/core",
     "//ydb/core/nbs/cloud/blockstore/libs/storage/dbs_controller/protos",
+    # "//ydb/core/tablet",
     "//ydb/core/tablet_flat",
     "//ydb/library/actors/core",
     "//ydb/library/services",

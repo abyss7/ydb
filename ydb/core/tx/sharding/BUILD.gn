@@ -17,6 +17,7 @@ library("sharding") {
     # "//ydb/core/formats",  # peerdir only
     "//ydb/core/protos",
     "//ydb/core/tx/columnshard/common/protos",
+    "//ydb/core/tx/schemeshard/olap/columns",
     "//yql/essentials/minikql",
     # "//yql/essentials/utils",
   ]

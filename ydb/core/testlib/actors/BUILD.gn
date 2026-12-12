@@ -9,6 +9,7 @@ library("actors") {
     # "//ydb/core/memory_controller",
     "//ydb/core/mon",
     "//ydb/core/protos",
+    "//ydb/core/tablet",
     "//ydb/core/testlib/audit_helpers",
     "//ydb/library/actors/testlib",
   ]
@@ -19,7 +20,6 @@ library("actors") {
     "//ydb/core/mon_alloc",
     "//ydb/core/persqueue/pqtablet/blob",
     # "//ydb/core/scheme",  # peerdir only
-    "//ydb/core/tablet",
     # "//ydb/core/testlib",
     # "//ydb/library/actors/core",
     # "//ydb/library/actors/interconnect",

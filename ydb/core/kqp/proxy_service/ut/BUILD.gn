@@ -9,10 +9,8 @@ unittest_executable("ut") {
     "//ydb/core/formats/arrow",
     "//ydb/core/kqp/common",
     "//ydb/core/kqp/common/events",
-    "//ydb/core/kqp/finalize_script_service",
     "//ydb/core/kqp/proxy_service",
     "//ydb/core/kqp/proxy_service/script_executions_utils",
-    "//ydb/core/kqp/run_script_actor",  # peerdir only
     "//ydb/core/kqp/ut/common",
     "//ydb/core/protos",
     "//ydb/core/security/certificate_check/test_utils",

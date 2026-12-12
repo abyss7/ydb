@@ -2,8 +2,8 @@ unittest_executable("tablet_restart_session_ut") {
   deps = [
     "//library/cpp/testing/unittest",
     "//library/cpp/threading/future",
-    "//ydb/core/base",
     "//ydb/core/persqueue/events",
+    "//ydb/core/tablet",
     "//ydb/core/testlib",
     "//ydb/core/testlib/actors",
     "//ydb/core/testlib/default",  # peerdir only

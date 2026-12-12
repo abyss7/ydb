@@ -121,6 +121,7 @@ library("base") {
     "table_index.cpp",
     "tablet.cpp",
     "tablet_killer.cpp",
+    "tablet_pipecache.cpp",
     "tablet_status_checker.cpp",
     "traceid.cpp",
     "tx_processing.cpp",

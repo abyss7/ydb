@@ -55,7 +55,7 @@ library("engines") {
     # "//ydb/core/tx/columnshard/engines/reader/simple_reader/iterator/sys_view/abstract",
     "//ydb/core/tx/columnshard/engines/reader/tracing",
     "//ydb/core/tx/columnshard/engines/reader/trivial_reader/iterator",
-    # "//ydb/core/tx/columnshard/engines/storage/indexes/max",
+    "//ydb/core/tx/columnshard/engines/storage/indexes/max",
     "//ydb/core/tx/columnshard/engines/storage/indexes/min_max",
     # "//ydb/core/tx/columnshard/splitter",
     "//ydb/core/tx/columnshard/subscriber/events:tables_erased",

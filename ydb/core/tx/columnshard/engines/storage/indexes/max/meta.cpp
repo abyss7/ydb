@@ -48,3 +48,20 @@ NJson::TJsonValue TIndexMeta::DoSerializeDataToJson(const TString& data, const T
 }
 
 }   // namespace NKikimr::NOlap::NIndexes::NMax
+
+namespace NKikimr::NOlap {
+
+std::shared_ptr<NIndexes::NMax::TIndexMeta> TIndexInfo::GetIndexMetaMax(const ui32 columnId) const {
+    for (auto&& i : Indexes) {
+        if (i.second->GetClassName() != NIndexes::NMax::TIndexMeta::GetClassNameStatic()) {
+            continue;
+        }
+        auto maxIndex = static_pointer_cast<NIndexes::NMax::TIndexMeta>(i.second.GetObjectPtr());
+        if (maxIndex->GetColumnId() == columnId) {
+            return maxIndex;
+        }
+    }
+    return nullptr;
+}
+
+}   // namespace NKikimr::NOlap

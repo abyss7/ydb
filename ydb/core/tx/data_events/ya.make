@@ -6,6 +6,7 @@ PEERDIR(
     ydb/public/api/protos
     ydb/core/base
     ydb/core/tx/data_events/common
+    ydb/core/tx/schemeshard/olap/columns
     ydb/core/tx/sharding
     ydb/core/tx/long_tx_service/public
     ydb/core/tx/scheme_cache

@@ -10,6 +10,7 @@ unittest_executable("ut") {
     "//ydb/core/persqueue/public:utils",
     "//ydb/core/persqueue/writer",
     "//ydb/core/persqueue/writer:partition_chooser",
+    "//ydb/core/tablet",
     "//ydb/core/testlib/basics",
     "//ydb/core/testlib/default",  # peerdir only
     "//ydb/library/persqueue/topic_parser",

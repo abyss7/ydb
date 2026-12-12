@@ -3,11 +3,11 @@ library("metadata") {
     "//ydb/core/base",
     # "//ydb/library/actors/core",
     # "//ydb/services/metadata/abstract",
+    "//ydb/services/metadata/manager",
   ]
 
   deps = [
     # "//ydb/services/metadata/ds_table",
-    "//ydb/services/metadata/manager",  # peerdir only
   ]
 
   sources = [ "service.cpp" ]

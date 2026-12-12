@@ -5,6 +5,7 @@ SRCS(
     scan.cpp
 )
 
+# gn: peerdir ydb/core/formats/arrow
 PEERDIR(
     ydb/core/base
     ydb/core/kqp/runtime

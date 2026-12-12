@@ -8,6 +8,7 @@ SRCS(
     initialization.cpp
     kqp_common.cpp
     parsing.cpp
+    service_operator.cpp
     request_features.cpp  # gn: request_features
 )
 

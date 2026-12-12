@@ -15,6 +15,7 @@ PEERDIR(
     ydb/core/actorlib_impl
     ydb/core/base
     ydb/core/kqp/common/simple
+    ydb/core/scheme/mkql
     ydb/library/yql/dq/expr_nodes
     ydb/library/yql/dq/proto
     yql/essentials/providers/result/expr_nodes

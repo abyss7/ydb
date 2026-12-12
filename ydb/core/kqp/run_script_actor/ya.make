@@ -1,5 +1,7 @@
 LIBRARY()
 
+# gn: into ydb/core/kqp/proxy_service
+
 SRCS(
     kqp_run_script_actor_impl.cpp
     kqp_run_script_actor.cpp

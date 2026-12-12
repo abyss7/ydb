@@ -1,4 +1,5 @@
 #include "meta.h"
+#include <ydb/core/tx/columnshard/engines/scheme/index_info.h>
 
 #include <ydb/core/formats/arrow/hash/calcer.h>
 #include <ydb/core/tx/columnshard/engines/storage/chunks/data.h>
@@ -52,3 +53,20 @@ std::vector<std::shared_ptr<NChunks::TPortionIndexChunk>> TIndexMeta::DoBuildInd
 }
 
 }   // namespace NKikimr::NOlap::NIndexes::NCountMinSketch
+
+namespace NKikimr::NOlap {
+
+std::shared_ptr<NIndexes::NCountMinSketch::TIndexMeta> TIndexInfo::GetIndexMetaCountMinSketch(const std::set<ui32>& columnIds) const {
+    for (auto&& i : Indexes) {
+        if (i.second->GetClassName() != NIndexes::NCountMinSketch::TIndexMeta::GetClassNameStatic()) {
+            continue;
+        }
+        auto index = static_pointer_cast<NIndexes::NCountMinSketch::TIndexMeta>(i.second.GetObjectPtr());
+        if (index->GetColumnIds() == columnIds) {
+            return index;
+        }
+    }
+    return nullptr;
+}
+
+}   // namespace NKikimr::NOlap

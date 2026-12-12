@@ -1,9 +1,9 @@
 library("kikimr") {
   public_deps = [
-    # "//ydb/core/base",
     "//ydb/core/nbs/cloud/storage/core/libs/actors",
     "//ydb/core/nbs/cloud/storage/core/libs/common",
     "//ydb/core/protos",
+    # "//ydb/core/tablet",
     # "//ydb/library/actors/core",
   ]
 

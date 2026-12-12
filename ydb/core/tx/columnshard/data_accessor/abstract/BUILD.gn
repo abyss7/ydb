@@ -32,9 +32,5 @@ library("constructor") {
     "//ydb/services/bg_tasks/abstract",
   ]
 
-  deps = [
-    # ":abstract",
-  ]
-
   sources = [ "constructor.cpp" ]
 }

@@ -6,7 +6,7 @@ library("tiling") {
 
   deps = [
     # "//contrib/libs/apache/arrow",  # peerdir only
-    # "//library/cpp/json",  # peerdir only
+    # "//library/cpp/json",
     # "//ydb/core/formats/arrow",
     # "//ydb/core/protos",  # peerdir only
     # "//ydb/core/tx/columnshard/blobs_action/abstract",

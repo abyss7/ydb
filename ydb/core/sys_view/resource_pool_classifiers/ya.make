@@ -13,6 +13,7 @@ PEERDIR(
 )
 
 # gn: move into parent
+# gn: peerdir ydb/core/formats/arrow ydb/core/mind:tenant_node_enumeration ydb/library/yql/dq/actors ydb/library/yql/public/ydb_issue
 # gn: peerdir ydb/services/workload_manager/actors:scheme_actors
 
 END()

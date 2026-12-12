@@ -41,6 +41,7 @@ PEERDIR(
     ydb/library/formats/arrow/protos
     ydb/library/json_index
     yql/essentials/providers/common/mkql
+    yql/essentials/types/uuid
 )
 
 GENERATE_ENUM_SERIALIZATION(kqp_query_plan.h)

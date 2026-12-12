@@ -20,6 +20,8 @@ library("data_reader") {
     # "//ydb/core/tx/columnshard/blobs_action/abstract",  # peerdir only
     # "//ydb/core/tx/columnshard/engines/writer",  # peerdir only
     # "//ydb/library/actors/prof",
+    "//ydb/library/yql/dq/actors",  # peerdir only
+    "//ydb/library/yql/public/ydb_issue",  # peerdir only
   ]
 
   sources = [

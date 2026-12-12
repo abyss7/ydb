@@ -2,15 +2,15 @@ library("generic") {
   public_deps = [
     # "//ydb/core/blobstorage/base",
     # "//ydb/core/blobstorage/pdisk",
-    # "//ydb/core/blobstorage/vdisk/common",
+    "//ydb/core/blobstorage/vdisk/common",
     # "//ydb/core/blobstorage/vdisk/huge",
     # "//ydb/core/blobstorage/vdisk/hulldb/base",
     # "//ydb/core/blobstorage/vdisk/hulldb/base:base_types",
     # "//ydb/core/blobstorage/vdisk/hulldb/bulksst_add",
-    # "//ydb/core/blobstorage/vdisk/hulldb/fresh",
+    "//ydb/core/blobstorage/vdisk/hulldb/fresh",
     # "//ydb/core/blobstorage/vdisk/hullop:hullcompdelete",
     "//ydb/core/blobstorage/vdisk/protos",
-    # "//ydb/core/blobstorage/vdisk:defs",
+    "//ydb/core/blobstorage/vdisk:defs",
     # "//ydb/core/util",
   ]
 

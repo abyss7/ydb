@@ -59,5 +59,6 @@ library("services") {
   sources = [
     "yql_eval_expr.cpp",
     "yql_plan.cpp",
+    "yql_transform_pipeline_eval.cpp",
   ]
 }

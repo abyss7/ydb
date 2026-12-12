@@ -22,6 +22,7 @@ library("minikql") {
     # "//ydb/library/aclib",
     # "//ydb/library/actors/core",
     "//ydb/library/ydb_issue/proto",
+    "//ydb/library/yql/public/ydb_issue",  # peerdir only
     "//ydb/public/api/protos",
     "//yql/essentials/minikql/computation",
     # "//yql/essentials/parser/pg_wrapper/interface",

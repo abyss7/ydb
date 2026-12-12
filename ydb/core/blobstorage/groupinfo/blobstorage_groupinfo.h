@@ -1,6 +1,7 @@
 #pragma once
 
 #include "defs.h"
+#include "blobstorage_encryption_key.h"
 #include <ydb/core/blobstorage/base/blobstorage_vdiskid.h>
 #include <ydb/core/blobstorage/crypto/crypto.h>
 #include <ydb/core/protos/blobstorage.pb.h>
@@ -41,25 +42,6 @@ static constexpr ui8 MaxVDisksInGroup = 32;
 
 // mapper interface forward declaration
 struct IBlobToDiskMapper;
-
-// encryption key for the group
-struct TEncryptionKey {
-    TCypherKey Key;
-    ui64 Version = 0;
-    TString Id;
-
-    TString ToString() const {
-        return TStringBuilder() << "{Id# '" << EscapeC(Id) << "' Version# " << Version << "}";
-    }
-
-    explicit operator bool() const { // returns true if the key is set
-        return Key.GetIsKeySet();
-    }
-
-    explicit operator const TCypherKey&() const {
-        return Key;
-    }
-};
 
 // current state of storage group
 class TBlobStorageGroupInfo : public TThrRefBase {
@@ -257,7 +239,7 @@ public:
         TTopology(const TTopology&) = delete;
         TTopology &operator =(const TTopology&) = delete;
         TTopology(TTopology&&) = default;
-        TTopology &operator =(TTopology&&) = default;
+        TTopology &operator =(TTopology&&) = delete;
         ~TTopology();
         void FinalizeConstruction();
 
@@ -348,7 +330,7 @@ public:
         TDynamicInfo(TGroupId groupId, ui32 groupGen);
         TDynamicInfo(const TDynamicInfo&) = default;
         TDynamicInfo(TDynamicInfo&&) = default;
-        TDynamicInfo &operator =(TDynamicInfo&&) = default;
+        TDynamicInfo &operator =(TDynamicInfo&&) = delete;
         ~TDynamicInfo() = default;
 
         void PushBackActorId(const TActorId &aid) {

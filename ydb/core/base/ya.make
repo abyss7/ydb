@@ -85,7 +85,7 @@ SRCS(
     tablet.h
     tablet_history_cutter.h
     tablet_killer.cpp
-    tablet_pipe.h
+    tablet_pipecache.cpp
     tablet_pipecache.h
     tablet_resolver.h
     tablet_status_checker.cpp

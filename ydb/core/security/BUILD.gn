@@ -2,6 +2,7 @@ library("security") {
   public_deps = [
     "//library/cpp/digest/md5",
     "//library/cpp/html/pcdata",
+    "//library/cpp/string_utils/base64",
     "//ydb/core/base",
     "//ydb/core/mon",
     "//ydb/core/protos",

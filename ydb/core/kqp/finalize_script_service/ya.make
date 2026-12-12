@@ -1,5 +1,7 @@
 LIBRARY()
 
+# gn: into ydb/core/kqp/proxy_service
+
 SRCS(
     kqp_check_script_lease_actor.cpp
     kqp_finalize_script_actor.cpp

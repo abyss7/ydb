@@ -3,6 +3,7 @@ YQL_LIBRARY()
 SRCS(
     yql_configuration.cpp
     yql_names.cpp
+    yql_yt_ypath_attrs.cpp
     yql_yt_settings.cpp
 )
 

@@ -10,8 +10,10 @@ library("compile_cache") {
     # "//library/cpp/json",
     "//library/cpp/protobuf/interop",
     # "//ydb/core/base",
+    "//ydb/core/formats/arrow",  # peerdir only
     "//ydb/core/kqp/common/events",
     # "//ydb/core/kqp/common/simple",
+    "//ydb/core/mind:tenant_node_enumeration",  # peerdir only
     # "//ydb/core/node_whiteboard",
     # "//ydb/core/sys_view/auth",
     "//ydb/core/sys_view/common",
@@ -27,13 +29,14 @@ library("compile_cache") {
 
 library("nodes") {
   public_deps = [
-    # "//ydb/core/kqp/runtime",
+    "//ydb/core/kqp/runtime",
     "//ydb/core/protos",
     # "//ydb/library/actors/core",
   ]
 
   deps = [
     # "//ydb/core/base",  # peerdir only
+    "//ydb/core/formats/arrow",  # peerdir only
     "//ydb/core/mind:tenant_node_enumeration",  # peerdir only
     # "//ydb/core/node_whiteboard",
     "//ydb/core/sys_view/common",
@@ -46,13 +49,15 @@ library("nodes") {
 
 library("query_stats") {
   public_deps = [
-    # "//ydb/core/kqp/runtime",
+    "//ydb/core/kqp/runtime",
     "//ydb/core/protos",
     # "//ydb/library/actors/core",
   ]
 
   deps = [
     # "//ydb/core/base",
+    "//ydb/core/formats/arrow",  # peerdir only
+    "//ydb/core/mind:tenant_node_enumeration",  # peerdir only
     "//ydb/core/sys_view/common",
     # "//ydb/core/sys_view/service",
     # "//ydb/library/actors/interconnect",
@@ -74,10 +79,14 @@ library("resource_pool_classifiers") {
 
   deps = [
     # "//ydb/core/base",  # peerdir only
+    "//ydb/core/formats/arrow",  # peerdir only
+    "//ydb/core/mind:tenant_node_enumeration",  # peerdir only
     # "//ydb/core/node_whiteboard",
     "//ydb/core/sys_view/common",
     # "//ydb/library/actors/interconnect",
+    "//ydb/library/yql/dq/actors",  # peerdir only
     # "//ydb/library/yql/dq/actors/compute",
+    "//ydb/library/yql/public/ydb_issue",  # peerdir only
     "//ydb/services/metadata",
     # "//ydb/services/workload_manager/actors",
     "//ydb/services/workload_manager/actors:scheme_actors",  # peerdir only
@@ -90,7 +99,7 @@ library("resource_pool_classifiers") {
 
 library("resource_pools") {
   public_deps = [
-    # "//ydb/core/kqp/runtime",
+    "//ydb/core/kqp/runtime",
     "//ydb/core/protos",
     # "//ydb/library/actors/core",
   ]
@@ -99,6 +108,7 @@ library("resource_pools") {
     # "//library/cpp/json",
     # "//library/cpp/protobuf/json",
     # "//ydb/core/base",  # peerdir only
+    "//ydb/core/formats/arrow",  # peerdir only
     "//ydb/core/mind:tenant_node_enumeration",  # peerdir only
     "//ydb/core/sys_view/common",
     # "//ydb/library/actors/interconnect",
@@ -119,6 +129,7 @@ library("sessions") {
 
   deps = [
     # "//ydb/core/base",  # peerdir only
+    "//ydb/core/formats/arrow",  # peerdir only
     "//ydb/core/kqp/common/events",
     # "//ydb/core/kqp/common/simple",
     "//ydb/core/mind:tenant_node_enumeration",  # peerdir only
@@ -141,9 +152,11 @@ library("streaming_queries") {
   deps = [
     "//contrib/libs/fmt",
     "//library/cpp/protobuf/json",
-    # "//ydb/core/kqp/common",
+    "//ydb/core/formats/arrow",  # peerdir only
+    "//ydb/core/kqp/common",
     "//ydb/core/kqp/common/events",
     "//ydb/core/kqp/gateway/behaviour/streaming_query/common",
+    "//ydb/core/mind:tenant_node_enumeration",  # peerdir only
     "//ydb/core/sys_view/common",
     "//ydb/library/query_actor",
     "//ydb/services/workload_manager/actors",
@@ -154,7 +167,7 @@ library("streaming_queries") {
 
 library("sys_view") {
   public_deps = [
-    # "//ydb/core/kqp/runtime",
+    "//ydb/core/kqp/runtime",
     "//ydb/core/protos",
     # "//ydb/library/actors/core",
   ]
@@ -169,6 +182,7 @@ library("sys_view") {
     ":streaming_queries",
     ":tablets",
     # "//ydb/core/base",  # peerdir only
+    "//ydb/core/formats/arrow",  # peerdir only
     # "//ydb/core/kqp/compute_actor:events",
     "//ydb/core/sys_view/auth",
     # "//ydb/core/sys_view/common",
@@ -194,8 +208,10 @@ library("tablets") {
 
   deps = [
     # "//ydb/core/base",
+    "//ydb/core/formats/arrow",  # peerdir only
     "//ydb/core/mind/hive",
     "//ydb/core/sys_view/common",
+    "//ydb/library/yql/dq/actors",  # peerdir only
     # "//ydb/library/yql/dq/actors/compute",
   ]
 

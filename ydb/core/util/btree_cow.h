@@ -184,8 +184,8 @@ namespace NKikimr {
 
         static_assert(LeafPageCapacity >= 2, "PageSize is too small");
         static_assert(InnerPageCapacity >= 2, "PageSize is too small");
-        static_assert(LeafPageCapacity <= PageCountMax, "PageSize is too large");
-        static_assert(InnerPageCapacity <= PageCountMax, "PageSize is too large");
+        static_assert(LeafPageCapacity <= static_cast<ui64>(PageCountMax), "PageSize is too large");
+        static_assert(InnerPageCapacity <= static_cast<ui64>(PageCountMax), "PageSize is too large");
 
     private:
         struct TSnapshotContext {

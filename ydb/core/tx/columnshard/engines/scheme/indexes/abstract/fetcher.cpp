@@ -1,4 +1,5 @@
 #include "fetcher.h"
+#include "meta.h"
 
 namespace NKikimr::NOlap::NIndexes {
 
@@ -13,6 +14,11 @@ TString GetStorageIdForIndexChunk(
 }
 
 }   // namespace
+
+std::shared_ptr<NReader::NCommon::IKernelFetchLogic> IIndexMeta::BuildFetchTask(const THashSet<NRequest::TOriginalDataAddress>& dataAddresses,
+    const std::shared_ptr<IIndexMeta>& meta, const std::shared_ptr<IStoragesManager>& storagesManager) const {
+    return std::make_shared<TIndexFetcherLogic>(dataAddresses, meta, storagesManager);
+}
 
 void TIndexFetcherLogic::DoStart(TReadActionsCollection& nextRead, NReader::NCommon::TFetchingResultContext& context) {
     TBlobsAction blobsAction(StoragesManager, NBlobOperations::EConsumer::SCAN);

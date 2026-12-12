@@ -1,7 +1,6 @@
 unittest_executable("ut") {
   deps = [
     "//library/cpp/testing/unittest",
-    "//ydb/core/base",
     "//ydb/core/kqp/common",  # peerdir only
     "//ydb/core/kqp/common/events",
     "//ydb/core/kqp/common/simple",
@@ -11,6 +10,7 @@ unittest_executable("ut") {
     "//ydb/core/persqueue/ut/common",  # peerdir only
     "//ydb/core/persqueue/ut/common:pq_ut_common",
     "//ydb/core/persqueue/writer",
+    "//ydb/core/tablet",
     "//ydb/core/tablet_flat",
     "//ydb/core/testlib/default",  # peerdir only
     "//ydb/library/actors/core",

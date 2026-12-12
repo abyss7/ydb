@@ -55,6 +55,7 @@ library("actor") {
     "//ydb/core/persqueue/public/mlp",
     "//ydb/core/persqueue/public/schema",
     "//ydb/core/protos/schemeshard",
+    # "//ydb/core/tablet",
     "//ydb/core/tx/scheme_board",
     "//ydb/core/ymq/actor/cloud_events",
     "//ydb/core/ymq/attributes",

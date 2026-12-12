@@ -21,6 +21,7 @@ library("persqueue_v0") {
     # "//ydb/core/persqueue/writer",
     # "//ydb/core/persqueue/writer:partition_chooser",
     "//ydb/core/protos",
+    # "//ydb/core/tablet",
     # "//ydb/core/tx/scheme_board",
     # "//ydb/core/tx/scheme_cache",
     # "//ydb/core/tx/tx_proxy",  # peerdir only

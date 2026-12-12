@@ -1,8 +1,8 @@
 library("exception_policy") {
   deps = [
     # "//yql/essentials/minikql",  # peerdir only
-    # "//yql/essentials/minikql:alloc",
-    # "//yql/essentials/minikql:terminator",
+    "//yql/essentials/minikql:alloc",
+    "//yql/essentials/minikql:terminator",
     "//yql/essentials/public/udf",
   ]
 

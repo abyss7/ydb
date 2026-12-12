@@ -16,44 +16,32 @@ library("mind") {
   ]
 
   deps = [
-    # "//contrib/libs/protobuf",
     # "//library/cpp/monlib/service/pages",
     # "//library/cpp/random_provider",
     "//ydb/core/actorlib_impl",
-    # "//ydb/core/backup/controller",
-    # "//ydb/core/blob_depot",
     # "//ydb/core/blobstorage",  # peerdir only
     # "//ydb/core/blobstorage/crypto",  # peerdir only
     # "//ydb/core/blobstorage/dsproxy/mock",  # peerdir only
     # "//ydb/core/blobstorage/groupinfo",  # peerdir only
     # "//ydb/core/blobstorage/incrhuge",  # peerdir only
     # "//ydb/core/blobstorage/pdisk",  # peerdir only
-    # "//ydb/core/cms",
-    # "//ydb/core/control",
-    # "//ydb/core/control/lib",
-    # "//ydb/core/kesus/tablet",
-    # "//ydb/core/keyvalue",
-    # "//ydb/core/mind/bscontroller",
+    # "//ydb/core/control",  # peerdir only
+    # "//ydb/core/kesus/tablet",  # peerdir only
+    # "//ydb/core/keyvalue",  # peerdir only
+    # "//ydb/core/mind/bscontroller",  # peerdir only
     "//ydb/core/mon",
-    # "//ydb/core/nbs/cloud/blockstore/libs/storage/dbs_controller",
+    # "//ydb/core/nbs/cloud/blockstore/libs/storage/dbs_controller",  # peerdir only
     # "//ydb/core/node_whiteboard",
-    # "//ydb/core/statistics/aggregator",
-    # "//ydb/core/sys_view/processor",
-    # "//ydb/core/test_tablet",
-    # "//ydb/core/tx/coordinator",
-    # "//ydb/core/tx/datashard",
-    # "//ydb/core/tx/mediator",
-    # "//ydb/core/tx/replication/controller",
+    # "//ydb/core/sys_view/processor",  # peerdir only
+    # "//ydb/core/test_tablet",  # peerdir only
+    # "//ydb/core/tx/replication/controller",  # peerdir only
     "//ydb/core/tx/scheme_board",
     # "//ydb/core/tx/scheme_cache",
     "//ydb/core/tx/schemeshard",
-    # "//ydb/core/tx/sequenceshard",
-    # "//ydb/core/tx/tx_allocator",
     # "//ydb/library/actors/util",
   ]
 
   sources = [
-    "configured_tablet_bootstrapper.cpp",
     "dynamic_nameserver.cpp",
     "dynamic_nameserver_mon.cpp",
     "labels_maintainer.cpp",

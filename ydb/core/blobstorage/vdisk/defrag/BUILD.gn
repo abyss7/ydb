@@ -5,7 +5,7 @@ library("defrag") {
     # "//ydb/core/blobstorage/vdisk/huge",
     "//ydb/core/blobstorage/vdisk/hulldb",
     # "//ydb/core/blobstorage/vdisk/hulldb/base",
-    # "//ydb/core/blobstorage/vdisk/query",
+    "//ydb/core/blobstorage/vdisk/query",
     # "//ydb/core/blobstorage/vdisk:defs",
   ]
 

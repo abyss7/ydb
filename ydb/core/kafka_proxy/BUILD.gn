@@ -12,6 +12,7 @@ library("kafka_proxy") {
     # "//ydb/core/persqueue/writer",
     "//ydb/core/protos",
     "//ydb/core/raw_socket",
+    # "//ydb/core/tablet",
     # "//ydb/core/tx/scheme_cache",
     # "//ydb/library/aclib",
     # "//ydb/library/actors/core",
@@ -57,6 +58,7 @@ library("kafka_proxy") {
     # "//ydb/public/lib/base",
     "//ydb/public/sdk/cpp/src/client/params",
     # "//ydb/public/sdk/cpp/src/client/topic",
+    "//ydb/services/metadata/initializer",  # peerdir only
     "//ydb/services/persqueue_v1",
   ]
 

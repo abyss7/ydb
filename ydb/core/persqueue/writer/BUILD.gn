@@ -31,6 +31,7 @@ library("writer") {
     "//ydb/core/persqueue/public",
     "//ydb/core/persqueue/public:utils",
     "//ydb/core/protos",
+    # "//ydb/core/tablet",
     # "//ydb/library/actors/core",
     # "//ydb/library/persqueue/topic_parser",
     # "//ydb/library/wilson_ids",

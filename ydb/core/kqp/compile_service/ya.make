@@ -12,11 +12,13 @@ PEERDIR(
     ydb/core/actorlib_impl
     ydb/core/base
     ydb/core/kqp/common
+    ydb/core/kqp/common/compilation
     ydb/core/kqp/common/simple
     ydb/core/kqp/counters
     ydb/core/kqp/federated_query
     ydb/core/path_aliasing
     ydb/core/kqp/host
+    ydb/core/kqp/query_data
     ydb/core/ydb_convert
     ydb/core/kqp/compile_service/helpers
     ydb/library/actors/interconnect

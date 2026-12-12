@@ -3,6 +3,7 @@
 #include <library/cpp/lwtrace/shuttle.h>
 #include <ydb/core/kqp/common/kqp_batch_operations.h>
 #include <ydb/core/kqp/common/kqp_current_query_stats.h>
+#include <ydb/core/kqp/common/kqp_executer_mutable_config.h>
 #include <ydb/core/kqp/common/kqp_tx.h>
 #include <ydb/core/kqp/common/kqp_event_ids.h>
 #include <ydb/core/kqp/common/buffer/events.h>
@@ -153,16 +154,6 @@ struct TEvKqpExecuter {
 };
 
 struct TKqpFederatedQuerySetup;
-
-struct TExecuterMutableConfig : public TAtomicRefCount<TExecuterMutableConfig>{
-    std::atomic<bool> EnableRowsDuplicationCheck = false;
-    std::atomic<i32> RuntimeParameterSizeLimit = 0;
-
-    void ApplyFromTableServiceConfig(const NKikimrConfig::TTableServiceConfig& tableServiceConfig) {
-        EnableRowsDuplicationCheck.store(tableServiceConfig.GetEnableRowsDuplicationCheck());
-        RuntimeParameterSizeLimit.store(tableServiceConfig.GetExtractPredicateParameterListSizeLimit());
-    }
-};
 
 struct TExecuterConfig : TNonCopyable {
     TIntrusivePtr<TExecuterMutableConfig> MutableConfig;

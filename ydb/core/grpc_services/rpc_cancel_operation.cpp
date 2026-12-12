@@ -26,6 +26,7 @@ using namespace NActors;
 using namespace NSchemeShard;
 using namespace NKikimrIssues;
 using namespace NOperationId;
+using NOperationId::TOperationId;
 using namespace Ydb;
 
 using TEvCancelOperationRequest = TGrpcRequestNoOperationCall<Ydb::Operations::CancelOperationRequest,

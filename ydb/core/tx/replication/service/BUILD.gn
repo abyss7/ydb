@@ -17,7 +17,7 @@ library("service") {
   deps = [
     # "//library/cpp/string_utils/base64",
     # "//ydb/core/fq/libs/row_dispatcher/events",  # peerdir only
-    # "//ydb/core/fq/libs/row_dispatcher/purecalc_compilation",
+    "//ydb/core/fq/libs/row_dispatcher/purecalc_compilation",
     "//ydb/core/io_formats/cell_maker",
     "//ydb/core/io_formats/json",
     # "//ydb/core/transfer",

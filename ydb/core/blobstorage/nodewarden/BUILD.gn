@@ -11,6 +11,7 @@ library("nodewarden") {
     # "//ydb/core/blobstorage/crypto",
     "//ydb/core/blobstorage/dsproxy",
     "//ydb/core/blobstorage/dsproxy/mock",
+    # "//ydb/core/blobstorage/groupinfo",
     "//ydb/core/blobstorage/incrhuge",
     "//ydb/core/blobstorage/pdisk",
     # "//ydb/core/blobstorage/vdisk/common",
@@ -19,6 +20,7 @@ library("nodewarden") {
     "//ydb/core/nbs/cloud/blockstore/config/protos",
     # "//ydb/core/node_whiteboard",
     "//ydb/core/protos",
+    # "//ydb/core/tablet",
     "//ydb/core/util",
     # "//ydb/library/actors/core",
     "//ydb/library/pdisk_io",
@@ -36,10 +38,9 @@ library("nodewarden") {
     "//ydb/core/audit",
     # "//ydb/core/blob_depot",
     "//ydb/core/blob_depot/agent",
-    # "//ydb/core/blobstorage/bridge/syncer",
+    "//ydb/core/blobstorage/bridge/syncer",
     # "//ydb/core/blobstorage/common",
     "//ydb/core/blobstorage/ddisk",
-    # "//ydb/core/blobstorage/groupinfo",
     "//ydb/core/blobstorage/vdisk",
     "//ydb/core/blobstorage/vdisk/hullop",
     # "//ydb/core/blobstorage/vdisk/localrecovery",  # peerdir only
@@ -49,6 +50,7 @@ library("nodewarden") {
     # "//ydb/core/control/lib",
     "//ydb/core/mind",
     # "//ydb/core/mind/bscontroller",
+    "//ydb/core/tx/scheme_board",  # peerdir only
     # "//ydb/library/aclib",
     # "//ydb/library/actors/interconnect",
     # "//ydb/library/actors/retro_tracing",  # peerdir only
@@ -56,6 +58,7 @@ library("nodewarden") {
     # "//ydb/library/actors/retro_tracing/span",
     "//ydb/library/protobuf_printer",
     "//ydb/library/yaml_config",
+    # "//ydb/library/yaml_config/public",
     "//ydb/library/yaml_json",
   ]
 

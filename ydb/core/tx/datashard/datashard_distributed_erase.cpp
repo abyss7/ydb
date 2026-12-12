@@ -924,7 +924,7 @@ class TDistEraser: public TActorBootstrapped<TDistEraser> {
                                 << ": tableId# " << index.TableId);
                             return false;
                         }
-                        tokens = NFulltext::Analyze(text, index.Settings.columns().at(0).analyzers());
+                        tokens = NKikimr::NFulltext::Analyze(text, index.Settings.columns().at(0).analyzers());
                         break;
                     }
                 }
@@ -1021,7 +1021,7 @@ class TDistEraser: public TActorBootstrapped<TDistEraser> {
                         : a.first < b.first;
                 });
 
-                NFulltext::TDeltaWriter delta;
+                NKikimr::NFulltext::TDeltaWriter delta;
                 delta.Reset(index.WithFreq, signedDocId);
 
                 TVector<ui32> rowIndexes(Reserve(docs.size()));
@@ -1658,7 +1658,7 @@ bool FilterCompactSegment(const NKikimrTxDataShard::TDistributedWriteRow& row,
     const TCell addedCell = valueCells.GetCells()[0];
     const TCell segmentCell = valueCells.GetCells()[1];
 
-    NFulltext::TDeltaReader reader(
+    NKikimr::NFulltext::TDeltaReader reader(
         TConstArrayRef<ui8>(reinterpret_cast<const ui8*>(segmentCell.Data()), segmentCell.Size()),
         withFreq, sign);
 
@@ -1686,7 +1686,7 @@ bool FilterCompactSegment(const NKikimrTxDataShard::TDistributedWriteRow& row,
         return true;
     }
 
-    NFulltext::TDeltaWriter writer;
+    NKikimr::NFulltext::TDeltaWriter writer;
     writer.Reset(withFreq, sign);
     for (const auto& [id, f] : kept) {
         writer.Add(id, f);

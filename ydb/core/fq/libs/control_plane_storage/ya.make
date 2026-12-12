@@ -1,6 +1,7 @@
 LIBRARY()
 
 SRCS(
+    control_plane_storage.cpp  # gn: service_id
     config.cpp
     control_plane_storage_counters.cpp
     in_memory_control_plane_storage.cpp

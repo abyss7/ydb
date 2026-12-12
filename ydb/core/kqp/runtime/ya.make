@@ -63,11 +63,13 @@ PEERDIR(
     ydb/core/kqp/common
     ydb/core/kqp/common/buffer
     ydb/core/kqp/common/result_set_format
+    ydb/core/kqp/topics
     ydb/core/mon
     ydb/core/persqueue/events
     ydb/core/persqueue/public
     ydb/core/protos
     ydb/core/scheme
+    ydb/core/scheme/mkql
     ydb/core/tx/scheme_board
     ydb/core/ydb_convert
     ydb/library/aclib

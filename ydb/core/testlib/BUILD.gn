@@ -93,7 +93,6 @@ library("testlib") {
     "//ydb/core/kafka_proxy",
     "//ydb/core/kesus/proxy",
     "//ydb/core/kqp",  # peerdir only
-    # "//ydb/core/kqp/finalize_script_service",
     "//ydb/core/kqp/proxy_service",
     "//ydb/core/kqp/rm_service",
     # "//ydb/core/kqp/runtime",

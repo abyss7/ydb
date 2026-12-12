@@ -6,11 +6,11 @@ PEERDIR(
     ydb/core/base
     ydb/core/base/services
     ydb/core/blobstorage/crypto
-    ydb/core/blobstorage/vdisk/ingress
     ydb/core/protos
 )
 
 SRCS(
+    blobstorage_encryption_key.h
     blobstorage_groupinfo_blobmap.cpp
     blobstorage_groupinfo_blobmap.h
     blobstorage_groupinfo.cpp

@@ -8,6 +8,7 @@ library("server") {
     # "//ydb/core/mon",
     "//ydb/core/persqueue/events",
     "//ydb/core/protos",
+    "//ydb/core/tablet",
     # "//ydb/core/tx/scheme_cache",
     # "//ydb/core/tx/schemeshard",
     "//ydb/library/actors/core",
@@ -58,7 +59,6 @@ library("server") {
     # "//ydb/core/scheme",
     "//ydb/core/security",
     # "//ydb/core/security/certificate_check",  # peerdir only
-    "//ydb/core/tablet",
     # "//ydb/core/test_tablet",
     # "//ydb/core/tx/scheme_board",
     # "//ydb/core/tx/tx_proxy:public",

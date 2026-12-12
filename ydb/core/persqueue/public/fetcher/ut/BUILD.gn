@@ -1,10 +1,10 @@
 unittest_executable("ut") {
   deps = [
     "//library/cpp/testing/unittest",
-    "//ydb/core/base",
     "//ydb/core/persqueue/events",
     "//ydb/core/persqueue/public",
     "//ydb/core/persqueue/public/fetcher",
+    "//ydb/core/tablet",
     "//ydb/core/testlib",
     "//ydb/core/tx/scheme_board",
     "//ydb/library/actors/core",

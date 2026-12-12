@@ -21,5 +21,6 @@ PEERDIR(
 )
 
 # gn: events headers events.h
+# gn: peerdir ydb/core/tx/time_cast
 
 END()

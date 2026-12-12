@@ -1,10 +1,14 @@
 #pragma once
 
-#include "defs.h"
-
-#include "impl.h"
-#include "config.h"
 #include "group_mapper.h"
+
+#include <ydb/core/base/blobstorage_grouptype.h>
+#include <ydb/core/blobstorage/groupinfo/blobstorage_groupinfo.h>
+#include <ydb/core/protos/blobstorage_config.pb.h>
+
+#include <util/generic/hash.h>
+#include <util/stream/str.h>
+#include <util/string/builder.h>
 
 namespace NKikimr::NBsController {
 
@@ -78,8 +82,8 @@ namespace NKikimr::NBsController {
             }
         }
 
-        static TGroupGeometryInfo FromStoragePool(TBlobStorageGroupType type,
-                const TBlobStorageController::TStoragePoolInfo& pool) {
+        template <typename TPool>
+        static TGroupGeometryInfo FromStoragePool(TBlobStorageGroupType type, const TPool& pool) {
             TGroupGeometryInfo geometry(type, pool.GetGroupGeometry());
             geometry.IgnoreBridgePile = !pool.BridgeMode && !pool.DDisk;
             return geometry;
@@ -196,7 +200,8 @@ namespace NKikimr::NBsController {
             return Type.GetErasure();
         }
 
-        bool MatchesGroup(const TBlobStorageController::TGroupInfo& group) const {
+        template <typename TGroup>
+        bool MatchesGroup(const TGroup& group) const {
             return group.ErasureSpecies == GetErasure()
                 && group.Topology->GetTotalFailRealmsNum() == GetNumFailRealms()
                 && group.Topology->GetNumFailDomainsPerFailRealm() == GetNumFailDomainsPerFailRealm()

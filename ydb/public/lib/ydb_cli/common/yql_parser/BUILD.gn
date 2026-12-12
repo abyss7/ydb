@@ -1,15 +1,13 @@
 library("yql_parser") {
-  public_deps = [
-    # "//ydb/public/sdk/cpp/src/client/value",
-  ]
+  public_deps = [ "//ydb/public/sdk/cpp/src/client/value" ]
 
   deps = [
     # "//ydb/public/sdk/cpp/src/client/types",  # peerdir only
     # "//yql/essentials/public/issue",
-    # "//yql/essentials/sql/settings",
-    # "//yql/essentials/sql/v1/lexer",
-    # "//yql/essentials/sql/v1/lexer/antlr4",
-    # "//yql/essentials/sql/v1/lexer/antlr4_ansi",
+    "//yql/essentials/sql/settings",
+    "//yql/essentials/sql/v1/lexer",
+    "//yql/essentials/sql/v1/lexer/antlr4",
+    "//yql/essentials/sql/v1/lexer/antlr4_ansi",
   ]
 
   sources = [ "yql_parser.cpp" ]

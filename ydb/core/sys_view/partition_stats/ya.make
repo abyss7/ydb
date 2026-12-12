@@ -14,7 +14,7 @@ PEERDIR(
     ydb/core/sys_view/common
 )
 
-# gn: peerdir ydb/core/mind:tenant_node_enumeration
+# gn: peerdir ydb/core/formats/arrow ydb/core/mind:tenant_node_enumeration
 
 END()
 

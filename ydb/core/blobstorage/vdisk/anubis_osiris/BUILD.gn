@@ -15,7 +15,7 @@ library("anubis_osiris") {
     # "//library/cpp/monlib/service/pages",
     # "//library/cpp/random_provider",
     "//ydb/core/blobstorage/backpressure",
-    # "//ydb/core/blobstorage/vdisk/hulldb/barriers",  # peerdir only
+    "//ydb/core/blobstorage/vdisk/hulldb/barriers",  # peerdir only
     # "//ydb/core/blobstorage/vdisk/hulldb/generic",
     "//ydb/core/protos",
   ]

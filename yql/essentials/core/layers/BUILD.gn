@@ -7,7 +7,7 @@ library("layers") {
 
   deps = [
     # "//library/cpp/json",
-    # "//yql/essentials/utils/fetch",
+    "//yql/essentials/utils/fetch",
   ]
 
   sources = [ "layers.cpp" ]

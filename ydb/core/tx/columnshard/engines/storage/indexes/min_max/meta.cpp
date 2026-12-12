@@ -184,3 +184,20 @@ void TIndexMeta::DoSerializeToProto(NKikimrSchemeOp::TOlapIndexDescription& prot
 }
 
 }   // namespace NKikimr::NOlap::NIndexes::NMinMax
+
+namespace NKikimr::NOlap {
+
+std::shared_ptr<NIndexes::NMinMax::TIndexMeta> TIndexInfo::GetIndexMetaMinMax(const ui32 columnId) const {
+    for (auto&& i : Indexes) {
+        if (i.second->GetClassName() != NIndexes::NMinMax::TIndexMeta::GetClassNameStatic()) {
+            continue;
+        }
+        auto minMaxIndex = static_pointer_cast<NIndexes::NMinMax::TIndexMeta>(i.second.GetObjectPtr());
+        if (minMaxIndex->GetColumnId() == columnId) {
+            return minMaxIndex;
+        }
+    }
+    return nullptr;
+}
+
+}   // namespace NKikimr::NOlap

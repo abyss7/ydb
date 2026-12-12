@@ -69,6 +69,7 @@ PEERDIR(
     ydb/core/blobstorage/vdisk/localrecovery
     ydb/core/blobstorage/vdisk
     ydb/core/control/lib
+    ydb/core/tx/scheme_board
     ydb/library/actors/retro_tracing
     ydb/library/pdisk_io
     ydb/library/protobuf_printer

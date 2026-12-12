@@ -7,6 +7,7 @@ SRCS(
 )
 
 PEERDIR(
+    contrib/libs/tcmalloc/malloc_extension
     ydb/library/actors/core
     ydb/core/actorlib_impl
     ydb/core/base

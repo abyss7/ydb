@@ -11,7 +11,7 @@ library("shard") {
     "//ydb/core/engine/minikql",
     "//ydb/core/graph/shard/protos",
     "//ydb/core/protos",
-    # "//ydb/core/tablet",  # peerdir only
+    # "//ydb/core/tablet",
     "//ydb/core/tx",
     "//ydb/library/actors/core",
   ]

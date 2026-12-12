@@ -17,6 +17,7 @@ PEERDIR(
     ydb/core/tx/columnshard/data_reader
     ydb/core/tx/columnshard/engines/writer
     ydb/core/tx/data_events/common
+    ydb/core/tx/columnshard/engines/predicate
     ydb/core/tx/columnshard/engines/scheme
 )
 

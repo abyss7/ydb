@@ -58,7 +58,7 @@ library("actors") {
     "//ydb/core/fq/libs/read_rule",
     "//ydb/core/fq/libs/result_formatter",
     "//ydb/core/fq/libs/tasks_packer",
-    # "//ydb/core/kqp/proxy_service/script_executions_utils",
+    "//ydb/core/kqp/proxy_service/script_executions_utils",
     # "//ydb/core/protos",  # peerdir only
     # "//ydb/core/util",  # peerdir only
     "//ydb/library/actors/http",

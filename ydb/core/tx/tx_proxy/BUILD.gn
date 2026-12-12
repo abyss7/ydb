@@ -139,7 +139,7 @@ library("upload_rows") {
   deps = [
     ":public",
     "//contrib/libs/apache/arrow",
-    # "//ydb/core/kqp/query_data",
+    "//ydb/core/kqp/query_data",
     # "//ydb/core/tx/columnshard",
     "//ydb/core/tx/data_events",
     # "//ydb/core/tx/schemeshard",

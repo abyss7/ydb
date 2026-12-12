@@ -100,6 +100,7 @@ ENDIF()
 YQL_LAST_ABI_VERSION()
 
 # gn: background_controller headers background_controller.h
+# gn: write_actor headers write_actor.h
 # gn: peerdir ydb/core/tx/columnshard/operations/slice_builder ydb/core/tx/schemeshard:find_subdomain_path_id
 
 END()

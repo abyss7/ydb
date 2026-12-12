@@ -13,7 +13,7 @@ SRCS(
     kqp_scan_fetcher_actor.cpp
     kqp_scan_common.cpp
     kqp_scan_events.cpp
-    kqp_compute_events_stats.cpp
+    kqp_compute_events_stats.cpp  # gn: events
 )
 
 PEERDIR(
@@ -43,6 +43,6 @@ PEERDIR(
 GENERATE_ENUM_SERIALIZATION(kqp_compute_state.h)
 YQL_LAST_ABI_VERSION()
 
-# gn: events headers kqp_compute_events.h
+# gn: events headers kqp_compute_events.h kqp_compute_events_stats.h
 
 END()

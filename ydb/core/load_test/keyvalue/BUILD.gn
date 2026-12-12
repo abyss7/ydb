@@ -9,6 +9,7 @@ library("keyvalue") {
     # "//ydb/core/control/lib",
     "//ydb/core/keyvalue",
     # "//ydb/core/load_test/common",
+    # "//ydb/core/tablet",
   ]
 
   sources = [ "//ydb/core/load_test/keyvalue_write.cpp" ]

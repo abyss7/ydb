@@ -21,10 +21,10 @@ void TGCTask::DoOnExecuteTxAfterCleaning(NColumnShard::TColumnShard& /*self*/, T
     Manager->OnGCFinishedOnExecute(CollectGenStepInFlight, dbBlobs);
 }
 
-bool TGCTask::DoOnCompleteTxAfterCleaning(NColumnShard::TColumnShard& self, const std::shared_ptr<IBlobsGCAction>& /*taskAction*/) {
+bool TGCTask::DoOnCompleteTxAfterCleaning(TFunctionRef<void(ui32)> onFirstGC) {
     Manager->OnGCFinishedOnComplete(CollectGenStepInFlight);
     if (FirstGC && CollectGenStepInFlight) {
-        self.OnFirstGC(CollectGenStepInFlight->Generation(), TActivationContext::AsActorContext());
+        onFirstGC(CollectGenStepInFlight->Generation());
     }
     return true;
 }
@@ -91,7 +91,7 @@ std::unique_ptr<TEvBlobStorage::TEvCollectGarbage> TGCTask::BuildRequest(const T
         new TVector<TLogoBlobID>(it->second.DontKeepList.begin(), it->second.DontKeepList.end()), TInstant::Max(), true,
         TWriteSource::ColumnShardGC);
     result->PerGenerationCounter = PerGenerationCounter.Add(result->PerGenerationCounterStepSize());
-    return std::move(result);
+    return result;
 }
 
 }   // namespace NKikimr::NOlap::NBlobOperations::NBlobStorage

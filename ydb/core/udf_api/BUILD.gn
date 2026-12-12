@@ -8,6 +8,7 @@ library("udf_api") {
     # "//ydb/core/grpc_services/base",
     # "//ydb/core/grpc_streaming",  # peerdir only
     "//ydb/core/protos",
+    # "//ydb/core/tablet",
     # "//ydb/core/tx/scheme_cache",
     # "//ydb/library/aclib",
     "//ydb/library/actors/core",

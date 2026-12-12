@@ -25,6 +25,7 @@ SRCS(
 PEERDIR(
     ydb/core/blobstorage/base
     ydb/core/blobstorage/vdisk/common
+    ydb/core/blobstorage/vdisk/hulldb/barriers
     ydb/core/blobstorage/vdisk/skeleton
 )
 

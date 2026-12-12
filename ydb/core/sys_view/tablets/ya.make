@@ -13,5 +13,6 @@ PEERDIR(
 )
 
 # gn: move into parent
+# gn: peerdir ydb/core/formats/arrow ydb/library/yql/dq/actors
 
 END()

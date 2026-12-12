@@ -4,7 +4,7 @@ library("query_compiler") {
     "//ydb/core/kqp/expr_nodes",
     "//ydb/core/kqp/opt:helpers",
     # "//ydb/core/kqp/provider",
-    # "//ydb/core/kqp/runtime",
+    "//ydb/core/kqp/runtime",
     "//ydb/core/protos",
     # "//yql/essentials/providers/common/mkql",
   ]

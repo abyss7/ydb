@@ -5,6 +5,7 @@ library("background_controller") {
     "//ydb/core/tx/columnshard/engines/changes/abstract",
     "//ydb/core/tx/columnshard/engines/portions",
     # "//ydb/core/tx/priorities/usage",
+    # "//ydb/library/actors/core",
   ]
 
   deps = [
@@ -130,7 +131,9 @@ library("columnshard") {
     # "//ydb/core/tx/columnshard/engines/protos",  # peerdir only
     "//ydb/core/tx/columnshard/engines/reader/actor",
     "//ydb/core/tx/columnshard/engines/reader/common",
+    "//ydb/core/tx/columnshard/engines/reader/common_reader/iterator",
     # "//ydb/core/tx/columnshard/engines/reader/plain_reader/constructor",
+    "//ydb/core/tx/columnshard/engines/reader/plain_reader/iterator",
     "//ydb/core/tx/columnshard/engines/reader/simple_reader/iterator",
     "//ydb/core/tx/columnshard/engines/reader/tracing",
     "//ydb/core/tx/columnshard/engines/reader/trivial_reader/iterator",
@@ -206,6 +209,7 @@ library("columnshard") {
     "data_sharing/destination/transactions/tx_finish_from_source.cpp",
     "data_sharing/destination/transactions/tx_start_from_initiator.cpp",
     "data_sharing/manager/sessions.cpp",
+    "data_sharing/modification/tasks/modification_tx.cpp",
     "data_sharing/modification/transactions/tx_change_blobs_owning.cpp",
     "data_sharing/source/events/control.cpp",
     "data_sharing/source/events/transfer.cpp",
@@ -218,6 +222,7 @@ library("columnshard") {
     "data_sharing/source/transactions/tx_write_source_cursor.cpp",
     "defs.cpp",
     "diagnostics/scan_diagnostics_actor.cpp",
+    "engines/reader/common_reader/constructor/read_metadata_owner.cpp",
     "engines/reader/plain_reader/constructor/constructor.cpp",
     "engines/reader/simple_reader/constructor/constructor.cpp",
     "engines/reader/simple_reader/constructor/read_metadata.cpp",
@@ -286,11 +291,14 @@ library("columnshard") {
 }
 
 library("write_actor") {
+  public_deps = [ "//ydb/core/tx/columnshard/engines/writer" ]
+
   deps = [
-    # ":columnshard",
-    # "//ydb/core/util",
+    # "//ydb/core/base",
+    "//ydb/core/tx/columnshard/hooks/abstract",
     "//ydb/library/actors/core",
     # "//ydb/library/actors/struct_log",
+    # "//ydb/library/signals",
   ]
 
   sources = [ "write_actor.cpp" ]

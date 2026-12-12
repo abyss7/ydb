@@ -8,6 +8,7 @@ unittest_executable("volume_ut") {
     "//ydb/core/nbs/cloud/storage/core/libs/common",
     "//ydb/core/nbs/nbs1_compat_api/cloud/blockstore/libs/storage/api",
     "//ydb/core/protos",  # peerdir only
+    "//ydb/core/tablet",
     "//ydb/core/testlib",
     "//ydb/core/testlib/basics",
     "//yql/essentials/sql/pg_dummy",  # peerdir only

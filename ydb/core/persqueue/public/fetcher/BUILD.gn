@@ -8,12 +8,12 @@ library("fetcher") {
   deps = [
     # "//library/cpp/containers/absl",
     # "//ydb/core/actorlib_impl",
-    # "//ydb/core/base",
     # "//ydb/core/client/server",
     # "//ydb/core/persqueue/common",
     # "//ydb/core/persqueue/events",
     "//ydb/core/persqueue/public/describer",
     "//ydb/core/persqueue/public/write_meta",
+    # "//ydb/core/tablet",
     # "//ydb/core/tx/replication/ydb_proxy",
   ]
 

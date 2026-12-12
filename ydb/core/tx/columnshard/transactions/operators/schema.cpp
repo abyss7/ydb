@@ -14,6 +14,40 @@
 
 namespace NKikimr::NColumnShard {
 
+void TOperationsManager::BreakUnplannedLocksForTable(TColumnShard& owner, const TSchemeShardLocalPathId pathId) {
+    for (auto& [lockId, lock] : LockFeatures) {
+        // An abort is already cleaning up this lock.
+        if (lock.IsAborting()) {
+            continue;
+        }
+        const auto matchesPath = [&](const TUnifiedPathId& operationPathId) {
+            return operationPathId.SchemeShardLocalPathId == pathId;
+        };
+        bool matches = false;
+        for (const auto& operation : lock.GetWriteOperations()) {
+            matches |= matchesPath(operation->GetPathId());
+        }
+        for (const auto& event : lock.GetEvents()) {
+            matches |= matchesPath(event.GetObjectVerified().GetPathId());
+        }
+        if (!matches) {
+            continue;
+        }
+
+        if (lock.IsTxIdAssigned()) {
+            auto op = owner.GetProgressTxController().GetTxOperator(lock.GetTxId(), ETxOperatorStatus::Any, /*optional=*/true);
+            if (op && op->IsPlanned()) {
+                continue;
+            }
+            // Keep prepared participants: a plan may still arrive, and distributed commit
+            // must propagate the broken lock to the other participants.
+        }
+        // Do not abort the lock: erasing it would let a later write with the same lock id
+        // create a fresh unbroken lock and commit without the writes made before the move.
+        lock.SetBroken();
+    }
+}
+
 class TWaitOnProposeTxSubscriberBase: public NSubscriber::ISubscriber {
     const ui64 TxId;
 

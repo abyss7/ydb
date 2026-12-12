@@ -25,6 +25,7 @@ PEERDIR(
     ydb/core/formats
     ydb/core/grpc_services
     ydb/core/grpc_services/base
+    ydb/core/kqp/proxy_service
     ydb/core/security
     ydb/core/grpc_streaming
     ydb/core/protos

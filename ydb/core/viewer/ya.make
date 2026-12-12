@@ -861,6 +861,7 @@ PEERDIR(
     ydb/core/graph/api
     ydb/core/grpc_services
     ydb/core/grpc_services/local_rpc
+    ydb/core/kqp/gateway
     ydb/core/health_check
     ydb/core/mon
     ydb/core/node_whiteboard
@@ -889,6 +890,7 @@ PEERDIR(
     ydb/public/sdk/cpp/src/client/types
     ydb/public/sdk/cpp/src/library/kafka
     ydb/services/lib/auth
+    ydb/services/persqueue_v1
 )
 
 YQL_LAST_ABI_VERSION()

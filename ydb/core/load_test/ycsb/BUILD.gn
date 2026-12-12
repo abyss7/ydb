@@ -11,8 +11,9 @@ library("ycsb") {
     # "//contrib/libs/protobuf",
     "//library/cpp/histogram/hdr",
     # "//library/cpp/monlib/service/pages",
-    # "//ydb/core/kqp/common",
+    "//ydb/core/kqp/common",
     # "//ydb/core/load_test/common",
+    # "//ydb/core/tablet",
     # "//ydb/core/tx/columnshard",  # peerdir only
     # "//ydb/core/tx/schemeshard",
     # "//ydb/core/tx/tx_proxy",  # peerdir only

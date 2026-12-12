@@ -15,6 +15,7 @@ unittest_executable("ut_export") {
     "//ydb/core/metering",
     "//ydb/core/protos",
     "//ydb/core/protos/schemeshard",
+    "//ydb/core/tablet",
     "//ydb/core/tablet_flat",
     "//ydb/core/testlib/actors",
     "//ydb/core/testlib/audit_helpers",

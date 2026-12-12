@@ -9,6 +9,7 @@ library("tablet") {
     # "//ydb/core/base",
     "//ydb/core/grpc_services",
     "//ydb/core/protos",
+    "//ydb/core/tablet",
     "//ydb/library/mkql_proto",
     # "//yql/essentials/minikql",
     "//yql/essentials/minikql/computation",

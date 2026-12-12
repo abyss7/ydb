@@ -12,6 +12,7 @@ SRCS(
     yql_plan.cpp
     yql_plan.h
     yql_transform_pipeline.cpp  # gn: pipeline
+    yql_transform_pipeline_eval.cpp
     yql_transform_pipeline.h
 )
 

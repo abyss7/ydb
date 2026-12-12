@@ -99,14 +99,17 @@ library("bscontroller") {
 library("group_mapper") {
   public_deps = [
     # ":bscontroller",
+    # "//library/cpp/containers/stack_vector",
     "//ydb/core/base",
     "//ydb/core/blobstorage/base",
+    "//ydb/core/blobstorage/groupinfo",
     "//ydb/core/protos",
     "//ydb/core/tablet_flat",
     # "//ydb/library/actors/core",
   ]
 
   deps = [
+    # "//ydb/core/blobstorage/pdisk",
     # "//ydb/core/control/lib",
   ]
 

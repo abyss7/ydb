@@ -1,7 +1,6 @@
 library("partition_direct_tablet") {
   public_deps = [
     # "//library/cpp/threading/future",
-    # "//ydb/core/base",
     # "//ydb/core/blobstorage/base",
     # "//ydb/core/blockstore/core",
     # "//ydb/core/engine/minikql",
@@ -20,6 +19,7 @@ library("partition_direct_tablet") {
     # "//ydb/core/nbs/cloud/storage/core/libs/common",
     # "//ydb/core/nbs/cloud/storage/core/libs/coroutine",
     "//ydb/core/protos",
+    # "//ydb/core/tablet",
     "//ydb/core/tablet_flat",
     "//ydb/library/actors/core",
     "//ydb/library/services",
@@ -27,6 +27,7 @@ library("partition_direct_tablet") {
 
   deps = [
     # "//library/cpp/cgiparam",
+    # "//ydb/core/base",
     # "//ydb/core/base/services",
     # "//ydb/core/blobstorage/ddisk",
     "//ydb/core/mind/bscontroller",  # peerdir only

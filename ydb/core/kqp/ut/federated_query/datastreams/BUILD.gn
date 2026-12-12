@@ -25,6 +25,7 @@ unittest_executable("datastreams") {
     "//ydb/core/protos",
     "//ydb/core/protos/schemeshard",
     "//ydb/core/sys_view/common",
+    "//ydb/core/tablet",
     "//ydb/core/testlib",
     "//ydb/core/testlib/actors",
     "//ydb/core/tx",

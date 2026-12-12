@@ -19,14 +19,11 @@ config("private_config") {
 }
 
 rodata_source_set("dat") {
-    sources = [ "icudt79_dat.rodata" ]
+    sources = [ "icudt78_dat.rodata" ]
 }
 
 contrib_library("icu") {
-    deps = [
-        ":dat",
-        "//library/cpp/sanitizer/include",
-    ]
+    deps = [ ":dat" ]
 
     sources = [
         "common/appendable.cpp",

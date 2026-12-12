@@ -9,12 +9,10 @@ library("erasure") {
   deps = [
     "//library/cpp/digest/crc32c",
     # "//library/cpp/digest/old_crc",  # peerdir only
-    # "//library/cpp/testing/unittest",
   ]
 
   sources = [
     "erasure.cpp",
-    "erasure_perf_test.cpp",
     "erasure_restore.cpp",
     "erasure_split.cpp",
   ]
