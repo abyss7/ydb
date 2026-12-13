@@ -1,9 +1,15 @@
+config("tpcds_private_config") {
+  defines = [ "LINUX" ]
+}
+
 library("tpcds") {
+  configs = [ ":tpcds_private_config" ]
+
   deps = [
-    # "//library/cpp/charset",
-    # "//library/cpp/resource",
+    "//library/cpp/charset",
+    "//library/cpp/resource",
     # "//ydb/library/accessor",  # peerdir only
-    # "//ydb/library/benchmarks/gen/tpcds-dbgen",
+    "//ydb/library/benchmarks/gen/tpcds-dbgen",
     "//ydb/library/benchmarks/queries/tpcds",  # peerdir only
     # "//ydb/library/workload/abstract",
     "//ydb/library/workload/tpc_base",

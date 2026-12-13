@@ -1,10 +1,39 @@
-library("tpcds-dbgen") {
+# yamake2gn: keep -- link dbgen together with the workload's driver callbacks.
+# GN uses --whole-archive. Skip dbgen_version, tdef_functions and validate:
+# they require the standalone driver and source-schema tables absent from YDB.
+config("tpcds-dbgen_private_config") {
+  cflags_c = [
+    "-DLINUX",
+    "-Wno-format",
+    "-Wno-misleading-indentation",
+    "-Wno-missing-field-initializers",
+    "-Wno-unused-but-set-variable",
+    "-Wno-unused-parameter",
+    "-Wno-unused-variable",
+  ]
+}
+
+resources("tpcds_idx") {
+  resources = [
+    {
+      path = "tpcds.idx"
+      key = "tpcds.idx"
+    },
+  ]
+}
+
+source_set("tpcds-dbgen") {
+  configs += [ ":tpcds-dbgen_private_config" ]
+  deps += [
+    ":tpcds_idx",
+    "//library/cpp/resource",
+  ]
+
   sources = [
     "StringBuffer.c",
     "address.c",
     "build_support.c",
     "date.c",
-    "dbgen_version.c",
     "decimal.c",
     "error_msg.c",
     "genrand.c",
@@ -21,10 +50,8 @@ library("tpcds-dbgen") {
     "scaling.c",
     "scd.c",
     "sparse.c",
-    "tdef_functions.c",
     "tdefs.c",
     "text.c",
-    "validate.c",
     "w_call_center.c",
     "w_catalog_page.c",
     "w_catalog_returns.c",
@@ -50,11 +77,5 @@ library("tpcds-dbgen") {
     "w_web_sales.c",
     "w_web_site.c",
   ]
-
-  resources = [
-    {
-      path = "tpcds.idx"
-      key = "tpcds.idx"
-    },
-  ]
+  sources += filter_include(get_target_outputs(":tpcds_idx"), [ "*.cpp" ])
 }

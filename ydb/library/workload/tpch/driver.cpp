@@ -1,5 +1,6 @@
 #include "driver.h"
 #include <library/cpp/resource/resource.h>
+#include <util/generic/deque.h>
 #include <util/generic/map.h>
 #include <util/string/cast.h>
 
@@ -62,7 +63,8 @@ private:
         long Max = 0;
     };
     using TDists = TMap<TString, TDist>;
-    TVector<TString> Strings;
+    // set_member::text must stay valid as more strings are appended, even for SSO.
+    TDeque<TString> Strings;
     TDists Dists;
 };
 
