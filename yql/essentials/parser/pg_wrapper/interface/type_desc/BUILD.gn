@@ -1,5 +1,3 @@
-# yamake2gn: keep  -- hand-written, do not regenerate
-
 slot_interface_group("type_desc") {
   link_slot_interface = "yql_pg_runtime"
 

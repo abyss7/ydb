@@ -4,7 +4,7 @@ template("generate_expr_nodes") {
     _gen_target = "${_unique_name}_${target_name}_gen"
 
     python_action_foreach(_gen_target) {
-        binary_label = "//yql/essentials/core/expr_nodes_gen:gen"
+        binary_label = "//yql/essentials/core/expr_nodes_gen/gen"
         sources = invoker.sources
         inputs = [
             "//yql/essentials/core/expr_nodes_gen/yql_expr_nodes_gen.jnj",

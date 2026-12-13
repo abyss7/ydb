@@ -582,5 +582,61 @@ class WriteBuildgnsTest(unittest.TestCase):
         self.assertEqual(leftovers, [])
 
 
+class AutomationMacrosTest(unittest.TestCase):
+    def test_no_platform_uses_contrib_library(self):
+        with tempfile.TemporaryDirectory() as root:
+            os.makedirs(os.path.join(root, "mod"))
+            path = os.path.join(root, "mod", "ya.make")
+            with open(path, "w") as f:
+                f.write("LIBRARY()\nNO_PLATFORM()\nSRCS(a.c)\nEND()\n")
+            with open(os.path.join(root, "mod", "a.c"), "w") as f:
+                f.write("int x;\n")
+            mod = yamake2gn.parse_yamake(path, "mod", root)
+            self.assertTrue(yamake2gn.is_trivial(mod))
+            self.assertTrue(mod.no_util)
+
+    def test_proto_namespace_allowed_in_library(self):
+        with tempfile.TemporaryDirectory() as root:
+            os.makedirs(os.path.join(root, "mod"))
+            path = os.path.join(root, "mod", "ya.make")
+            with open(path, "w") as f:
+                f.write("LIBRARY()\nPROTO_NAMESPACE(yt)\nSRCS(a.cpp)\nEND()\n")
+            mod = yamake2gn.parse_yamake(path, "mod", root)
+            self.assertTrue(yamake2gn.is_trivial(mod))
+            self.assertEqual(mod.proto_namespace, "yt")
+
+    def test_slot_flags_from_falls_back_to_srcdir(self):
+        with tempfile.TemporaryDirectory() as root:
+            os.makedirs(os.path.join(root, "iface", "sub"))
+            with open(os.path.join(root, "iface", "interface.cpp"), "w") as f:
+                f.write("int f() { return 0; }\n")
+            with open(os.path.join(root, "iface", "type_desc.h"), "w") as f:
+                f.write("#pragma once\n")
+            path = os.path.join(root, "iface", "sub", "ya.make")
+            with open(path, "w") as f:
+                f.write("LIBRARY()\nSRCDIR(iface)\nSRCS(\n  type_desc.h  # gn: slot pg\n)\nEND()\n")
+            mod = yamake2gn.parse_yamake(path, "iface/sub", root)
+            mods = {"iface/sub": mod}
+            resolver = yamake2gn.Resolver(root, mods)
+            graph = yamake2gn.IncludeGraph(resolver, mods)
+            external = yamake2gn.ExternalTargets(root)
+            spec = yamake2gn.gen_spec(mod, resolver, graph, yamake2gn.Report(), external)
+            self.assertEqual(spec.slot_flags_from, "iface/interface.cpp")
+
+    def test_nontrivial_child_folded_into_external_parent_not_skipped(self):
+        with tempfile.TemporaryDirectory() as root:
+            os.makedirs(os.path.join(root, "pkg", "sub"))
+            with open(os.path.join(root, "pkg", "BUILD.gn"), "w") as f:
+                f.write('# yamake2gn: keep\ngroup("sub") {}\n')
+            with open(os.path.join(root, "pkg", "sub", "ya.make"), "w") as f:
+                f.write("LIBRARY()\nNO_RUNTIME()\nEND()\n")
+            argv = ["yamake2gn", "--root", root, "--dry-run", os.path.join(root, "pkg", "sub")]
+            with patch.object(sys, "argv", argv), patch("sys.stdout", new_callable=io.StringIO), \
+                    patch("sys.stderr", new_callable=io.StringIO) as err:
+                yamake2gn.main()
+            self.assertNotIn("skipped (non-trivial):", err.getvalue())
+            self.assertIn("//pkg/sub -> //pkg:sub", err.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

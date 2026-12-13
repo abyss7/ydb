@@ -1,30 +1,31 @@
-# yamake2gn: keep  -- hand-written, do not regenerate
-
 library("ydb_resources") {
-    resources = [
-        {
-            path = "version.txt"
-            key = "version.txt"
-        },
-    ]
+  resources = [
+    {
+      path = "version.txt"
+      key = "version.txt"
+    },
+  ]
 }
 
 linked_executable("ydb") {
-    short_name = true
+  short_name = true
 
-    link_select = [
-        "YqlServicePolicy=exception_policy",
-        "allocator=tcmalloc",
-        "minikql_codegen=no_llvm",
-        "yql_pg_runtime=pg_dummy",
-        "yql_pg_sql_translator=pg_dummy",
-    ]
+  deps = [
+    ":ydb_resources",
+    "//ydb/apps/ydb/commands",
+    "//ydb/public/lib/ydb_cli/commands",
+  ]
 
-    deps = [
-        ":ydb_resources",
-        "//ydb/apps/ydb/commands",
-        "//ydb/public/lib/ydb_cli/commands",
-    ]
+  sources = [ "main.cpp" ]
 
-    sources = [ "main.cpp" ]
+  link_select = [
+    "YqlServicePolicy=stub",
+    "allocator=tcmalloc",
+    "minikql_codegen=no_llvm",
+    "retro_spans=spans",
+    "topic_rpc=persqueue_v1",
+    "wasm=wasm_default",
+    "yql_pg_runtime=pg_dummy",
+    "yql_pg_sql_translator=pg_dummy",
+  ]
 }

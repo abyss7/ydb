@@ -1,0 +1,13 @@
+python_library("gen__modules") {
+  library_name = "yql.essentials.core.expr_nodes_gen.gen"
+  sources = [ "__main__.py" ]
+  imports = [
+    "//contrib/python/Jinja2",
+    "//contrib/python/MarkupSafe",
+  ]
+}
+
+python_binary("gen") {
+  imports = [ ":gen__modules" ]
+  entry_point = "yql.essentials.core.expr_nodes_gen.gen.__main__"
+}

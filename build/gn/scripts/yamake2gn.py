@@ -76,6 +76,7 @@ TRIVIAL_MACROS = MODULE_MACROS | {
     "RESOURCE", "RESOURCE_FILES", "ALL_RESOURCE_FILES", "ALL_RESOURCE_FILES_FROM_DIRS",  # -> resources
     "CFLAGS", "CXXFLAGS", "CONLYFLAGS", "ALLOCATOR_IMPL", # TODO: temporary ignore
     "GRPC",   # -> generate_grpc_services (Module.grpc)
+    "PROTO_NAMESPACE",   # -> proto_public_include_dirs / proto_import_dirs (also used in LIBRARY/tests)
     "YQL_ABI_VERSION",   # -> yql_abi_version
     "CHECK_DEPENDENT_DIRS", # TODO: temporary ignore
     "PEERDIR_FROM_POLICY",  # Ya-only rules for incoming PEERDIRs; creates no dependencies
@@ -90,7 +91,7 @@ TRIVIAL_MACROS = MODULE_MACROS | {
     "GLOBAL_SRCS",   # SRCS with every file GLOBAL
     "HEADERS",   # the dirs of the module's exported headers (ya's export only): nothing to build
     "EXTRALIBS",   # -> `libs` of the hand-written <target>_private_config
-    "NO_PLATFORM",   # no libc/libc++ deps in ya: GN adds none to a library anyway
+    "NO_PLATFORM",   # no libc/libc++/util deps in ya -> contrib_library (like NO_UTIL)
     "INCLUDE_ONCE", "NO_LTO",   # no LTO in GN; INCLUDE_ONCE: of an INCLUDE, already resolved
     "FILES",   # files to export (ya's FILES): nothing to build
     "LDFLAGS",
@@ -1044,7 +1045,7 @@ def parse_yamake(path, directory, root):
             mod.peerdirs.extend(args)
         elif name == "GENERATE_ENUM_SERIALIZATION" or name == "GENERATE_ENUM_SERIALIZATION_WITH_HEADER": # TODO: improve WITH_HEADER macros
             mod.enum_headers.extend(args)
-        elif name == "NO_UTIL":
+        elif name in ("NO_UTIL", "NO_PLATFORM"):
             mod.no_util = True
         elif name == "USE_COMMON_GOOGLE_APIS":
             mod.use_common_google_apis = True
@@ -2945,18 +2946,27 @@ def gen_spec(mod, resolver, graph, report, external):
     for slot_spec in [spec] + spec.parts:
         if not slot_spec.slot_headers:
             continue
-        # for a header-only interface: a source of its dir, compiled with the
-        # headers' include dirs (by a variant of the module)
-        try:
-            own = sorted(f for f in os.listdir(os.path.join(resolver.root, target_dir))
-                         if f.endswith((".cpp", ".cc")) and "_ut" not in f)
-        except OSError:
-            own = []
-        # preferably the implementation of a slot header (yt_codec_cg.cpp
-        # for yt_codec_cg.h): compiled as C++ by every variant
+        # for a header-only interface: a source of its dir (or SRCDIR), compiled
+        # with the headers' include dirs (by a variant of the module)
         stems = {os.path.splitext(os.path.basename(h))[0] for h in slot_spec.slot_headers}
-        own.sort(key=lambda f: os.path.splitext(f)[0] not in stems)
-        slot_spec.slot_flags_from = os.path.join(target_dir, own[0]) if own else None
+        search_dirs = [target_dir]
+        for sd in mod.srcdirs:
+            norm = _norm_dir(sd)
+            if norm and norm != "." and norm not in search_dirs:
+                search_dirs.append(norm)
+        slot_spec.slot_flags_from = None
+        for sd in search_dirs:
+            try:
+                own = sorted(f for f in os.listdir(os.path.join(resolver.root, sd))
+                             if f.endswith((".cpp", ".cc")) and "_ut" not in f)
+            except OSError:
+                own = []
+            if own:
+                # preferably the implementation of a slot header (yt_codec_cg.cpp
+                # for yt_codec_cg.h): compiled as C++ by every variant
+                own.sort(key=lambda f: os.path.splitext(f)[0] not in stems)
+                slot_spec.slot_flags_from = os.path.join(sd, own[0])
+                break
         # SLOT_SELF: the weak references parse the target's own sources too
         own_srcs = ([src_path(mod, s) for s in mod.compiled_srcs()
                      if s.endswith(SOURCE_EXTS) and mod.src_parts.get(s) == slot_spec.part]
@@ -4846,6 +4856,9 @@ def walk_as_target(ap, args, root, mods, resolver, graph, external, gen_one, spe
                 continue                    # external: keeps its own BUILD.gn
             queue.append(dep)
         queue.extend(pd for _, pd in s.proto_plugins)   # extra_plugins
+        if s.expr_nodes:
+            queue.append(EXPR_NODES_DIR)
+            queue.append(EXPR_NODES_DIR + "/gen")
         queue.extend(s.test_depends)                    # data_deps of a test
         queue.extend(s.test_program_candidates)
     if closure is not None:
@@ -5244,6 +5257,10 @@ def main():
             specs_by_dir[d] = s
             return s
         if not is_trivial(mod):
+            parent, name = os.path.dirname(d), os.path.basename(d)
+            if external.is_external(parent) and external.declares(parent, name):
+                report.keep_collapsed.append((d, "//%s:%s" % (parent, name)))
+                return None
             report.skipped.append((d, nontrivial_macros(mod) or ["<no module>"]))
             return None
         s = gen_spec(mod, resolver, graph, report, external)
