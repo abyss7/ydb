@@ -15,6 +15,7 @@ unittest_executable("with_direct_read_ut") {
   deps = [
     ":with_direct_read_ut_resources",
     "//library/cpp/string_utils/base64",
+    "//library/cpp/testing/common",
     "//library/cpp/testing/unittest",
     "//library/cpp/threading/future",
     "//ydb/core/persqueue/events",
@@ -22,14 +23,17 @@ unittest_executable("with_direct_read_ut") {
     "//ydb/core/persqueue/ut/common:pq_ut_common",
     "//ydb/core/persqueue/writer",
     "//ydb/core/protos",
+    "//ydb/public/sdk/cpp/src/client/impl/observability/error_category",
     "//ydb/public/sdk/cpp/src/client/persqueue_public",
     "//ydb/public/sdk/cpp/src/client/persqueue_public/impl",
     "//ydb/public/sdk/cpp/src/client/persqueue_public/ut/ut_utils",
+    "//ydb/public/sdk/cpp/src/client/table",
     "//ydb/public/sdk/cpp/src/client/topic",
     "//ydb/public/sdk/cpp/src/client/topic/common",
     "//ydb/public/sdk/cpp/src/client/topic/impl",
     "//ydb/public/sdk/cpp/src/client/topic/ut/ut_utils",
     "//ydb/public/sdk/cpp/src/client/topic/ut/ut_utils:test_setup",
+    "//ydb/public/sdk/cpp/src/library/grpc/client",
     "//ydb/public/sdk/cpp/tests/integration/topic/utils",
   ]
 
@@ -38,6 +42,7 @@ unittest_executable("with_direct_read_ut") {
     "//ydb/public/sdk/cpp/src/client/topic/ut/describe_topic_ut.cpp",
     "//ydb/public/sdk/cpp/src/client/topic/ut/direct_read_ut.cpp",
     "//ydb/public/sdk/cpp/src/client/topic/ut/local_partition_ut.cpp",
+    "//ydb/public/sdk/cpp/src/client/topic/ut/reader_metrics_ut.cpp",
     "//ydb/public/sdk/cpp/src/client/topic/ut/topic_to_table_ut.cpp",
   ]
 

@@ -105,6 +105,7 @@ library("rbo") {
     "rules/disable_blocks_on_columns_limit.cpp",
     "rules/eliminate_duplicate_aggregations.cpp",
     "rules/eliminate_left_join.cpp",
+    "rules/eliminate_zero_limit.cpp",
     "rules/expand_cbo_tree.cpp",
     "rules/expand_distinct_aggregation.cpp",
     "rules/expand_grouping_sets.cpp",

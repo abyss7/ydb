@@ -162,6 +162,7 @@ library("upload_rows") {
     "//ydb/library/ydb_issue",
     "//ydb/public/api/protos",
     # "//ydb/services/workload_manager",
+    "//yql/essentials/public/issue/protos",
   ]
 
   deps = [

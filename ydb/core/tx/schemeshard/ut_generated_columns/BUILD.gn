@@ -4,7 +4,7 @@ unittest_executable("ut_generated_columns") {
     "//library/cpp/regex/pcre",  # peerdir only
     "//library/cpp/svnversion",  # peerdir only
     "//ydb/core/testlib",
-    "//ydb/core/testlib/default",  # peerdir only
+    "//ydb/core/testlib/pg",  # peerdir only
     "//ydb/core/tx",  # peerdir only
     "//ydb/core/tx/datashard",
     "//ydb/core/tx/schemeshard",  # peerdir only
@@ -25,7 +25,7 @@ unittest_executable("ut_generated_columns") {
     "retro_spans=spans",
     "topic_rpc=persqueue_v1",
     "wasm=engine",
-    "yql_pg_runtime=pg_dummy",
-    "yql_pg_sql_translator=pg_dummy",
+    "yql_pg_runtime=pg_wrapper",
+    "yql_pg_sql_translator=pg",
   ]
 }

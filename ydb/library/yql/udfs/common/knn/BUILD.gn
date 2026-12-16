@@ -5,6 +5,7 @@ library("knn") {
     "//library/cpp/l2_distance",
     # "//library/cpp/threading/future",
     "//ydb/library/vector_distance",
+    "//yql/essentials/public/udf",
   ]
 
   deps = [
@@ -15,7 +16,6 @@ library("knn") {
     "//ydb/library/actors/http",
     "//ydb/library/actors/interconnect/poller",
     # "//ydb/library/yql/public/udf",
-    "//yql/essentials/public/udf",
     # "//yql/essentials/public/udf/support",  # peerdir only
   ]
 

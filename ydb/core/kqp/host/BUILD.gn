@@ -1,6 +1,7 @@
 library("host") {
   public_deps = [
     ":transform",
+    # "//ydb/core/kqp/common/compile_cache",
     "//ydb/core/kqp/federated_query",
     # "//ydb/core/kqp/gateway:interface",
     "//ydb/core/kqp/host/new_parser",
@@ -22,10 +23,10 @@ library("host") {
     # "//ydb/core/formats/arrow/accessor/common",
     "//ydb/core/grpc_services",
     # "//ydb/core/kqp/common",
-    # "//ydb/core/kqp/common/compile_cache",  # peerdir only
     "//ydb/core/kqp/common/pg_policy",
     # "//ydb/core/kqp/common/simple",
     # "//ydb/core/kqp/gateway/utils",  # peerdir only
+    "//ydb/core/kqp/host/lazy_provider",
     "//ydb/core/kqp/host/new_parser/rbo",
     "//ydb/core/kqp/opt",
     # "//ydb/core/kqp/opt/cbo/solver",
@@ -83,7 +84,6 @@ library("host") {
     # "//yql/essentials/providers/common/transform",
     "//yql/essentials/providers/common/udf_resolve",
     "//yql/essentials/providers/config",
-    "//yql/essentials/providers/pg/provider",
     "//yql/essentials/providers/result/provider",
     # "//yql/essentials/sql",  # peerdir only
     # "//yql/essentials/utils/log",

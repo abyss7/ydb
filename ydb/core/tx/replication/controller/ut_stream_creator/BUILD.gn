@@ -5,11 +5,15 @@ unittest_executable("ut_stream_creator") {
     "//ydb/core/testlib/basics",
     "//ydb/core/tx/replication/controller",
     "//ydb/core/tx/replication/ut_helpers",
+    "//ydb/core/tx/replication/ydb_proxy",
     "//ydb/core/tx/replication/ydb_proxy/local_proxy",  # peerdir only
     "//ydb/public/api/protos",
   ]
 
-  sources = [ "//ydb/core/tx/replication/controller/stream_creator_ut.cpp" ]
+  sources = [
+    "//ydb/core/tx/replication/controller/stream_creator_ut.cpp",
+    "//ydb/core/tx/replication/controller/stream_remover_ut.cpp",
+  ]
 
   include_dirs = [ "//ydb/core/tx/replication/controller" ]
 

@@ -24,6 +24,7 @@ library("ddisk") {
     # "//contrib/libs/xxhash",
     # "//library/cpp/json",
     # "//library/cpp/lwtrace",
+    # "//library/cpp/monlib/metrics",
     # "//library/cpp/monlib/service/pages",
     # "//ydb/core/base/services",
     # "//ydb/core/blobstorage/base",

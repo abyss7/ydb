@@ -76,6 +76,7 @@ library("schemeshard") {
     # "//ydb/library/conclusion",
     "//ydb/library/login",
     "//ydb/library/login/protos",
+    "//ydb/library/table_digest",
     # "//ydb/library/ydb_issue",
     "//ydb/public/api/protos",
     # "//ydb/public/lib/scheme_types",

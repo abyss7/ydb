@@ -1,5 +1,9 @@
 group("compile_cache") {
   public_deps = [
-    # "//ydb/core/scheme",
+    # "//library/cpp/cache",
+  ]
+
+  deps = [
+    # "//ydb/core/scheme",  # peerdir only
   ]
 }

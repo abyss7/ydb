@@ -13,7 +13,10 @@ unittest_executable("ut") {
     "//yql/essentials/sql/pg_dummy",  # peerdir only
   ]
 
-  sources = [ "remote_embedder_ut.cpp" ]
+  sources = [
+    "bit_vector_ut.cpp",
+    "remote_embedder_ut.cpp",
+  ]
 
   link_select = [
     "YqlServicePolicy=exception_policy",

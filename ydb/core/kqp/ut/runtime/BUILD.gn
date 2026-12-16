@@ -4,11 +4,14 @@ unittest_executable("runtime") {
     "//library/cpp/testing/unittest",
     "//ydb/core/kqp",  # peerdir only
     "//ydb/core/kqp/counters",
+    "//ydb/core/kqp/expr_nodes",
     "//ydb/core/kqp/host",  # peerdir only
-    "//ydb/core/kqp/provider",  # peerdir only
+    "//ydb/core/kqp/opt",
+    "//ydb/core/kqp/provider",
     "//ydb/core/kqp/ut/common",
     "//ydb/library/yql/dq/actors/compute",
     "//ydb/public/sdk/cpp/src/client/proto",  # peerdir only
+    "//yql/essentials/core",
     "//yql/essentials/sql/pg_dummy",  # peerdir only
   ]
 

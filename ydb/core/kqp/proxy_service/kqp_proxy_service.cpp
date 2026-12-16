@@ -316,7 +316,6 @@ public:
         , ModuleResolverState()
         , KqpProxySharedResources(std::move(kqpProxySharedResources))
         , S3ActorsFactory(std::move(s3ActorsFactory))
-        , QueryCache(new TKqpQueryCache(TableServiceConfig.GetCompileQueryCacheSize(), TDuration::Seconds(TableServiceConfig.GetCompileQueryCacheTTLSec())))
     {}
 
     void Bootstrap(const TActorContext &ctx) {
@@ -329,6 +328,10 @@ public:
         FeatureFlags = AppData()->FeatureFlags;
         SecureScriptExecutions = FeatureFlags.GetEnableSecureScriptExecutions();
         Send(MakeFeatureFlagsServiceID(), new TEvFeatureFlags::TEvSubscribe("KQP script execution tables"));
+        // The implementation is chosen once per node start (EnableCompileCacheV2 requires a restart).
+        const bool compileCacheV2 = FeatureFlags.GetEnableCompileCacheV2();
+        QueryCache = CreateKqpQueryCache(compileCacheV2,
+            TableServiceConfig.GetCompileQueryCacheSize(), TDuration::Seconds(TableServiceConfig.GetCompileQueryCacheTTLSec()));
         WarmupApplicable = IsCompileCacheWarmupEnabled(TableServiceConfig, AppData()->TenantName,
             AppData()->DomainsInfo->Domain ? AppData()->DomainsInfo->Domain->Name : TString());
         WarmupGateOpen = !WarmupApplicable;
@@ -423,7 +426,7 @@ public:
 
         // Create compile service
         CompileService = TActivationContext::Register(CreateKqpCompileService(
-            QueryCache,
+            QueryCache, compileCacheV2,
             TableServiceConfig, QueryServiceConfig,
             KqpSettings, ModuleResolverState, Counters, std::move(QueryReplayFactory), FederatedQuerySetup));
         TActivationContext::ActorSystem()->RegisterLocalService(

@@ -26,6 +26,9 @@ library("formats") {
   ]
 
   sources = [
+    "arrow_columnar_batch.cpp",
+    "arrow_columnar_converter.cpp",
+    "arrow_conversion.cpp",
     "arrow_helpers.cpp",
     "arrow_parser.cpp",
     "arrow_writer.cpp",

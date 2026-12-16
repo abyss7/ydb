@@ -17,6 +17,7 @@ unittest_executable("ut") {
     "//library/cpp/lwtrace",
     "//library/cpp/malloc/api",
     "//library/cpp/monlib/dynamic_counters",
+    "//library/cpp/monlib/metrics",
     "//library/cpp/testing/common",
     "//library/cpp/threading/future",
     "//ydb/library/actors/interconnect/poller",

@@ -8,6 +8,7 @@ unittest_executable("ut_blob_depot") {
     "//ydb/core/control/lib",
     "//ydb/core/protos",
     "//ydb/core/tablet_flat",
+    "//ydb/core/tablet_flat/test/libs/exec",
     "//ydb/core/testlib",
     "//ydb/core/wrappers",
     "//ydb/core/wrappers:ut_helpers",

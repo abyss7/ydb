@@ -1,0 +1,15 @@
+library("init") {
+  public_deps = [
+    # "//ydb/core/driver_lib/service_initializer",
+  ]
+
+  deps = [
+    "//ydb/core/base",
+    # "//ydb/library/actors/core",
+    "//ydb/services/workload_manager",
+    # "//ydb/services/workload_manager/actors",
+    "//ydb/services/workload_manager/service",
+  ]
+
+  sources = [ "workload_manager.cpp" ]
+}

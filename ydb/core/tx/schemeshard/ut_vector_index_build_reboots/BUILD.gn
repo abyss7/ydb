@@ -12,6 +12,7 @@ unittest_executable("ut_vector_index_build_reboots") {
     "//ydb/core/tx/scheme_board",
     "//ydb/core/tx/schemeshard",  # peerdir only
     "//ydb/core/tx/schemeshard/ut_helpers",
+    "//ydb/public/lib/deprecated/kicli",
     "//ydb/public/sdk/cpp/src/client/table",  # peerdir only
     "//yql/essentials/public/udf/service/exception_policy",  # peerdir only
   ]

@@ -16,8 +16,9 @@ library("solver") {
     # "//ydb/library/yql/dq/expr_nodes",  # peerdir only
     # "//ydb/library/yql/dq/proto",  # peerdir only
     # "//ydb/library/yql/dq/type_ann",  # peerdir only
-    # "//yql/essentials/ast",  # peerdir only
+    # "//yql/essentials/ast",
     # "//yql/essentials/core/dq_integration",  # peerdir only
+    # "//yql/essentials/public/decimal",
   ]
 
   sources = [

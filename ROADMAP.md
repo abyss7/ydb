@@ -30,6 +30,10 @@ We use the following symbols as abbreviations:
 1. 🚧 ㉔ Support for **temporary tables** (general YQL availability not established ❓)
 1. ✅ ㉔ Support for **VIEW** SQL clause (enabled by default in 24.4)
 1. ✅ ㉔ **Data Spilling** in case there is issufient amount of RAM (disk spilling released in 25.2; operator coverage and resource management continue to evolve)
+1. ✅ ㉖ **Spilling monitoring**
+    * ✅ Separate metrics for compute and channel spilling
+    * ✅ Disk usage, read/write operations, open file descriptors and I/O queue size
+    * ✅ Error counters for disk limits, I/O failures, queue overflow and service startup
 1. 🚧 ㉔ **TPC-H, TPC-DS for 100TB** dataset
 1. ✅ ㉓ Support for **Snapshot Readonly** transactions mode
 1. 🚧 ㉓ **Better resource management** for KQP Resource Manager (share information about nodes resources, avoid OOMs)
@@ -65,6 +69,17 @@ We use the following symbols as abbreviations:
     * ㉖ 🚧 Universal **Rule based optimizer v2** for row and column tables
     * ㉖ 🚧 Universal **Cost based optimizer v2** for row and column tables
     * ✅ ㉖ **Base-table statistics hints**: `Rows` and `Bytes` in `PRAGMA OptimizerHints` let users correct row count and size estimates for a table (26.3)
+1. 🚧 ㉖ **Join redesign for faster execution of large analytical queries**
+    * 🚧 Disk spilling when intermediate data exceeds available RAM
+    * 🚧 Support for `INNER JOIN`, `LEFT JOIN`, `LEFT SEMI JOIN` and `LEFT ONLY JOIN`
+    * 🚧 Join filters, including non-equality conditions
+    * 🚧 Non-equi joins without equality keys and `CROSS JOIN`
+    * 🚧 Support for decorrelated subqueries, including NULL-safe join keys
+    * 🚧 ㉗ Mark joins for efficient `IN` / `NOT IN` subqueries
+    * 🚧 ㉗ Support for the `ANY` join modifier
+1. 🚧 ㉖ **Scalable window function execution**
+    * 🚧 Disk spilling for window partitioning and sorting when data exceeds available RAM
+    * 🚧 Optimize full-partition window aggregates using aggregation and joins
 1. 🚧 ㉖ **Read-committed transaction isolation level**
 1. 🚧 ㉕ **Workload Manager**
     * ✅ ㉖ **Fair CPU sharing** between workloads: running queries can use CPU left idle by other resource pools (25.3, with resource pools enabled)
@@ -79,6 +94,9 @@ We use the following symbols as abbreviations:
 1. ✅ ㉖ **TRUNCATE TABLE**
 1. ✅ ㉖ **`SET NOT NULL` for existing table columns**
 1. ✅ ㉖ **`DISCARD SELECT`** (execute a statement without returning results, 26.2)
+1. ✅ ㉖ **Channels 2.0** (new task data exchange layer with better memory and flow control)
+1. ✅ ㉖ **Deadlock detection** (watchdog for log running queries that show no progress)
+1. ✅ ㉖ **Graphical query plan** (execution plan with runtime statistics visualization)
 1. ㉖ **Compilation cache warmup** on node startup (opt-in since 26.1; enabled by default in 26.4)
 1. 🚧 ㉕ **Graceful node shutdown** (finish in-flight queries, enabled by default in 26.2; notify SDKs before shutdown in 26.4)
 1. ㉔ **Query tracing** with configurable detail levels (compilation and execution spans, 26.4)
@@ -88,6 +106,7 @@ We use the following symbols as abbreviations:
 1. ㉗ **CHECKSUM TABLE** (verify data integrity)
 1. ㉗ **Functional (expression-based) secondary indexes** for row tables
 1. ㉗ **Query plan cache v2** (query re-optimization without full recompilation)
+1. 🚧 ㉖ **Memory management** (budgeting and preemptive redemption)
 
 ## Database Core (Tablets, etc)
 1. ✅ ㉔ **Exact Nearest Neighbor Vector Search**

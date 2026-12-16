@@ -1,5 +1,6 @@
 unittest_executable("ut_index_build") {
   deps = [
+    "//contrib/libs/protobuf",
     "//library/cpp/getopt",  # peerdir only
     "//library/cpp/regex/pcre",  # peerdir only
     "//library/cpp/svnversion",  # peerdir only

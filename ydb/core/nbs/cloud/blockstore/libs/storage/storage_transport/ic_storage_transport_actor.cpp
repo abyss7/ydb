@@ -91,9 +91,11 @@ void RejectRequestsForNode(
     for (auto it = map.begin(); it != map.end();) {
         auto& request = it->second;
         if (request->ServiceId.NodeId() == nodeId) {
+            // The node is gone while the connect, PBuffer registration
+            // included, is pending.
             NKikimrBlobStorage::NDDisk::TEvConnectResult record;
-            SetSessionBrokenError(record);
-            request->DisconnectPromise.SetValue(nodeId);
+            SetUndeliveryError(record);
+            request->ConnectPromise.SetValue(std::move(record));
 
             map.erase(it++);
         } else {
@@ -218,6 +220,8 @@ void TICStorageTransportActor::HandleConnect(
     Y_ABORT_UNLESS(inserted);
 
     const auto& request = *it->second;
+    // Keep track of the subscription even if this attempt never connects.
+    ICSubscribedNodes.try_emplace(request.ServiceId.NodeId());
 
     SendWithUndeliveryTracking(
         ctx,
@@ -283,11 +287,7 @@ void TICStorageTransportActor::HandleConnectResult(
             SendPBufferRegistration(requestId, ctx);
             return;
         }
-        request.ConnectPromise.SetValue(std::move(ev->Get()->Record));
-
-        ICSubscribedNodes[request.ServiceId.NodeId()].push_back(
-            request.DisconnectPromise);
-        ConnectRequests.erase(requestId);
+        CompleteConnect(requestId, std::move(ev->Get()->Record), request);
     } else {
         // That means that request is already completed
         LOG_WARN(
@@ -297,6 +297,20 @@ void TICStorageTransportActor::HandleConnectResult(
             LogTitle.GetWithTime().c_str(),
             requestId);
     }
+}
+
+void TICStorageTransportActor::CompleteConnect(
+    ui64 requestId,
+    TEvTransportPrivate::TConnect::TResult result,
+    TEvTransportPrivate::TConnect& request)
+{
+    // A failed attempt has no live connection to notify on session loss.
+    if (result.GetStatus() == NKikimrBlobStorage::NDDisk::TReplyStatus::OK) {
+        ICSubscribedNodes[request.ServiceId.NodeId()].push_back(
+            std::move(request.DisconnectPromise));
+    }
+    request.ConnectPromise.SetValue(std::move(result));
+    ConnectRequests.erase(requestId);
 }
 
 void TICStorageTransportActor::CompletePBufferConnection(
@@ -310,10 +324,7 @@ void TICStorageTransportActor::CompletePBufferConnection(
         result.SetStatus(
             static_cast<NKikimrBlobStorage::NDDisk::TReplyStatus::E>(status));
         result.SetErrorReason(std::move(reason));
-        request.ConnectPromise.SetValue(std::move(result));
-        ICSubscribedNodes[request.ServiceId.NodeId()].push_back(
-            request.DisconnectPromise);
-        ConnectRequests.erase(requestId);
+        CompleteConnect(requestId, std::move(result), request);
     }
 }
 

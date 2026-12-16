@@ -13,6 +13,7 @@ unittest_executable("ut") {
     "//ydb/library/actors/async",
     "//ydb/library/actors/core",
     "//ydb/library/actors/http",
+    "//ydb/library/actors/interconnect/poller",
     "//ydb/library/actors/testlib",
   ]
 

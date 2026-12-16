@@ -24,6 +24,7 @@ unittest_executable("metadata") {
     "//ydb/public/lib/ydb_cli/common",
     "//yql/essentials/core",
     "//yql/essentials/core/pg_settings",
+    "//yql/essentials/core/type_ann",
     "//yql/essentials/minikql",
     "//yql/essentials/minikql/invoke_builtins",
     "//yql/essentials/parser/pg_catalog",

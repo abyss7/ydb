@@ -15,6 +15,7 @@ unittest_executable("index_lookup") {
     "kqp_flip_join_ut.cpp",
     "kqp_index_lookup_join_ut.cpp",
     "kqp_join_ut.cpp",
+    "kqp_semi_join_residual_ut.cpp",
   ]
 
   include_dirs = [

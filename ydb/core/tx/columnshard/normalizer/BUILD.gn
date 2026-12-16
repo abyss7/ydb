@@ -13,22 +13,12 @@ library("granule") {
 group("normalizer") {
   public_deps = [
     ":granule",  # peerdir only
-    ":schema_version",  # peerdir only
     ":tables",  # peerdir only
     ":tablet",  # peerdir only
     # "//ydb/core/tx/columnshard/normalizer/abstract",  # peerdir only
     # "//ydb/core/tx/columnshard/normalizer/insert_table",
     "//ydb/core/tx/columnshard/normalizer/portion",  # peerdir only
   ]
-}
-
-library("schema_version") {
-  deps = [
-    "//ydb/core/tx/columnshard",
-    # "//ydb/core/tx/columnshard/normalizer/abstract",
-  ]
-
-  sources = [ "schema_version/version.cpp" ]
 }
 
 library("tables") {

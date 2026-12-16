@@ -6,7 +6,9 @@ unittest_executable("ut_export") {
     "//library/cpp/json",
     "//library/cpp/regex/pcre",  # peerdir only
     "//library/cpp/svnversion",  # peerdir only
+    "//library/cpp/testing/common",
     "//library/cpp/testing/hook",
+    "//ydb/core/audit/audit_config",
     "//ydb/core/backup/common",
     "//ydb/core/base",
     "//ydb/core/grpc_services",
@@ -25,6 +27,7 @@ unittest_executable("ut_export") {
     "//ydb/core/tx/columnshard/hooks/testing",  # peerdir only
     "//ydb/core/tx/columnshard/test_helper",
     "//ydb/core/tx/datashard",
+    "//ydb/core/tx/scheme_cache",
     "//ydb/core/tx/schemeshard",
     "//ydb/core/tx/schemeshard/ut_helpers",
     "//ydb/core/tx/tx_allocator_client",
@@ -32,6 +35,7 @@ unittest_executable("ut_export") {
     "//ydb/core/wrappers",
     "//ydb/core/wrappers:ut_helpers",
     "//ydb/library/aws_init",
+    "//ydb/library/backup/proto",
     "//ydb/library/testlib/backup_test_enums",
     "//ydb/library/testlib/parquet_helpers",
     "//ydb/public/api/protos",
@@ -44,6 +48,7 @@ unittest_executable("ut_export") {
   sources = [
     "ut_export.cpp",
     "ut_export_fs.cpp",
+    "ut_export_secrets.cpp",
   ]
 
   include_dirs = [ "//ydb/core/tx/schemeshard" ]

@@ -1,23 +1,29 @@
 unittest_executable("ut") {
   deps = [
     "//library/cpp/testing/unittest",
+    "//library/cpp/time_provider",
     "//ydb/core/kqp",  # peerdir only
     "//ydb/core/kqp/common",  # peerdir only
     "//ydb/core/kqp/common/compilation:interface",
     "//ydb/core/kqp/common/simple",
-    "//ydb/core/kqp/compile_service",  # peerdir only
+    "//ydb/core/kqp/compile_service",
     "//ydb/core/kqp/counters",
+    "//ydb/core/kqp/query_data",
     "//ydb/core/kqp/ut/common",
     "//ydb/library/aclib",
+    "//ydb/library/actors/core",
+    "//ydb/library/actors/testlib",
+    "//ydb/library/services",
     "//ydb/public/sdk/cpp/src/client/proto",  # peerdir only
     "//yql/essentials/sql/pg_dummy",  # peerdir only
   ]
 
-  sources = [ "kqp_replay_log_ut.cpp" ]
-
-  include_dirs = [
-    "//ydb/core/kqp/compile_service",  # peerdir only
+  sources = [
+    "kqp_query_cache_ut.cpp",
+    "kqp_replay_log_ut.cpp",
   ]
+
+  include_dirs = [ "//ydb/core/kqp/compile_service" ]
 
   link_select = [
     "YqlServicePolicy=exception_policy",

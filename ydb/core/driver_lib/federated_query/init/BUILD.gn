@@ -1,0 +1,21 @@
+library("init") {
+  public_deps = [
+    # "//ydb/core/driver_lib/service_initializer",
+    "//ydb/library/folder_service/proto",
+    # "//ydb/library/yql/providers/pq/cm_client",
+    "//yql/essentials/minikql/computation",
+  ]
+
+  deps = [
+    "//ydb/core/base",
+    "//ydb/core/fq/libs/config/protos",
+    "//ydb/core/fq/libs/init",
+    # "//ydb/core/fq/libs/shared_resources/interface",
+    "//ydb/core/protos",
+    "//ydb/core/public_http",
+    # "//ydb/library/actors/core",
+    "//ydb/library/security",
+  ]
+
+  sources = [ "federated_query.cpp" ]
+}

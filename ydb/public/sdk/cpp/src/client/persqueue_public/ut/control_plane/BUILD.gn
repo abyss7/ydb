@@ -7,7 +7,10 @@ unittest_executable("control_plane") {
     "//ydb/public/sdk/cpp/src/client/persqueue_public:include",
   ]
 
-  sources = [ "replication_attributes_ut.cpp" ]
+  sources = [
+    "replication_attributes_ut.cpp",
+    "write_mode_ut.cpp",
+  ]
 
   include_dirs = [
     "//ydb/public/sdk/cpp/src/client/persqueue_public",  # peerdir only

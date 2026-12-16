@@ -9,9 +9,9 @@ library("_self") {
     # "//ydb/core/client/server",
     # "//ydb/core/driver_lib/cli_config_base",
     # "//ydb/core/driver_lib/federated_query",
+    "//ydb/core/driver_lib/service_initializer",
     "//ydb/core/formats",
     "//ydb/core/fq/libs/config/protos",
-    # "//ydb/core/fq/libs/shared_resources/interface",
     "//ydb/core/http_proxy:auth_factory",
     # "//ydb/core/kqp/common/shutdown",
     "//ydb/core/memory_controller",
@@ -81,10 +81,11 @@ library("_self") {
     "//ydb/core/counters_info",
     # "//ydb/core/discovery",
     "//ydb/core/driver_lib/federated_query/grpc",
+    "//ydb/core/driver_lib/federated_query/init",
+    "//ydb/core/driver_lib/kqp/init",
     "//ydb/core/driver_lib/version",
+    "//ydb/core/driver_lib/workload_manager/init",
     "//ydb/core/engine/minikql",
-    # "//ydb/core/fq/libs/checkpoint_storage",
-    "//ydb/core/fq/libs/init",
     "//ydb/core/fq/libs/logs",
     # "//ydb/core/graph/api",
     "//ydb/core/graph/service",  # peerdir only
@@ -97,17 +98,10 @@ library("_self") {
     "//ydb/core/kesus/proxy",
     "//ydb/core/kesus/tablet",
     "//ydb/core/keyvalue",
-    "//ydb/core/kqp",  # peerdir only
-    "//ydb/core/kqp/common",
     "//ydb/core/kqp/common/dynamic_function_registry",
     # "//ydb/core/kqp/common/simple",
     # "//ydb/core/kqp/common/warmup",
-    "//ydb/core/kqp/compile_service",
-    "//ydb/core/kqp/federated_query/actors",  # peerdir only
-    "//ydb/core/kqp/proxy_service",
-    "//ydb/core/kqp/rm_service",
     "//ydb/core/kqp/runtime",
-    # "//ydb/core/kqp/runtime/scheduler",
     # "//ydb/core/kqp/script_executions/finalization",  # peerdir only
     "//ydb/core/load_test",
     # "//ydb/core/load_test/common",
@@ -132,7 +126,6 @@ library("_self") {
     "//ydb/core/persqueue/deferred_publish",
     # "//ydb/core/persqueue/pqtablet/blob",
     "//ydb/core/persqueue/public/write_sessions_quoter",
-    "//ydb/core/public_http",
     "//ydb/core/quoter",
     # "//ydb/core/raw_socket",
     "//ydb/core/retro_tracing_impl/distributed_collector",
@@ -202,7 +195,6 @@ library("_self") {
     "//ydb/library/signal_backtrace",
     "//ydb/library/slide_limiter/service",
     # "//ydb/library/slide_limiter/usage",
-    "//ydb/library/yql/providers/s3/actors",
     # "//ydb/library/yql/utils/actor_log",
     # "//ydb/library/yverify_stream",
     # "//ydb/public/lib/deprecated/client",
@@ -231,15 +223,11 @@ library("_self") {
     "//ydb/services/persqueue_v1",
     "//ydb/services/rate_limiter",
     "//ydb/services/replication",
-    "//ydb/services/scheme_secret",
     "//ydb/services/tablet",
     "//ydb/services/test_shard",
     "//ydb/services/udf_store",
     "//ydb/services/udf_store/compile_controller",
     "//ydb/services/view",
-    # "//ydb/services/workload_manager",
-    # "//ydb/services/workload_manager/actors",
-    "//ydb/services/workload_manager/service",
     "//ydb/services/ydb",
     # "//yql/essentials/minikql/comp_nodes",
     # "//yql/essentials/minikql/comp_nodes/llvm16",  # link slot
@@ -247,8 +235,6 @@ library("_self") {
     # "//yql/essentials/minikql:alloc",
     # "//yql/essentials/parser/pg_wrapper/interface",
     # "//yql/essentials/public/udf/service/exception_policy",  # link slot
-    # "//yt/yql/providers/yt/comp_nodes/dq/llvm16",  # link slot
-    # "//yt/yql/providers/yt/comp_nodes/llvm16",  # link slot
   ]
 
   sources = [
@@ -261,17 +247,16 @@ library("_self") {
     "factories.cpp",
     "kikimr_services_initializers.cpp",
     "run.cpp",
-    "service_initializer.cpp",
   ]
 }
 
 library("config") {
   public_deps = [
-    # ":_self",
     # "//contrib/libs/protobuf",
     "//ydb/core/base",
     "//ydb/core/config/init",
     "//ydb/core/driver_lib/cli_config_base",
+    # "//ydb/core/driver_lib/service_initializer",
     "//ydb/core/protos",
     "//ydb/library/global_plugins",
   ]
@@ -305,8 +290,6 @@ group("run") {
     "//ydb/core/graph/shard",  # peerdir only
     # "//ydb/core/grpc_services/base",  # peerdir only
     # "//ydb/core/jaeger_tracing",  # peerdir only
-    "//ydb/core/kqp",  # peerdir only
-    # "//ydb/core/kqp/federated_query/actors",  # peerdir only
     # "//ydb/core/kqp/script_executions/finalization",  # peerdir only
     # "//ydb/core/mind/hive",  # peerdir only
     # "//ydb/core/retro_tracing_impl/spans",  # link slot
@@ -319,7 +302,5 @@ group("run") {
     # "//ydb/public/sdk/cpp/src/library/grpc/client",  # peerdir only
     # "//yql/essentials/minikql/comp_nodes/llvm16",  # link slot
     # "//yql/essentials/public/udf/service/exception_policy",  # link slot
-    # "//yt/yql/providers/yt/comp_nodes/dq/llvm16",  # link slot
-    # "//yt/yql/providers/yt/comp_nodes/llvm16",  # link slot
   ]
 }

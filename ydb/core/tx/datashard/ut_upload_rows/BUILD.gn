@@ -4,12 +4,14 @@ unittest_executable("ut_upload_rows") {
     "//library/cpp/regex/pcre",  # peerdir only
     "//library/cpp/svnversion",  # peerdir only
     "//library/cpp/testing/unittest",
+    "//ydb/core/base",
     "//ydb/core/grpc_services/local_rpc",
     "//ydb/core/kqp/ut/common",
     "//ydb/core/protos/schemeshard",
     "//ydb/core/testlib",
+    "//ydb/core/testlib/actors",
     "//ydb/core/testlib/default",  # peerdir only
-    "//ydb/core/tx",  # peerdir only
+    "//ydb/core/tx",
     "//ydb/core/tx/datashard",
     "//ydb/core/tx/datashard/ut_common",
     "//ydb/core/tx/schemeshard",
@@ -21,7 +23,10 @@ unittest_executable("ut_upload_rows") {
     "//yql/essentials/public/udf/service/exception_policy",  # peerdir only
   ]
 
-  sources = [ "//ydb/core/tx/datashard/datashard_ut_upload_rows.cpp" ]
+  sources = [
+    "//ydb/core/tx/datashard/datashard_ut_fill_if_unset.cpp",
+    "//ydb/core/tx/datashard/datashard_ut_upload_rows.cpp",
+  ]
 
   include_dirs = [ "//ydb/core/tx/datashard" ]
 

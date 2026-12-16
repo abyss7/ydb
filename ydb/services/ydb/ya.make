@@ -23,7 +23,6 @@ PEERDIR(
     ydb/core/grpc_services/base
     ydb/core/grpc_services/counters
     ydb/core/grpc_streaming
-    ydb/core/kqp/proxy_service
     # UDF RPC implementations declared in core/grpc_services/service_udf.h.
     ydb/core/udf_api
     ydb/library/actors/core
@@ -32,6 +31,9 @@ PEERDIR(
     ydb/public/api/grpc/draft
     ydb/public/api/protos
 )
+
+# GN builds grpc_services/query/rpc_fetch_script_results.cpp in proxy_service.
+# gn: peerdir ydb/core/kqp/proxy_service
 
 END()
 

@@ -1,16 +1,14 @@
 library("provider") {
-  public_deps = [
-    "//yql/essentials/core",
-    # "//yql/essentials/core/dq_integration",
-    "//yql/essentials/providers/common/transform",
-  ]
+  public_deps = [ "//yql/essentials/core" ]
 
   deps = [
+    # "//yql/essentials/core/dq_integration",
     # "//yql/essentials/core/expr_nodes",
     # "//yql/essentials/core/type_ann",  # peerdir only
     # "//yql/essentials/parser/pg_catalog",
     "//yql/essentials/providers/common/dq",
     "//yql/essentials/providers/common/provider",
+    "//yql/essentials/providers/common/transform",
     "//yql/essentials/providers/pg/expr_nodes",
     # "//yql/essentials/utils/log",
   ]

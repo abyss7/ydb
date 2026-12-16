@@ -1,0 +1,7 @@
+library("lazy_provider") {
+  public_deps = [ "//yql/essentials/core" ]
+
+  deps = [ "//yql/essentials/providers/common/provider" ]
+
+  sources = [ "kqp_lazy_provider.cpp" ]
+}

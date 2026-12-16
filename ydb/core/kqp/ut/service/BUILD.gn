@@ -6,21 +6,27 @@ unittest_executable("service") {
     "//library/cpp/testing/unittest",
     "//library/cpp/threading/local_executor",
     "//ydb/core/base",
+    "//ydb/core/cms/console/events",
     "//ydb/core/grpc_services/cancelation",
     "//ydb/core/kqp",  # peerdir only
     "//ydb/core/kqp/common/buffer",
+    "//ydb/core/kqp/common/compilation:interface",
+    "//ydb/core/kqp/common/compile_cache",
     "//ydb/core/kqp/common/events",
     "//ydb/core/kqp/common/shutdown",
     "//ydb/core/kqp/common/simple",
     "//ydb/core/kqp/compile_service",
     "//ydb/core/kqp/counters",
     "//ydb/core/kqp/node_service",
+    "//ydb/core/kqp/opt/rbo",
+    "//ydb/core/kqp/provider",
     "//ydb/core/kqp/session_actor",
     "//ydb/core/kqp/ut/common",
     "//ydb/core/testlib",
     "//ydb/core/tx/columnshard/hooks/abstract",
     "//ydb/core/tx/columnshard/hooks/testing",
     "//ydb/core/tx/datashard",
+    "//ydb/core/tx/scheme_cache",
     "//ydb/core/tx/schemeshard",
     "//ydb/core/util",
     "//ydb/library/aclib",
@@ -41,10 +47,12 @@ unittest_executable("service") {
     "//ydb/public/sdk/cpp/src/client/types/operation",
     "//ydb/services/workload_manager",
     "//yql/essentials/parser/pg_wrapper",  # peerdir only
+    "//yql/essentials/public/langver",
     "//yql/essentials/sql/pg",  # peerdir only
   ]
 
   sources = [
+    "kqp_compile_cache_snapshots_ut.cpp",
     "kqp_document_api_ut.cpp",
     "kqp_kill_session_ut.cpp",
     "kqp_qs_queries_ut.cpp",

@@ -1,0 +1,44 @@
+unittest_executable("ut_cms") {
+  deps = [
+    "//contrib/libs/grpc",
+    "//contrib/libs/protobuf",
+    "//library/cpp/getopt",  # peerdir only
+    "//library/cpp/json",
+    "//library/cpp/regex/pcre",  # peerdir only
+    "//library/cpp/svnversion",  # peerdir only
+    "//ydb/core/base",
+    "//ydb/core/change_exchange",
+    "//ydb/core/cms/console",
+    "//ydb/core/grpc_services",
+    "//ydb/core/grpc_services/local_rpc",
+    "//ydb/core/kqp/ut/common",
+    "//ydb/core/persqueue/writer",
+    "//ydb/core/protos/schemeshard",
+    "//ydb/core/tablet",
+    "//ydb/core/testlib/actors",
+    "//ydb/core/testlib/default",  # peerdir only
+    "//ydb/core/tx/datashard/ut_common",
+    "//ydb/core/tx/scheme_cache",
+    "//ydb/core/tx/tx_proxy:public",
+    "//ydb/library/aclib",
+    "//ydb/public/api/grpc",
+    "//ydb/public/sdk/cpp/src/client/topic",
+    "//ydb/public/sdk/cpp/src/library/operation_id",
+    "//yql/essentials/public/udf/service/exception_policy",  # peerdir only
+  ]
+
+  sources = [ "//ydb/core/grpc_services/rpc_cms_ut.cpp" ]
+
+  include_dirs = [ "//ydb/core/grpc_services" ]
+
+  link_select = [
+    "YqlServicePolicy=exception_policy",
+    "allocator=tcmalloc",
+    "minikql_codegen=llvm16",
+    "retro_spans=spans",
+    "topic_rpc=persqueue_v1",
+    "wasm=engine",
+    "yql_pg_runtime=pg_dummy",
+    "yql_pg_sql_translator=pg_dummy",
+  ]
+}

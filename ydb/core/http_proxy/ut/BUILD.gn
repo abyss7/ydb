@@ -46,7 +46,7 @@ unittest_executable("ut") {
     ":ut_resources",
     "//contrib/restricted/nlohmann_json",  # peerdir only
     "//library/cpp/cgiparam",
-    "//ydb/core/base",  # peerdir only
+    "//ydb/core/base",
     "//ydb/core/http_proxy/ut/datastreams_fixture",  # peerdir only
     "//ydb/core/testlib/default",  # peerdir only
     "//ydb/core/tx/datashard/ut_common",  # peerdir only

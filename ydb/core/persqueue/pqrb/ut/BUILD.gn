@@ -5,6 +5,8 @@ unittest_executable("ut") {
     "//library/cpp/containers/absl",
     "//library/cpp/testing/unittest",
     "//library/cpp/threading/future",
+    "//ydb/core/base",
+    "//ydb/core/persqueue/common",
     "//ydb/core/persqueue/common/proxy",
     "//ydb/core/persqueue/events",
     "//ydb/core/persqueue/pqrb",

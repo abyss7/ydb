@@ -1,6 +1,7 @@
 library("compile_service") {
   public_deps = [
     "//ydb/core/kqp/common",
+    # "//ydb/core/kqp/common/compile_cache",
     # "//ydb/core/kqp/common/simple",
     # "//ydb/core/kqp/common/warmup",
     "//ydb/core/kqp/federated_query",
@@ -50,6 +51,7 @@ library("compile_service") {
     "kqp_compile_actor.cpp",
     "kqp_compile_computation_pattern_service.cpp",
     "kqp_compile_service.cpp",
+    "kqp_query_cache.cpp",
     "kqp_warmup_compile_actor.cpp",
   ]
 }

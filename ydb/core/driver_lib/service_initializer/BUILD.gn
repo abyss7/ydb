@@ -1,0 +1,7 @@
+library("service_initializer") {
+  public_deps = [
+    # "//ydb/library/actors/core",
+  ]
+
+  sources = [ "service_initializer.cpp" ]
+}
