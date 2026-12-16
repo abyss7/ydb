@@ -1,9 +1,18 @@
 library("purecalc") {
-  public_deps = [ "//yql/essentials/public/purecalc/common" ]
+  public_deps = [ "//yql/essentials/public/purecalc/interface" ]
 
   deps = [
+    "//library/cpp/resource",
+    # "//library/cpp/yson/node",
+    # "//yql/essentials/public/issue",
+    "//yql/essentials/public/purecalc/abi/impl",  # peerdir only
+    "//yql/essentials/public/purecalc/abi/serialization",
+    # "//yql/essentials/public/udf",
     # "//yql/essentials/public/udf/service/exception_policy",  # link slot
   ]
 
-  sources = [ "purecalc.cpp" ]
+  sources = [
+    "arrow.cpp",
+    "purecalc.cpp",
+  ]
 }

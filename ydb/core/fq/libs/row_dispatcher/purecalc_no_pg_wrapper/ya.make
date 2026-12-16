@@ -2,7 +2,7 @@ YQL_LIBRARY()
 
 NO_LINT()
 
-INCLUDE(${ARCADIA_ROOT}/yql/essentials/public/purecalc/common/ya.make.inc)
+INCLUDE(${ARCADIA_ROOT}/yql/essentials/public/purecalc/impl/ya.make.inc)
 
 PEERDIR(
     yql/essentials/minikql/invoke_builtins  # mkql_builtins.h of purecalc/common/program_factory.h: the slot interface

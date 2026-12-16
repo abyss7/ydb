@@ -36,6 +36,7 @@ library("host") {
     "//ydb/core/kqp/query_compiler",
     "//ydb/core/kqp/query_compiler/remote_embedder",
     "//ydb/core/kqp/query_data",  # peerdir only
+    # "//ydb/core/kqp/query_plan",
     # "//ydb/core/kqp/sql",  # peerdir only
     # "//ydb/core/local_indexes/bloom",
     "//ydb/core/path_aliasing",  # peerdir only
@@ -49,6 +50,7 @@ library("host") {
     "//ydb/core/tx/long_tx_service/public",  # peerdir only
     "//ydb/core/ydb_convert",
     "//ydb/library/formats/arrow/protos",
+    # "//ydb/library/mkql_proto",
     "//ydb/library/yql/dq/opt",
     # "//ydb/library/yql/providers/dq/common",
     "//ydb/library/yql/providers/dq/helper",
@@ -94,6 +96,7 @@ library("host") {
     "kqp_gateway_proxy.cpp",
     "kqp_host.cpp",
     "kqp_native_metadata.cpp",
+    "kqp_prepare_checksum.cpp",
     "kqp_runner.cpp",
     "kqp_statement_rewrite.cpp",
   ]

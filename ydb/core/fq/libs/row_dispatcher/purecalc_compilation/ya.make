@@ -13,6 +13,8 @@ PEERDIR(
     ydb/core/fq/libs/row_dispatcher/purecalc_no_pg_wrapper
 
     ydb/library/actors/core
+
+    yql/essentials/public/purecalc/interface
 )
 
 END()

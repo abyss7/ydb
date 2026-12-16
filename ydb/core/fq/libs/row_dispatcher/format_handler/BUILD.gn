@@ -16,7 +16,8 @@ library("filters") {
     "//yql/essentials/minikql/computation",
     # "//yql/essentials/minikql/invoke_builtins",  # peerdir only
     "//yql/essentials/providers/common/schema/parser",
-    # "//yql/essentials/public/purecalc/common",
+    # "//yql/essentials/public/purecalc",
+    "//yql/essentials/public/purecalc/interface",  # peerdir only
   ]
 
   sources = [
@@ -42,6 +43,7 @@ library("format_handler") {
     "//ydb/core/fq/libs/row_dispatcher/format_handler/common",  # peerdir only
     # "//ydb/library/yql/dq/common",
     # "//ydb/library/yverify_stream",
+    # "//yql/essentials/public/purecalc/interface",
   ]
 
   sources = [

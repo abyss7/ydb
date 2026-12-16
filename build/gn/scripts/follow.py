@@ -12,7 +12,8 @@ first-parent commit U of the upstream after the last one merged:
                configuration (build/conf, ymake.core.conf, ...) -> STOP review: a
                `gn-follow: REVIEW` marker line goes to the top of the BUILD.gn
                to mirror it into (else build/gn/follow/REVIEW.md); the step
-               goes on once all the markers are deleted
+               goes on once all the markers are deleted. Paths in
+               build/gn/follow/review_blacklist.txt do not require manual review
   3. regen     yamake2gn.py; a new item in the `skipped` or an ERROR section of
                its report against the accepted ones (build/gn/follow/report.txt,
                in the branch) -> STOP generator: the new items go into that
@@ -162,7 +163,12 @@ import follow_select  # noqa: E402
 
 REPORT_FILE = "build/gn/follow/report.txt"       # the accepted problems of the generator report, in the branch
 REVIEW_FILE = "build/gn/follow/REVIEW.md"       # review markers with no BUILD.gn to put them in
-REVIEW_MARK = re.compile(r"^(# )?gn-follow: REVIEW ")
+REVIEW_BLACKLIST_FILE = "build/gn/follow/review_blacklist.txt"
+REVIEW_MARK = re.compile(r"^(# )?gn-follow: REVIEW ", re.MULTILINE)
+REVIEW_ENTRY = re.compile(
+    REVIEW_MARK.pattern + r"\S+: [A-Z] (?P<path>.+) \((?:ya config|contrib|keep //.+)\)(?:\n|$)",
+    re.MULTILINE,
+)
 REPORT_NEW = "<<<<<<< new in "
 REPORT_END = ">>>>>>>"
 SKIP_TRAILER = "GN-Bench-Skip"
@@ -771,15 +777,30 @@ def keep_owner(root, keeps, path):
     return None
 
 
+def read_review_blacklist(root):
+    try:
+        text = read_text(os.path.join(root, REVIEW_BLACKLIST_FILE))
+    except FileNotFoundError:
+        return set()
+    paths = (line.strip() for line in text.splitlines())
+    return {path for path in paths if path and not path.startswith("#")}
+
+
 def classify(root, git, u, keeps, since=None):
     """{"review": [(why, path)], "info": [(what, path)], "files": N, "build": bool}
 
     since: the base of the diff (U^1 unless the step spans many commits)."""
     review, info, build = [], [], False
+    blacklist = read_review_blacklist(root)
     ch = changes(git, since or u + "^1", u)
     for status, path in ch:
         if not path.startswith(NO_BUILD) and not path.endswith(".md"):
             build = True
+        for prefix, what in INFO:
+            if path == prefix or (prefix.endswith("/") and path.startswith(prefix)):
+                info.append((what, "%s %s" % (status, path)))
+        if path in blacklist:
+            continue
         if path.startswith("contrib/"):
             if is_listed(status, path):
                 review.append(("contrib", "%s %s" % (status, path)))
@@ -790,9 +811,6 @@ def classify(root, git, u, keeps, since=None):
             owner = keep_owner(root, keeps, path)
             if owner is not None:
                 review.append(("keep //%s" % owner, "%s %s" % (status, path)))
-        for prefix, what in INFO:
-            if path == prefix or (prefix.endswith("/") and path.startswith(prefix)):
-                info.append((what, "%s %s" % (status, path)))
     return {"review": review, "info": info, "files": len(ch), "build": build}
 
 
@@ -1215,27 +1233,37 @@ class Follower:
                        % (upstream, self.git.short(u)))
 
     def review_markers(self):
-        """The files with review markers left (an emptied REVIEW_FILE is removed)."""
-        r = self.git.run("grep", "--no-recurse-submodules", "-l", "--untracked", "-E", "-e",
+        """Drop blacklisted markers and return the files with markers still left."""
+        r = self.git.run("grep", "--no-recurse-submodules", "-l", "-z", "--untracked", "-E", "-e",
                          REVIEW_MARK.pattern, check=False)
         if r.returncode not in (0, 1):
             raise RuntimeError("git grep: %s" % r.stderr.strip())
-        left = [l for l in r.stdout.splitlines() if l]
+        blacklist = read_review_blacklist(self.root)
+        left = [path for path in r.stdout.split("\0") if path]
+        if blacklist:
+            for path in left[:]:
+                full = os.path.join(self.root, path)
+                old = read_text(full)
+                text = REVIEW_ENTRY.sub(lambda m: "" if m["path"] in blacklist else m[0], old)
+                if text != old:
+                    write_text(full, text)
+                    if not REVIEW_MARK.search(text):
+                        left.remove(path)
         review_file = os.path.join(self.root, REVIEW_FILE)
-        if REVIEW_FILE not in left and os.path.exists(review_file):
+        if REVIEW_FILE not in left and os.path.exists(review_file) and not read_text(review_file).strip():
             os.remove(review_file)
         return left
 
     def review(self, u, cls):
         """Puts a marker into every BUILD.gn to mirror U into by hand; the step goes on once they are gone."""
-        if not cls["review"]:
-            return
         if "review" in self.state.stopped_at(u):
             left = self.review_markers()
             if left:
                 raise Stop("review", "review markers left (`gn-follow: REVIEW` lines) in:\n%s\n\n"
                            "Mirror the change by hand and delete the marker lines, then run again."
                            % listing(left))
+            return
+        if not cls["review"]:
             return
         short, targets = self.git.short(u), {}
         for why, item in cls["review"]:

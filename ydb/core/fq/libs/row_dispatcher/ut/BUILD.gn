@@ -22,7 +22,7 @@ unittest_executable("ut") {
     "//ydb/tests/fq/pq_async_io",
     "//yql/essentials/minikql/invoke_builtins",
     "//yql/essentials/public/issue",
-    "//yql/essentials/public/purecalc/common",
+    "//yql/essentials/public/purecalc",
     "//yql/essentials/sql/pg_dummy",  # peerdir only
   ]
 

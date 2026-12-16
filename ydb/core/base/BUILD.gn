@@ -47,6 +47,7 @@ library("base") {
 
   deps = [
     # "//contrib/libs/apache/arrow",  # peerdir only
+    "//contrib/libs/re2",
     "//contrib/libs/snowball",
     # "//library/cpp/cgiparam",
     # "//library/cpp/deprecated/atomic",  # peerdir only
@@ -100,6 +101,7 @@ library("base") {
     "event_filter.cpp",
     "feature_flags_service.cpp",
     "fulltext.cpp",
+    "fulltext_regex.cpp",
     "group_stat.cpp",
     "http_database_param.cpp",
     "kmeans_clusters.cpp",

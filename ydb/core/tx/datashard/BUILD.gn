@@ -304,6 +304,7 @@ library("datashard") {
     "prepare_write_tx_in_rs_unit.cpp",
     "probes.cpp",
     "protect_scheme_echoes_unit.cpp",
+    "publish_checksum_result.cpp",
     "read_iterator_sampling.cpp",
     "read_op_unit.cpp",
     "read_table_scan.cpp",

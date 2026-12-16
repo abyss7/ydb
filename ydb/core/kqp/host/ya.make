@@ -5,6 +5,7 @@ SRCS(
     kqp_gateway_proxy.cpp
     kqp_host.cpp
     kqp_native_metadata.cpp
+    kqp_prepare_checksum.cpp
     kqp_runner.cpp
     kqp_transform.cpp  # gn: transform
     kqp_translate.cpp  # gn: into ydb/core/kqp/provider

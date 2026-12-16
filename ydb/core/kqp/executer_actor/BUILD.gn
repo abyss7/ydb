@@ -42,6 +42,7 @@ library("executer_actor") {
     # "//ydb/core/engine/minikql",
     # "//ydb/core/formats",  # peerdir only
     "//ydb/core/grpc_services",
+    # "//ydb/core/grpc_services/cancelation",
     "//ydb/core/kqp/federated_query/actors",
     "//ydb/core/kqp/gateway/actors",
     # "//ydb/core/kqp/gateway/local_rpc",
@@ -66,6 +67,7 @@ library("executer_actor") {
     # "//ydb/core/tx/datashard",
     "//ydb/core/tx/datashard:range_ops",
     # "//ydb/core/tx/program",
+    "//ydb/core/tx/replication/checksum",
     # "//ydb/core/tx/scheme_cache",
     # "//ydb/core/tx/schemeshard",
     # "//ydb/core/tx/schemeshard/olap/schema",
@@ -107,6 +109,7 @@ library("executer_actor") {
     "kqp_partitioned_executer.cpp",
     "kqp_planner.cpp",
     "kqp_planner_strategy.cpp",
+    "kqp_publish_checksum_executer.cpp",
     "kqp_scan_executer.cpp",
     "kqp_scheme_executer.cpp",
     "kqp_streaming_helper.cpp",

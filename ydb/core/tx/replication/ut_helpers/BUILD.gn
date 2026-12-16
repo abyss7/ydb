@@ -8,17 +8,20 @@ library("ut_helpers") {
     # "//ydb/core/grpc_services/base",
     # "//ydb/core/grpc_services/local_rpc",
     "//ydb/core/protos",
+    # "//ydb/core/scheme",
     "//ydb/core/testlib",
+    "//ydb/core/tx/replication/controller",
+    "//ydb/core/tx/replication/service",
     "//ydb/core/tx/replication/ydb_proxy",
     # "//ydb/core/tx/schemeshard",
     "//ydb/public/api/grpc",
+    # "//ydb/public/sdk/cpp/src/client/table",
     # "//ydb/public/sdk/cpp/src/client/topic",
   ]
 
   deps = [
     # "//ydb/core/grpc_services",  # peerdir only
     # "//ydb/core/testlib/pg",  # peerdir only
-    # "//ydb/core/tx/replication/service",
     # "//ydb/library/actors/core",
     "//ydb/public/api/protos",
     # "//ydb/public/sdk/cpp/src/client/draft",
@@ -26,6 +29,7 @@ library("ut_helpers") {
 
   sources = [
     "mock_service.cpp",
+    "test_replication.cpp",
     "test_table.cpp",
     "test_topic.cpp",
   ]

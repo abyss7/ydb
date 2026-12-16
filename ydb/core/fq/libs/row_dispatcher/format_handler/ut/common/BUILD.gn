@@ -19,7 +19,7 @@ library("common") {
     # "//yql/essentials/minikql",  # peerdir only
     "//yql/essentials/minikql/invoke_builtins",
     # "//yql/essentials/providers/common/schema/mkql",  # peerdir only
-    "//yql/essentials/public/purecalc/common",
+    "//yql/essentials/public/purecalc",
   ]
 
   sources = [ "ut_common.cpp" ]

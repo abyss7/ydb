@@ -1,0 +1,3 @@
+library("abi_impl") {
+  sources = [ "enum.cpp" ]
+}

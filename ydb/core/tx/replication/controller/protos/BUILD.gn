@@ -1,5 +1,13 @@
 protobuf_library("protos") {
-  sources = [ "schema_barrier.proto" ]
+  public_deps = [
+    "//ydb/core/protos",
+    "//ydb/public/api/protos",
+  ]
+
+  sources = [
+    "checksum.proto",
+    "schema_barrier.proto",
+  ]
 
   protoc_fatal_warnings = true
 }

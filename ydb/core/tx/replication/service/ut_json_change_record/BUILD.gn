@@ -11,6 +11,7 @@ unittest_executable("ut_json_change_record") {
     "//ydb/core/tx/datashard",
     "//ydb/core/tx/replication/service",
     "//ydb/library/aclib",
+    "//ydb/public/api/protos",
     "//yql/essentials/public/udf/service/exception_policy",  # peerdir only
   ]
 

@@ -17,6 +17,7 @@ library("parsers") {
     "//yql/essentials/minikql/dom",
     # "//yql/essentials/providers/common/schema",  # peerdir only
     "//yql/essentials/providers/common/schema/mkql",
+    # "//yql/essentials/public/purecalc/interface",
   ]
 
   sources = [

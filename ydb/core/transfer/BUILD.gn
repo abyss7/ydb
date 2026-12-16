@@ -17,7 +17,7 @@ library("transfer") {
     "//ydb/public/api/protos",
     # "//yql/essentials/minikql/computation",
     # "//yql/essentials/public/issue",
-    # "//yql/essentials/public/purecalc/common",
+    # "//yql/essentials/public/purecalc",
     # "//yql/essentials/public/udf",
   ]
 
@@ -29,6 +29,7 @@ library("transfer") {
     "//ydb/core/tx/tx_proxy:upload_rows",
     # "//yql/essentials/minikql",
     # "//yql/essentials/public/purecalc/helpers/stream",
+    "//yql/essentials/public/purecalc/interface",  # peerdir only
     # "//yql/essentials/utils",
   ]
 

@@ -6,6 +6,7 @@ PEERDIR(
     ydb/core/kqp/runtime
     ydb/core/tx/replication/common
     ydb/core/tx/replication/service
+    yql/essentials/public/purecalc/interface
 )
 
 SRCS(

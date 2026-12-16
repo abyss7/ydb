@@ -86,6 +86,39 @@ class FollowHistoryTest(unittest.TestCase):
         self.git.out("switch", "-q", head)
         return tip
 
+    def test_review_blacklist_uses_exact_paths(self):
+        ignored = "build/conf/ya_only.conf"
+        neighbor = ignored + ".inc"
+        self.add_upstream(ignored)
+        tip = self.add_upstream(neighbor)
+        follow.write_text(os.path.join(self.root, follow.REVIEW_BLACKLIST_FILE),
+                          "# Ya only\n\n  " + ignored + "  \n")
+
+        cls = follow.classify(self.root, self.git, tip, set(), since=self.u)
+
+        self.assertEqual(cls["review"], [("ya config", "A " + neighbor)])
+        self.assertEqual(cls["files"], 2)
+        self.assertTrue(cls["build"])
+
+    def test_review_blacklist_updates_a_stopped_review(self):
+        f = self.follower()
+        f.state.append({"upstream": self.u, "status": "stopped", "stage": "review"})
+        blacklist = os.path.join(self.root, follow.REVIEW_BLACKLIST_FILE)
+        review_file = os.path.join(self.root, follow.REVIEW_FILE)
+        ignored, remaining = "build/conf/ya_only.conf", "build/conf/proto.conf"
+        prefix = "gn-follow: REVIEW %s: M " % self.u[:11]
+        remaining_marker = prefix + remaining + " (ya config)\n"
+        follow.write_text(review_file, prefix + ignored + " (ya config)\n" + remaining_marker)
+        follow.write_text(blacklist, ignored + "\n")
+
+        with self.assertRaises(Stop):
+            Follower.review(f, self.u, {"review": [("ya config", "M " + remaining)]})
+        self.assertEqual(follow.read_text(review_file), remaining_marker)
+
+        follow.write_text(blacklist, ignored + "\n" + remaining + "\n")
+        Follower.review(f, self.u, {"review": []})
+        self.assertFalse(os.path.exists(review_file))
+
     def test_unmanaged_history(self):
         self.assertIsNone(self.git.follow_step())
 

@@ -5,6 +5,7 @@ library("service") {
     "//library/cpp/protobuf/interop",
     # "//ydb/core/base",
     "//ydb/core/change_exchange",
+    "//ydb/core/io_formats/json",
     "//ydb/core/protos",
     # "//ydb/core/scheme",
     # "//ydb/core/scheme_types",
@@ -19,7 +20,6 @@ library("service") {
     "//library/cpp/openssl/crypto",
     # "//library/cpp/string_utils/base64",
     "//ydb/core/io_formats/cell_maker",
-    "//ydb/core/io_formats/json",
     # "//ydb/core/tablet_flat",  # peerdir only
     "//ydb/core/tx/datashard",
     "//ydb/core/tx/replication/ydb_proxy/local_proxy",  # peerdir only
@@ -28,6 +28,8 @@ library("service") {
     # "//ydb/library/aclib",
     "//ydb/library/actors/core",
     "//ydb/library/services",
+    "//ydb/library/table_digest",
+    "//ydb/public/api/protos",
   ]
 
   sources = [

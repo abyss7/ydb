@@ -42,7 +42,8 @@ library("row_dispatcher") {
     # "//ydb/public/sdk/cpp/src/client/scheme",  # peerdir only
     # "//ydb/public/sdk/cpp/src/client/table",  # peerdir only
     # "//yql/essentials/public/issue",
-    # "//yql/essentials/public/purecalc/common",
+    # "//yql/essentials/public/purecalc",
+    # "//yql/essentials/public/purecalc/interface",
   ]
 
   sources = [

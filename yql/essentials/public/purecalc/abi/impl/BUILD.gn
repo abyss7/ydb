@@ -1,0 +1,23 @@
+library("impl") {
+  public_deps = [
+    # "//yql/essentials/public/abi_impl",
+    # "//yql/essentials/public/purecalc/abi/interface",
+    "//yql/essentials/public/purecalc/abi/serialization",
+    "//yql/essentials/public/purecalc/common",
+  ]
+
+  deps = [
+    # "//library/cpp/logger",
+    # "//library/cpp/yson/node",
+    # "//yql/essentials/minikql/arrow",
+    "//yql/essentials/minikql/computation",
+    # "//yql/essentials/minikql:alloc",
+    # "//yql/essentials/public/issue",
+    # "//yql/essentials/public/udf/service/exception_policy",  # link slot
+  ]
+
+  sources = [
+    "arrow.cpp",
+    "purecalc.cpp",
+  ]
+}

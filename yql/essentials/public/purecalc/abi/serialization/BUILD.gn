@@ -1,0 +1,23 @@
+library("serialization") {
+  public_deps = [
+    "//contrib/libs/apache/arrow",
+    # "//yql/essentials/public/abi_impl",
+    # "//yql/essentials/public/purecalc/abi/interface",
+    "//yql/essentials/public/purecalc/abi/protos",
+    "//yql/essentials/public/purecalc/interface",
+  ]
+
+  deps = [
+    "//library/cpp/yson/node",
+    "//yql/essentials/public/issue",
+    # "//yql/essentials/public/purecalc/abi/impl",
+    # "//yql/essentials/public/udf/arrow",
+  ]
+
+  sources = [
+    "//yql/essentials/public/purecalc/abi/impl/result.cpp",
+    "arrow.cpp",
+    "result.cpp",
+    "serialization.cpp",
+  ]
+}

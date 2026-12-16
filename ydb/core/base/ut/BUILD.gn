@@ -10,6 +10,7 @@ library("ut_resources") {
 unittest_executable("ut") {
   deps = [
     ":ut_resources",
+    "//contrib/libs/re2",
     "//library/cpp/getopt",  # peerdir only
     "//library/cpp/json",
     "//library/cpp/resource",

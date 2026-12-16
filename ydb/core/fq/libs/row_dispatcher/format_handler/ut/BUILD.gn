@@ -16,6 +16,7 @@ unittest_executable("ut") {
     "//ydb/library/yql/dq/actors/compute",
     "//ydb/library/yql/dq/common",
     "//yql/essentials/minikql",
+    "//yql/essentials/public/purecalc/interface",
     "//yql/essentials/public/udf/service/exception_policy",  # peerdir only
     "//yql/essentials/sql/pg_dummy",  # peerdir only
   ]

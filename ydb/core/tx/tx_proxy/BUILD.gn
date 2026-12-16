@@ -79,6 +79,7 @@ library("tx_proxy") {
   ]
 
   deps = [
+    # "//library/cpp/retry",
     # "//util",  # peerdir only
     "//ydb/core/actorlib_impl",
     # "//ydb/core/blobstorage/base",  # peerdir only
@@ -128,6 +129,7 @@ library("tx_proxy") {
     "datareq.cpp",
     "describe.cpp",
     "proxy_impl.cpp",
+    "publish_checksum_result.cpp",
     "resolvereq.cpp",
     "schemereq.cpp",
     "snapshotreq.cpp",

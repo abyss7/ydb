@@ -22,6 +22,7 @@ PEERDIR(
     yql/essentials/minikql/comp_nodes
     yql/essentials/minikql/invoke_builtins
     yql/essentials/providers/common/schema/parser
+    yql/essentials/public/purecalc/interface
     yql/essentials/public/udf
 )
 

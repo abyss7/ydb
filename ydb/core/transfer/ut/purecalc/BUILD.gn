@@ -11,7 +11,7 @@ unittest_executable("purecalc") {
     "//yql/essentials/minikql/computation/llvm16",  # peerdir only
     "//yql/essentials/minikql/invoke_builtins",  # peerdir only
     "//yql/essentials/minikql/invoke_builtins/llvm16",  # peerdir only
-    "//yql/essentials/public/purecalc/common",
+    "//yql/essentials/public/purecalc",
     "//yql/essentials/public/udf/service/exception_policy",  # peerdir only
     "//yql/essentials/sql/pg_dummy",  # peerdir only
     "//yql/essentials/udfs/common/yson2",  # peerdir only

@@ -1,19 +1,27 @@
 library("interface") {
   public_deps = [
     # "//library/cpp/logger",
-    # "//library/cpp/yson/node",
+    "//library/cpp/yson/node",
     # "//yql/essentials/core/user_data",
     # "//yql/essentials/public/issue",
     # "//yql/essentials/public/langver",
     # "//yql/essentials/public/mkql_alloc",
+    # "//yql/essentials/public/purecalc/abi/interface",
+    "//yql/essentials/public/terminate_exception",
     "//yql/essentials/public/udf",
     # "//yql/essentials/utils",
   ]
 
+  deps = [
+    # "//yql/essentials/providers/common/codec/type_flags",
+  ]
+
   sources = [
     "arrow.cpp",
+    "exception.cpp",
     "fwd.cpp",
     "interface.cpp",
+    "names.cpp",
     "wrappers.cpp",
   ]
 

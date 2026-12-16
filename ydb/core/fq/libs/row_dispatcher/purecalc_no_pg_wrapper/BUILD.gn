@@ -1,6 +1,8 @@
 library("purecalc_no_pg_wrapper") {
   deps = [
+    # "//library/cpp/logger",
     "//library/cpp/random_provider",
+    # "//library/cpp/resource",
     # "//library/cpp/time_provider",
     # "//library/cpp/yson/node",
     # "//yql/essentials/ast",
@@ -22,7 +24,6 @@ library("purecalc_no_pg_wrapper") {
     "//yql/essentials/minikql/computation",
     "//yql/essentials/minikql/invoke_builtins",  # peerdir only
     # "//yql/essentials/minikql:alloc",
-    # "//yql/essentials/minikql:terminator",
     # "//yql/essentials/parser/pg_wrapper/interface",
     # "//yql/essentials/parser/pg_wrapper/interface:yql_pg_sql_translator",
     "//yql/essentials/providers/common/arrow_resolve",
@@ -34,9 +35,16 @@ library("purecalc_no_pg_wrapper") {
     "//yql/essentials/providers/common/schema/mkql",
     "//yql/essentials/providers/common/udf_resolve",
     "//yql/essentials/providers/config",
+    # "//yql/essentials/public/issue",
     # "//yql/essentials/public/langver",  # peerdir only
+    # "//yql/essentials/public/purecalc",
+    # "//yql/essentials/public/purecalc/abi/impl",
+    # "//yql/essentials/public/purecalc/abi/interface",  # peerdir only
+    "//yql/essentials/public/purecalc/abi/serialization",
     # "//yql/essentials/public/purecalc/common",
     "//yql/essentials/public/purecalc/interface",
+    # "//yql/essentials/public/udf",
+    # "//yql/essentials/public/udf/service/exception_policy",  # link slot
     # "//yql/essentials/sql",
     "//yql/essentials/sql/v1/lexer/antlr4",
     "//yql/essentials/sql/v1/lexer/antlr4_ansi",
@@ -48,13 +56,16 @@ library("purecalc_no_pg_wrapper") {
   ]
 
   sources = [
+    "//yql/essentials/public/purecalc/abi/impl/arrow.cpp",
+    "//yql/essentials/public/purecalc/abi/impl/purecalc.cpp",
+    "//yql/essentials/public/purecalc/arrow.cpp",
     "//yql/essentials/public/purecalc/common/compile_mkql.cpp",
     "//yql/essentials/public/purecalc/common/default_runtime_settings.cpp",
+    "//yql/essentials/public/purecalc/common/exception.cpp",
     "//yql/essentials/public/purecalc/common/fwd.cpp",
     "//yql/essentials/public/purecalc/common/inspect_input.cpp",
     "//yql/essentials/public/purecalc/common/interface.cpp",
     "//yql/essentials/public/purecalc/common/logger_init.cpp",
-    "//yql/essentials/public/purecalc/common/names.cpp",
     "//yql/essentials/public/purecalc/common/processor_mode.cpp",
     "//yql/essentials/public/purecalc/common/program_factory.cpp",
     "//yql/essentials/public/purecalc/common/transformations/align_output_schema.cpp",
@@ -66,7 +77,9 @@ library("purecalc_no_pg_wrapper") {
     "//yql/essentials/public/purecalc/common/transformations/utils.cpp",
     "//yql/essentials/public/purecalc/common/type_from_schema.cpp",
     "//yql/essentials/public/purecalc/common/worker.cpp",
+    "//yql/essentials/public/purecalc/common/worker_abi.cpp",
     "//yql/essentials/public/purecalc/common/worker_factory.cpp",
     "//yql/essentials/public/purecalc/common/wrappers.cpp",
+    "//yql/essentials/public/purecalc/purecalc.cpp",
   ]
 }

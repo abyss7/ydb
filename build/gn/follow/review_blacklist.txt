@@ -1,0 +1,73 @@
+# Exact repo-relative paths, one per line. Blank lines and # comments are ignored.
+# These paths skip manual review; they still participate in the normal follow checks.
+
+# Ya documentation, license classification, and Kotlin packaging.
+build/conf/copy_kotlin_inline_sam_classes.py
+build/conf/docs.conf
+build/conf/license.json
+
+# Ya tool resources.
+build/external_resources/flake8_py2/ya.make
+build/external_resources/gdb/resources.json
+build/external_resources/go_tools/go1.27.json
+build/external_resources/nots/nots.sbr.json
+build/external_resources/rsync/resources.json
+build/external_resources/rsync/ya.make
+build/external_resources/ruff/resources.json
+build/external_resources/ya-tc/public.resources.json
+build/external_resources/ymake/public.resources.json
+build/external_resources/ymake/resources.json
+
+# Frontend tools and the Ya test runner.
+build/platform/bun/README.md
+build/platform/bun/bun.sbr.json
+build/platform/bun/ya.make
+build/platform/nodejs/catalog.json
+build/platform/nodejs/libatomic/libatomic.json
+build/platform/nodejs/libatomic/ya.make
+build/platform/nodejs/v24/v24.22.1/nodejs.json
+build/platform/nodejs/v24/v24.22.1/ya.make
+build/platform/nodejs/v24/v24.22.3/nodejs.json
+build/platform/nodejs/v24/v24.22.3/ya.make
+build/platform/nodejs/v24/v24.23.0/nodejs.json
+build/platform/nodejs/v24/v24.23.0/ya.make
+build/platform/nodejs/v24/v24.24.0/nodejs.json
+build/platform/nodejs/v24/v24.24.0/ya.make
+build/platform/nodejs/v26/v26.12.1/nodejs.json
+build/platform/nodejs/v26/ya.make
+build/platform/test_tool/host.ya.make.inc
+build/platform/test_tool/host_os.ya.make.inc
+
+# Ya's Go plugin, test metadata, and tests of the Ya plugins themselves.
+build/plugins/_dart_fields.py
+build/plugins/gobuild.py
+build/plugins/lib/test_const/__init__.py
+build/plugins/tests/test_gobuild.py
+build/plugins/tests/test_java.py
+build/plugins/tests/test_nots_checks.py
+build/plugins/tests/test_pybuild.py
+build/plugins/tests/test_pybuild_staging.py
+build/plugins/tests/test_ytest.py
+build/plugins/tests/ya.make
+
+# Ya metadata of legacy Python packages with no GN targets.
+contrib/deprecated/python/backports.functools-lru-cache/peerdir_policy.inc
+contrib/deprecated/python/backports.functools-lru-cache/ya.make
+contrib/deprecated/python/backports.shutil-get-terminal-size/peerdir_policy.inc
+contrib/deprecated/python/backports.shutil-get-terminal-size/ya.make
+contrib/deprecated/python/configparser/peerdir_policy.inc
+contrib/deprecated/python/configparser/ya.make
+contrib/deprecated/python/enum34/peerdir_policy.inc
+contrib/deprecated/python/enum34/tests/ya.make
+contrib/deprecated/python/enum34/ya.make
+contrib/deprecated/python/faulthandler/peerdir_policy.inc
+contrib/deprecated/python/faulthandler/ya.make
+contrib/deprecated/python/functools32/peerdir_policy.inc
+contrib/deprecated/python/functools32/ya.make
+contrib/deprecated/python/futures/peerdir_policy.inc
+contrib/deprecated/python/futures/ya.make
+contrib/deprecated/python/ipaddress/peerdir_policy.inc
+contrib/deprecated/python/ipaddress/ya.make
+contrib/deprecated/python/scandir/peerdir_policy.inc
+contrib/deprecated/python/scandir/tests/ya.make
+contrib/deprecated/python/scandir/ya.make
