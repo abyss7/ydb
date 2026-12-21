@@ -636,8 +636,7 @@ std::unique_ptr<IEventHandle> TKqpPlanner::ExecuteDataComputeTask(ui64 taskId, u
             CaFactory_->GetVerboseMemoryLimitException()),
             NScheduler::CreateSchedulableMemory(
                 Query,
-                UserRequestContext->DatabaseId,
-                CaFactory_->ElasticMemoryPercent),
+                UserRequestContext->DatabaseId),
             CaFactory_->EnableTaskAwareMemoryAvailability.load());
     }
 
