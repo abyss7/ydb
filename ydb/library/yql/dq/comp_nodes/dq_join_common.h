@@ -14,6 +14,7 @@
 #include <ydb/library/yql/dq/comp_nodes/hash_join_utils/alloc.h>
 #include <ydb/library/yql/dq/comp_nodes/hash_join_utils/layout_converter_common.h>
 #include <ydb/library/yql/dq/comp_nodes/hash_join_utils/spilled_storage.h>
+#include <ydb/library/yql/dq/comp_nodes/operator_memory_quota/dq_operator_memory_quota.h>
 #include <yql/essentials/minikql/comp_nodes/mkql_counters.h>
 #include <yql/essentials/minikql/computation/mkql_block_reader.h>
 #include <yql/essentials/minikql/computation/mkql_computation_node.h>
@@ -822,6 +823,14 @@ template <typename Source, TSpillerSettings Settings, TPhysicalJoin Join> class 
         }
     }
 
+    ~THybridHashJoin() {
+        if (ReportedExtraMemory_) {
+            if (auto* quota = NYql::NDq::GetDqOperatorMemoryQuota()) {
+                quota->UpdateMemInfo(this, 0, 0);
+            }
+        }
+    }
+
     struct Finish {};
 
     bool SkipsProbeRow(TSingleTuple tuple) {
@@ -915,8 +924,34 @@ template <typename Source, TSpillerSettings Settings, TPhysicalJoin Join> class 
     template <bool HasFilter>
     EFetchResult MatchRowsImpl([[maybe_unused]] TComputationContext& ctx, auto consume, auto isFull,
                                [[maybe_unused]] TPackedTuplePairFilter* filter) {
-        auto notEnoughMemory = [hasSpiller = !!Spiller_] {
-            return hasSpiller && TlsAllocState->IsMemoryYellowZoneEnabled();
+        auto* operatorQuota = NYql::NDq::GetDqOperatorMemoryQuota();
+        auto notEnoughMemory = [hasSpiller = !!Spiller_, operatorQuota] {
+            if (!hasSpiller) {
+                return false;
+            }
+            if (operatorQuota) {
+                return operatorQuota->GetMemoryAvailability() < 0;
+            }
+            return TlsAllocState->IsMemoryYellowZoneEnabled();
+        };
+        auto shrinkIfUnderPressure = [operatorQuota] {
+            if (operatorQuota && operatorQuota->GetMemoryAvailability() < 0) {
+                operatorQuota->TryShrinkMemory();
+            }
+        };
+        auto ensureOptionalMemory = [hasSpiller = !!Spiller_, operatorQuota](ui64 neededBytes) {
+            if (!hasSpiller || !operatorQuota) {
+                return true;
+            }
+            if (operatorQuota->GetMemoryAvailability() < 0) {
+                return false;
+            }
+            const ui64 target = TlsAllocState->GetUsed() + neededBytes;
+            const ui64 limit = TlsAllocState->GetLimit();
+            if (target <= limit) {
+                return true;
+            }
+            return operatorQuota->RequestExtraMemory(target - limit, /* isOptional = */ true);
         };
         auto finishProbeRow = [&](TSingleTuple probeRow, bool found) {
             if constexpr (Join.Mark) {
@@ -999,7 +1034,10 @@ template <typename Source, TSpillerSettings Settings, TPhysicalJoin Join> class 
                     State_ = BuildingInMemoryTable{*this, std::move(state.Spiller)};
                 }
             } else {
-                ESpillResult res = state.Spiller.SpillWhile(notEnoughMemory);
+                const ui64 neededBytes = state.Pack->AllocatedBytes() + 2_MB;
+                ESpillResult res = state.Spiller.SpillWhile(
+                    [&] { return notEnoughMemory() || !ensureOptionalMemory(neededBytes); },
+                    shrinkIfUnderPressure);
                 switch (res) {
                 case Spilling:
                     return WaitWhileSpilling();
@@ -1008,6 +1046,11 @@ template <typename Source, TSpillerSettings Settings, TPhysicalJoin Join> class 
                 case DontHavePages:{
                     break;
                 }
+                }
+                BuildLogicalBytes_ += state.Pack->AllocatedBytes();
+                if (operatorQuota) {
+                    ReportedExtraMemory_ = BuildLogicalBytes_ * 2;
+                    operatorQuota->UpdateMemInfo(this, ReportedExtraMemory_, 100);
                 }
                 for (TSingleTuple tuple: *state.Pack) { 
                     state.Spiller.AddRow(tuple); 
@@ -1019,7 +1062,12 @@ template <typename Source, TSpillerSettings Settings, TPhysicalJoin Join> class 
             }
         } else if (auto* s = std::get_if<BuildingInMemoryTable>(&State_)) {
             BuildingInMemoryTable& state = *s;
-            ESpillResult res = state.Spiller.SpillWhile(notEnoughMemory);
+            if (!state.Spiller.SpillingPages_.has_value()) {
+                for (TBucket& bucket : state.Spiller.GetBuckets()) {
+                    bucket.DetatchBuildingPage();
+                }
+            }
+            ESpillResult res = state.Spiller.SpillWhile(notEnoughMemory, shrinkIfUnderPressure);
             switch (res) {
                 case Spilling:
                     return WaitWhileSpilling();
@@ -1031,7 +1079,6 @@ template <typename Source, TSpillerSettings Settings, TPhysicalJoin Join> class 
             std::optional<int> smallestBucket = std::nullopt;
             for (int index = 0; index < std::ssize(state.Spiller.GetBuckets()); ++index) {
                 TBucket& bucket = state.Spiller.GetBuckets()[index];
-                bucket.DetatchBuildingPage();
                 if (!bucket.Empty() && !bucket.IsSpilled()) {
                     if (!smallestBucket || state.Spiller.GetBuckets()[*smallestBucket].InMemoryPages().size() > bucket.InMemoryPages().size()) {
                         smallestBucket = index;
@@ -1039,10 +1086,13 @@ template <typename Source, TSpillerSettings Settings, TPhysicalJoin Join> class 
                 }
             }
             if (!smallestBucket) {
+                ui64 activeBuckets = 0;
+                ui64 spilledBuckets = 0;
                 for(int index = 0; index < std::ssize(state.Spiller.GetBuckets()); ++index) {
                     TBucket& bucket = state.Spiller.GetBuckets()[index];
                     typename TProbeSpiller<Settings>::Bucket& probeBucket = state.ProbeState.Buckets[index];
                     if (!bucket.Empty()) {
+                        ++spilledBuckets;
                         TTable* table = std::get_if<TTable>(&probeBucket);
                         MKQL_ENSURE(table && table->Empty(), "sanity check");
                         MKQL_ENSURE(bucket.IsSpilled(), "only spilled buckets are left after building in-memory tables");
@@ -1050,13 +1100,35 @@ template <typename Source, TSpillerSettings Settings, TPhysicalJoin Join> class 
                         thisBucket.Build = std::move(bucket);
                         thisBucket.Probe.SpilledPages.emplace();
                         probeBucket = std::move(thisBucket);
+                    } else if (const TTable* table = std::get_if<TTable>(&probeBucket); table && !table->Empty()) {
+                        ++activeBuckets;
                     }
+                }
+                if (ReportedExtraMemory_ && operatorQuota && spilledBuckets > 0 && (activeBuckets + spilledBuckets) > 0) {
+                    ReportedExtraMemory_ = std::max<ui64>(1_MB, (BuildLogicalBytes_ * 2 * activeBuckets) / (activeBuckets + spilledBuckets));
+                    operatorQuota->UpdateMemInfo(this, ReportedExtraMemory_, 100);
                 }
                 State_ = Probing{*this, std::move(state.ProbeState)};
             } else {
+                TBucket& buildBucket = state.Spiller.GetBuckets()[*smallestBucket];
+                ui64 bucketBytes = 0;
+                for (const auto& page : buildBucket.InMemoryPages()) {
+                    bucketBytes += page.AllocatedBytes();
+                }
+                if (!ensureOptionalMemory(bucketBytes * 2 + 1_MB)) {
+                    bool spillBatch = true;
+                    ESpillResult spillRes = state.Spiller.SpillWhile(
+                        [&] { return notEnoughMemory() || std::exchange(spillBatch, false); },
+                        shrinkIfUnderPressure);
+                    if (spillRes == Spilling) {
+                        return WaitWhileSpilling();
+                    }
+                    if (spillRes == FinishedSpilling || buildBucket.IsSpilled()) {
+                        return EFetchResult::One;
+                    }
+                }
                 TTable* table = std::get_if<TTable>(&state.ProbeState.Buckets[*smallestBucket]);
                 MKQL_ENSURE(table, "sanity check");
-                TBucket& buildBucket = state.Spiller.GetBuckets()[*smallestBucket];
 
                 table->BuildWith(Flatten(*Layouts_.Build, buildBucket.ReleaseInMemoryPages()));
                 AddBuildTable(*smallestBucket, *table);
@@ -1116,7 +1188,10 @@ template <typename Source, TSpillerSettings Settings, TPhysicalJoin Join> class 
                     }
                 }
             } else {
-                switch (state.Spiller.SpillWhile(notEnoughMemory)) {
+                const ui64 neededBytes = state.FetchedPack->AllocatedBytes() + 1_MB;
+                switch (state.Spiller.SpillWhile(
+                    [&] { return notEnoughMemory() || !ensureOptionalMemory(neededBytes); },
+                    shrinkIfUnderPressure)) {
                 case Spilling:
                     return WaitWhileSpilling();
                 case FinishedSpilling:
@@ -1412,6 +1487,11 @@ template <typename Source, TSpillerSettings Settings, TPhysicalJoin Join> class 
                 }
             }
         } else if (std::get_if<Finish>(&State_)) {
+            if (ReportedExtraMemory_ && operatorQuota) {
+                ReportedExtraMemory_ = 0;
+                operatorQuota->UpdateMemInfo(this, 0, 0);
+                operatorQuota->TryShrinkMemory();
+            }
             if constexpr (Join.Mark) {
                 return Mark_->Refine([&](TSingleTuple row, EMarkValue mark) { consume(row, mark); }, isFull,
                                      notEnoughMemory);
@@ -1458,6 +1538,8 @@ template <typename Source, TSpillerSettings Settings, TPhysicalJoin Join> class 
     ISpiller::TPtr Spiller_;
     Sources Sources_;
     std::optional<TMarkJoin<Settings>> Mark_;
+    ui64 BuildLogicalBytes_ = 0;
+    ui64 ReportedExtraMemory_ = 0;
     std::variant<Init, FetchingBuild, BuildingInMemoryTable, Probing, DumpRestOfPages, JoinPairsOfPartitions, Finish>
         State_ = Init{};
 };

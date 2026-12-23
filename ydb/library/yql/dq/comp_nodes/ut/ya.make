@@ -2,6 +2,7 @@ UNITTEST_FOR(ydb/library/yql/dq/comp_nodes)
 
 PEERDIR(
     ydb/library/yql/dq/comp_nodes
+    ydb/library/yql/dq/comp_nodes/operator_memory_quota
     ydb/library/yql/dq/comp_nodes/ut/utils
     ydb/library/yql/dq/comp_nodes/ut/join_perf
     yql/essentials/public/udf/service/exception_policy

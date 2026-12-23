@@ -4510,5 +4510,105 @@ Y_UNIT_TEST_SUITE(TDqHashJoinSettingsCompatibilityTest) {
         UNIT_ASSERT(parsed.Mark);
         UNIT_ASSERT_VALUES_EQUAL(parsed.MarkKeys, (TVector<ui32>{1, 2}));
     }
+
+    Y_UNIT_TEST(OperatorMemoryQuotaProactiveSpillAndShrink) {
+        struct TTestOperatorQuota final : public NYql::NDq::IDqOperatorMemoryQuota {
+            explicit TTestOperatorQuota(TScopedAlloc& alloc, ui64 initialLimit, ui64 optionalBudget)
+                : Alloc(alloc)
+                , InitialLimit(initialLimit)
+                , Limit(initialLimit)
+                , OptionalBudget(optionalBudget)
+            {
+                Alloc.SetLimit(Limit);
+                Alloc.Ref().SetIncreaseMemoryLimitCallback([this](ui64 current, ui64 required) {
+                    if (required > current) {
+                        MandatoryCallbacks++;
+                        Limit = AlignUp<ui64>(required, 256_KB);
+                        Alloc.SetLimit(Limit);
+                    }
+                });
+            }
+
+            bool RequestExtraMemory(ui64 bytes, bool isOptional) override {
+                const ui64 step = AlignUp<ui64>(std::max<ui64>(bytes, 256_KB), 256_KB);
+                if (isOptional) {
+                    OptionalRequests++;
+                    // Simulate a sibling query arriving after we grow halfway: cut fair-share budget so availability goes negative.
+                    if (!BudgetTightened && Limit >= InitialLimit + 1536_KB) {
+                        BudgetTightened = true;
+                        OptionalBudget = InitialLimit + 768_KB;
+                    }
+                    if (Limit + step > OptionalBudget) {
+                        OptionalRefusals++;
+                        return false;
+                    }
+                }
+                Limit += step;
+                Alloc.SetLimit(Limit);
+                return true;
+            }
+
+            void UpdateMemInfo(void* /* op */, ui64 extraMemory, ui32 /* efficiency */) override {
+                MaxReportedWorkingSet = std::max(MaxReportedWorkingSet, extraMemory);
+                LastReportedWorkingSet = extraMemory;
+            }
+
+            i64 GetMemoryAvailability() const override {
+                return static_cast<i64>(OptionalBudget) - static_cast<i64>(Limit);
+            }
+
+            void TryShrinkMemory() override {
+                ShrinkCalls++;
+                Alloc.ReleaseFreePages();
+                const ui64 newLimit = std::max(InitialLimit, Alloc.GetAllocated());
+                if (Limit > newLimit) {
+                    ShrinkBytes += (Limit - newLimit);
+                    Limit = newLimit;
+                    Alloc.SetLimit(Limit);
+                }
+            }
+
+            TScopedAlloc& Alloc;
+            const ui64 InitialLimit;
+            ui64 Limit;
+            ui64 OptionalBudget;
+            bool BudgetTightened = false;
+            size_t OptionalRequests = 0;
+            size_t OptionalRefusals = 0;
+            size_t MandatoryCallbacks = 0;
+            size_t ShrinkCalls = 0;
+            ui64 ShrinkBytes = 0;
+            ui64 MaxReportedWorkingSet = 0;
+            ui64 LastReportedWorkingSet = 0;
+        };
+
+        auto testData = LargeBothSidesInnerSpillingTestData();
+        auto descr = MakeJoinDescription(testData);
+        // Turn allocator yellow zone OFF: all spilling/shrinking must be driven by IDqOperatorMemoryQuota.
+        descr.Setup->Alloc.Ref().ForcefullySetMemoryYellowZone(false);
+        UNIT_ASSERT(!descr.Setup->Alloc.Ref().IsMemoryYellowZoneEnabled());
+
+        THolder<IComputationGraph> got = ConstructJoinGraphStream(
+            testData.Kind, ETestedJoinAlgo::kBlockHash, descr, /* enableSpilling = */ true, testData.JoinSettings);
+        auto backingSpiller = std::make_shared<TPreallocatedSpillerFactory>(100_MB);
+        auto slowSpiller = std::make_shared<TSlowSpillerFactory>(backingSpiller);
+        got->GetContext().SpillerFactory = slowSpiller;
+
+        const ui64 baseAllocated = std::max<ui64>(testData.Setup->Alloc.GetAllocated(), 1_MB);
+        TTestOperatorQuota quota(testData.Setup->Alloc, baseAllocated, baseAllocated + 3_MB);
+        {
+            NYql::NDq::TDqOperatorMemoryQuotaScope scope(&quota);
+            CompareListAndBlockStreamIgnoringOrder(testData.Result, *got);
+            got.Reset();
+        }
+
+        UNIT_ASSERT_GT(quota.OptionalRequests, 0u);
+        UNIT_ASSERT_GT(quota.OptionalRefusals, 0u);
+        UNIT_ASSERT(quota.BudgetTightened);
+        UNIT_ASSERT_GT(quota.ShrinkCalls, 0u);
+        UNIT_ASSERT_GT(quota.ShrinkBytes, 0u);
+        UNIT_ASSERT_GT(quota.MaxReportedWorkingSet, 0u);
+        UNIT_ASSERT_VALUES_EQUAL(quota.LastReportedWorkingSet, 0u);
+    }
 }
 } // namespace NKikimr::NMiniKQL

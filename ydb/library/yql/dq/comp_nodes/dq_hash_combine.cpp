@@ -11,6 +11,7 @@
 #include "type_utils.h"
 #include "coro_tasks.h"
 
+#include <ydb/library/yql/dq/comp_nodes/operator_memory_quota/dq_operator_memory_quota.h>
 #include <yql/essentials/public/udf/arrow/block_builder.h>
 #include <yql/essentials/public/udf/arrow/util.h>
 #include <yql/essentials/minikql/comp_nodes/mkql_rh_hash.h>
@@ -44,10 +45,16 @@ using NUdf::TUnboxedValuePod;
 namespace {
 
 bool HasMemoryForProcessing() {
+    if (auto* quota = NYql::NDq::GetDqOperatorMemoryQuota()) {
+        return quota->GetMemoryAvailability() >= 0;
+    }
     return !TlsAllocState->IsMemoryYellowZoneEnabled();
 }
 
 bool SpillingTime() {
+    if (auto* quota = NYql::NDq::GetDqOperatorMemoryQuota()) {
+        return quota->GetMemoryAvailability() < 0;
+    }
     return !HasMemoryForProcessing() || TlsAllocState->GetMaximumLimitValueReached();
 }
 
@@ -1376,9 +1383,15 @@ protected:
             UDF_LOG(Logger, LogComponent, NUdf::ELogLevel::Debug, TStringBuilder() << "Spilled state bucket " << i << ": " << bucketEntries << " entries");
         }
 
-        Map->Clear();
+        Map.Reset();
+        MaxRowCount = TryAllocMapForRowCount(LowerFixedRowCount);
+        MapAutoGrowLimitReached = false;
         StoreContainsPackedRecords = false;
+        Store->Clear();
         Store->Format(NumBuckets, GetSpillRowSize());
+        if (auto* quota = NYql::NDq::GetDqOperatorMemoryQuota()) {
+            quota->TryShrinkMemory();
+        }
     }
 
     [[nodiscard]] bool InitiateSpilling()
@@ -1430,7 +1443,11 @@ protected:
         }
 
         StoreContainsPackedRecords = false;
+        Store->Clear();
         Store->Format(NumBuckets, GetSpillRowSize());
+        if (auto* quota = NYql::NDq::GetDqOperatorMemoryQuota()) {
+            quota->TryShrinkMemory();
+        }
     }
 
     [[nodiscard]] bool FlushSpillingInput()
@@ -1567,10 +1584,30 @@ protected:
         return CurrentAsyncTask.CheckPending();
     }
 
+    bool EnsureOptionalAggregationMemory(ui64 neededBytes) {
+        if (!EnableSpilling) {
+            return true;
+        }
+        auto* quota = NYql::NDq::GetDqOperatorMemoryQuota();
+        if (!quota) {
+            return !TlsAllocState->IsMemoryYellowZoneEnabled();
+        }
+        if (quota->GetMemoryAvailability() < 0) {
+            return false;
+        }
+        const ui64 target = TlsAllocState->GetUsed() + neededBytes;
+        const ui64 limit = TlsAllocState->GetLimit();
+        if (target <= limit) {
+            return true;
+        }
+        return quota->RequestExtraMemory(target - limit, /* isOptional = */ true);
+    }
+
     void CheckAutoGrowMap(const bool hasMemoryForProcessing)
     {
         if (MapAutoGrowEnabled && !MapAutoGrowLimitReached && Map->GetSize() >= MaxRowCount) {
-            if (hasMemoryForProcessing) {
+            const ui64 growBytes = Map->GetCapacity() * TMap::GetCellSize() + 1_MB;
+            if (hasMemoryForProcessing && EnsureOptionalAggregationMemory(growBytes)) {
                 try {
                     Map->CheckGrow();
                     MaxRowCount = Map->GetCapacity() / 2;
@@ -1765,6 +1802,16 @@ protected:
 
         auto canFitMoreKeys = [&]() -> bool {
             if (isNew) {
+                if (IsAggregation && EnableSpilling && Store->NeedNewPages) {
+                    LogicalWorkingSetBytes += TStore::PageSize;
+                    if (auto* quota = NYql::NDq::GetDqOperatorMemoryQuota()) {
+                        ReportedExtraMemory = true;
+                        quota->UpdateMemInfo(this, LogicalWorkingSetBytes + (Map ? Map->GetCapacity() * TMap::GetCellSize() : 0), 100);
+                    }
+                    if (!EnsureOptionalAggregationMemory(1_MB) && Map->GetSize() >= LowerFixedRowCount) {
+                        return false;
+                    }
+                }
                 const bool hasMemoryForProcessing = HasMemoryForProcessing();
                 CheckAutoGrowMap(hasMemoryForProcessing);
                 if (Map->GetSize() >= MaxRowCount) {
@@ -2028,6 +2075,11 @@ public:
     }
 
     virtual ~TBaseAggregationState() {
+        if (ReportedExtraMemory) {
+            if (auto* quota = NYql::NDq::GetDqOperatorMemoryQuota()) {
+                quota->UpdateMemInfo(this, 0, 0);
+            }
+        }
         if (TestParams.StateSnapshotOnDestroy && StoreContainsPackedRecords && !Draining) {
             auto iterator = Store->Iterator();
             while (void* record = iterator.Next()) {
@@ -2306,6 +2358,8 @@ protected:
 
     size_t InputRows = 0;
     size_t OutputRows = 0;
+    ui64 LogicalWorkingSetBytes = 0;
+    bool ReportedExtraMemory = false;
 
     TCoroTask CurrentAsyncTask;
 

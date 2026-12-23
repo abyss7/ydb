@@ -136,7 +136,7 @@ template <TSpillerSettings Settings> class TBucketsSpiller {
         thisBucket.DetatchBuildingPageIfLimitReached<Settings.BucketSizeBytes>();
     }
 
-    [[nodiscard]] ESpillResult SpillWhile(std::predicate auto condition) {
+    [[nodiscard]] ESpillResult SpillWhile(std::predicate auto condition, std::invocable auto onBatchSpilled) {
         while (condition() || SpillingPages_.has_value()) {
             if (SpillingPages_.has_value()) {
                 for (auto& future : *SpillingPages_) {
@@ -150,6 +150,7 @@ template <TSpillerSettings Settings> class TBucketsSpiller {
                     Buckets_[future.BucketIndex].SpilledPages->push_back(future.BlobId.ExtractValueSync());
                 }
                 SpillingPages_ = std::nullopt;
+                onBatchSpilled();
             } else {
 
                 while (std::accumulate(Buckets_.begin(), Buckets_.end(), 0, [&](int pages, const TBucket& bucket) {
@@ -178,6 +179,10 @@ template <TSpillerSettings Settings> class TBucketsSpiller {
         }
         MKQL_ENSURE(!condition(), "sanity check");
         return ESpillResult::FinishedSpilling;
+    }
+
+    [[nodiscard]] ESpillResult SpillWhile(std::predicate auto condition) {
+        return SpillWhile(std::move(condition), [] {});
     }
 
     TBuckets& GetBuckets() {
@@ -219,7 +224,7 @@ template <TSpillerSettings Settings> class TProbeSpiller {
         FlushBuildingPages();
     }
 
-    [[nodiscard]] ESpillResult SpillWhile(std::predicate auto condition) {
+    [[nodiscard]] ESpillResult SpillWhile(std::predicate auto condition, std::invocable auto onBatchSpilled) {
         while (condition() || SpillingPages_.has_value()) {
             if (SpillingPages_.has_value()) {
                 for (auto& page : *SpillingPages_) {
@@ -239,6 +244,7 @@ template <TSpillerSettings Settings> class TProbeSpiller {
                     }
                 }
                 SpillingPages_ = std::nullopt;
+                onBatchSpilled();
             } else {
                 if (State_.InMemoryPages.size() < Settings.SpillingPagesAtTime) {
                     return ESpillResult::DontHavePages;
@@ -252,6 +258,10 @@ template <TSpillerSettings Settings> class TProbeSpiller {
             }
         }
         return ESpillResult::FinishedSpilling;
+    }
+
+    [[nodiscard]] ESpillResult SpillWhile(std::predicate auto condition) {
+        return SpillWhile(std::move(condition), [] {});
     }
 
     void AddRow(TValueAndLocation<TSingleTuple> tuple, std::optional<bool> matched = std::nullopt) {

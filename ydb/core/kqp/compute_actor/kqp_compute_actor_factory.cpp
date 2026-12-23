@@ -35,7 +35,7 @@ class TKqpCaFactory : public IKqpNodeComputeActorFactory {
     std::atomic<ui64> MinMemAllocSize = 1_MB;
     std::atomic<ui64> MinMemFreeSize = 32_MB;
     std::atomic<ui64> ChannelChunkSizeLimit = 48_MB;
-    std::atomic<bool> EnableOperatorMemoryQuota = false;
+    std::atomic<bool> EnableOperatorMemoryQuota = true;
 
 public:
     TKqpCaFactory(const NKikimrConfig::TTableServiceConfig::TResourceManager& config,
@@ -70,7 +70,7 @@ public:
         ChannelChunkSizeLimit.store(config.GetChannelChunkSizeLimit());
         MinMemAllocSize.store(config.GetMinMemAllocSize());
         MinMemFreeSize.store(config.GetMinMemFreeSize());
-        EnableOperatorMemoryQuota.store(config.GetEnableOperatorMemoryQuota());
+        EnableOperatorMemoryQuota.store(config.HasEnableOperatorMemoryQuota() ? config.GetEnableOperatorMemoryQuota() : true);
     }
 
     bool GetVerboseMemoryLimitException() override {

@@ -497,6 +497,37 @@ Y_UNIT_TEST_SUITE(TDqMemoryQuotaTest) {
         manager.Extra = std::numeric_limits<i64>::max();
         UNIT_ASSERT_VALUES_EQUAL(manager.GetMemoryAvailability(), std::numeric_limits<i64>::max());
     }
+
+    Y_UNIT_TEST(ShrinkUnderNegativeAvailabilityPressure) {
+        TQuotaEnv env;
+        env.Bind();
+
+        // Hold 24 MB live and grow limit to 48 MB: 24 MB unused (< MinMemFreeSize = 32 MB).
+        void* liveBlock = MKQLAllocWithSize(24_MB, EMemorySubPool::Default);
+        UNIT_ASSERT(liveBlock);
+        Y_DEFER {
+            MKQLFreeWithSize(liveBlock, 24_MB, EMemorySubPool::Default);
+        };
+        UNIT_ASSERT(env.Quota.RequestExtraMemory(8_MB, /* isOptional = */ true));
+        UNIT_ASSERT_VALUES_EQUAL(env.Quota.GetMkqlMemoryLimit(), 48_MB);
+
+        // Without negative availability, < 32 MB surplus is kept cached.
+        env.Manager->Availability = 100_MB;
+        env.Quota.TryShrinkMemory();
+        UNIT_ASSERT_VALUES_EQUAL(env.Quota.GetMkqlMemoryLimit(), 48_MB);
+        UNIT_ASSERT_VALUES_EQUAL(env.Manager->Freed, 0);
+
+        // Under negative availability, TryShrinkMemory immediately returns >= 1 MB surplus and updates pressure flag.
+        env.Manager->Availability = -4_MB;
+        env.Quota.TryShrinkMemory();
+        UNIT_ASSERT_VALUES_EQUAL(env.Quota.GetMkqlMemoryLimit(), 40_MB);
+        UNIT_ASSERT_VALUES_EQUAL(env.Manager->Freed, 8_MB);
+        UNIT_ASSERT(env.Alloc.Ref().GetMaximumLimitValueReached());
+
+        env.Manager->Availability = 10_MB;
+        env.Quota.TryShrinkMemory();
+        UNIT_ASSERT(!env.Alloc.Ref().GetMaximumLimitValueReached());
+    }
 }
 
 } // namespace NYql::NDq

@@ -197,9 +197,13 @@ namespace NYql::NDq {
         void DoTryShrinkMemory() {
             auto* alloc = Alloc;
             const ui64 used = alloc->GetUsed();
-            const bool cachedPages = alloc->GetAllocated() - used > MemoryLimits.MinMemFreeSize;
+            const bool underPressure = MemoryLimits.MemoryQuotaManager->GetMemoryAvailability() < 0;
+            const ui64 freeThreshold = underPressure
+                ? (MemoryLimits.MinMemAllocSize > 0 ? MemoryLimits.MinMemAllocSize - 1 : 0)
+                : MemoryLimits.MinMemFreeSize;
+            const bool cachedPages = alloc->GetAllocated() - used > freeThreshold;
             const bool grownLimit = MkqlMemoryLimit > InitialMkqlMemoryLimit && MkqlMemoryLimit > used
-                && MkqlMemoryLimit - used > MemoryLimits.MinMemFreeSize;
+                && MkqlMemoryLimit - used > freeThreshold;
             if (cachedPages || grownLimit) {
                 alloc->ReleaseFreePages();
                 auto newLimit = std::max(alloc->GetAllocated(), InitialMkqlMemoryLimit);
@@ -214,6 +218,8 @@ namespace NYql::NDq {
                     CAMQ_LOG_D("[Mem] memory shrinked, new limit: " << MkqlMemoryLimit);
                 }
             }
+
+            alloc->SetMaximumLimitValueReached(MemoryLimits.MemoryQuotaManager->GetMemoryAvailability() < 0);
 
             if (Y_UNLIKELY(ProfileStats)) {
                 auto& previousMaxUsedMemory = ProfileStats->MkqlMaxUsedMemory;

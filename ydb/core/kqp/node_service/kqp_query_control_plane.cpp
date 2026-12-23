@@ -370,6 +370,18 @@ public:
         }
     }
 
+    void IncreaseOperatorDemand(ui64 bytes) {
+        if (Memory && bytes) {
+            Memory->IncreaseDemand(bytes);
+        }
+    }
+
+    void DecreaseOperatorDemand(ui64 bytes) {
+        if (Memory && bytes) {
+            Memory->DecreaseDemand(bytes);
+        }
+    }
+
     void FreeQuota(ui64 memorySize) override {
         // uncounted before the release: never more than the tx holds
         const ui64 prev = AllocatedMemory.fetch_sub(memorySize);
@@ -575,6 +587,7 @@ struct TMemoryQuotaManager : public NYql::NDq::TGuaranteeQuotaManager {
 
     ~TMemoryQuotaManager() override {
         ClearPendingOptionalExtra();
+        ClearReportedOperatorDemand();
         Accounting->RemoveTask(Slot);
         if (Limit > Guarantee) {
             FreeExtraQuota(Limit - Guarantee);
@@ -644,6 +657,7 @@ struct TMemoryQuotaManager : public NYql::NDq::TGuaranteeQuotaManager {
             }
         }
         TotalExtraMemory = std::min(OperatorsExtraMemory, GetCurrentQuota());
+        SetReportedOperatorDemand(OperatorsExtraMemory);
         Accounting->UpdateTask(Slot, Limit, TotalExtraMemory);
     }
 
@@ -687,11 +701,30 @@ private:
         }
     }
 
+    void SetReportedOperatorDemand(ui64 bytes) {
+        if (!SchedulerQuery || ReportedOperatorDemand == bytes) {
+            return;
+        }
+        if (bytes > ReportedOperatorDemand) {
+            SchedulerQuery->IncreaseOperatorDemand(bytes - ReportedOperatorDemand);
+        } else {
+            SchedulerQuery->DecreaseOperatorDemand(ReportedOperatorDemand - bytes);
+        }
+        ReportedOperatorDemand = bytes;
+    }
+
+    void ClearReportedOperatorDemand() {
+        if (SchedulerQuery && ReportedOperatorDemand) {
+            SchedulerQuery->DecreaseOperatorDemand(std::exchange(ReportedOperatorDemand, 0));
+        }
+    }
+
     const TQueryMemoryAccounting::TSlot Slot;
     THashMap<void*, ui64> ExtraMemoryByOperator;
     ui64 OperatorsExtraMemory = 0;
     ui64 TotalExtraMemory = 0;
     ui64 PendingOptionalExtra = 0;
+    ui64 ReportedOperatorDemand = 0;
 };
 
 } // namespace
