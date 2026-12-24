@@ -2904,6 +2904,36 @@ Y_UNIT_TEST_SUITE(TDqHashCombineTest) {
         }
     }
 
+    Y_UNIT_TEST(TestSpilledStateOutgrowsShrunkMap) {
+        TDqSetup<false, true> setup(GetHashCombineNodeFactory());
+        setup.Alloc.Ref().ForcefullySetMemoryYellowZone(false);
+        std::vector<TType*> columnTypes;
+        auto graph = BuildWideGraph(setup, /* useFlow */ true, /* isAggregator */ true, 0, columnTypes, 1);
+        graph->GetContext().SpillerFactory = CreateSpillerFactory();
+        size_t bucketsRead = 0;
+        SetTestStateCallback(graph, [&](const TDqHashCombineTestState& state) {
+            bucketsRead = std::max(bucketsRead, state.SpillingBucketsRead);
+        });
+
+        // All keys are distinct. At least one of the 128 saved state buckets
+        // must exceed the 2048 cells left in the map after spilling.
+        constexpr size_t spillAt = 270'000;
+        std::unordered_map<std::string, std::vector<ui64>> expected, actual;
+        auto stream = NUdf::TUnboxedValuePod(new TWideKVStream(
+            graph->GetContext(), spillAt + 1000, 1, columnTypes, 1, expected,
+            [&](size_t row, bool&) {
+                if (row == spillAt || row == spillAt + 500) {
+                    setup.Alloc.Ref().ForcefullySetMemoryYellowZone(row == spillAt);
+                }
+            }));
+        graph->GetEntryPoint(0, true)->SetValue(graph->GetContext(), std::move(stream));
+        auto result = graph->GetValue();
+        const auto count = CollectStreamOutputs(result, columnTypes.size(), 1, actual, false, true);
+        UNIT_ASSERT_GT(bucketsRead, 0u);
+        UNIT_ASSERT_VALUES_EQUAL(count, spillAt + 1000);
+        AssertMapsEqual(expected, actual);
+    }
+
     Y_UNIT_TEST_QUAD(TestWideModeAggregationWithSpilling, UseLLVM, UseFlow) {
         TDqSetup<UseLLVM, true> setup(GetHashCombineNodeFactory());
         RunDqAggregateWideTest(setup, UseFlow, [&](TComputationContext& ctx, std::vector<TType*>& columnTypes, ui32 keyWidth, auto& refMap) {
