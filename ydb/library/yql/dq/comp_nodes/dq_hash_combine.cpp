@@ -1467,6 +1467,16 @@ protected:
         return SpillingStack.back().CurrentBucket < NumBuckets;
     }
 
+    void CheckSpillReplayMapGrowth()
+    {
+        // The map was shrunk after spilling. Even the saved state of one bucket
+        // can fill it before we start replaying input. Keep a free slot for probing.
+        CheckAutoGrowMap(true);
+        if (Map->GetSize() > MaxRowCount) {
+            throw TMemoryLimitExceededException();
+        }
+    }
+
     TCoroTask ReadBackNextSpillingBucketAsync()
     {
         // Run aggregation on a single bucket
@@ -1516,6 +1526,7 @@ protected:
                         MKQL_ENSURE(isNew, "Every key in the spilled state must be unique");
                     });
                 });
+                CheckSpillReplayMapGrowth();
             }
         }
 
@@ -1565,10 +1576,7 @@ protected:
                 }
 
                 if (isNew) {
-                    CheckAutoGrowMap(true);
-                    if (Map->GetSize() > MaxRowCount) {
-                        throw TMemoryLimitExceededException();
-                    }
+                    CheckSpillReplayMapGrowth();
                 }
             }
         }
